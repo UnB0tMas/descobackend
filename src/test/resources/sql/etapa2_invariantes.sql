@@ -18,20 +18,26 @@ IF EXISTS (
 -- T06: un bien exclusivo no puede estar entregado simultáneamente en dos salidas.
 IF EXISTS (
     SELECT 1 FROM campo.SalidaRecursoE2 SR
-    WHERE SR.estado IN ('ENTREGADO','INCIDENCIA')
+    WHERE SR.bien_inventario_id IS NOT NULL AND SR.estado IN ('ENTREGADO','INCIDENCIA')
     GROUP BY SR.bien_inventario_id
     HAVING COUNT(DISTINCT SR.salida_campo_id)>1
 )
     THROW 52006, N'T06: un mismo bien permanece ocupado por varias salidas.', 1;
 
--- T07: sólo una inspección conforme autoriza la devolución efectiva.
+-- T07: la devolución efectiva de bienes y suministros se limita a lo apto verificado.
 IF EXISTS (
     SELECT 1
     FROM campo.SalidaRecursoE2 SR
     JOIN logistica.RecursoProgramado RP ON RP.recurso_programado_id=SR.recurso_programado_id
-    WHERE (SR.resultado_validado IN ('DANADO','FALTANTE') AND RP.cantidad_devuelta>0)
-       OR (SR.estado='VALIDADO' AND SR.resultado_validado='CONFORME'
-              AND (RP.cantidad_devuelta<>1 OR RP.cantidad_pendiente<>0))
+    WHERE (SR.bien_inventario_id IS NOT NULL AND (
+            (SR.resultado_validado IN ('DANADO','FALTANTE') AND RP.cantidad_devuelta>0)
+            OR (SR.estado='VALIDADO' AND SR.resultado_validado='CONFORME'
+                AND (RP.cantidad_devuelta<>1 OR RP.cantidad_pendiente<>0))))
+       OR (SR.suministro_id IS NOT NULL AND SR.cantidad_apta_validada IS NOT NULL AND (
+            RP.cantidad_devuelta<>SR.cantidad_apta_validada
+            OR RP.cantidad_consumida<SR.consumo_adicional_validado
+            OR (SR.estado='VALIDADO' AND RP.cantidad_pendiente<>0)
+            OR (SR.estado='INCIDENCIA' AND RP.cantidad_pendiente<=0)))
 )
     THROW 52007, N'T07: conciliación física incorrecta de recurso.', 1;
 

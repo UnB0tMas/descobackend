@@ -98,7 +98,8 @@ public class ResourceExperienceService {
                         new SqlOutParameter("cMensaje", Types.NVARCHAR),
                         new SqlOutParameter("cCodigoRespuesta", Types.VARCHAR),
                         new SqlOutParameter("nHttpRespuesta", Types.SMALLINT),
-                        in("bRequiereLote", Types.BIT), in("bControlaVencimiento", Types.BIT)
+                        in("bRequiereLote", Types.BIT), in("bControlaVencimiento", Types.BIT),
+                        in("nSuministroId", Types.BIGINT), in("bPermiteSalidaTecnica", Types.BIT)
                 );
 
         this.updateProduct = base(
@@ -254,7 +255,7 @@ public class ResourceExperienceService {
             SessionIdentity identity,
             ResourceCommands.CreateProduct command,
             boolean allowsSale, BigDecimal salePrice, String saleCurrency,
-            boolean requiresLot, boolean controlsExpiration
+            boolean requiresLot, boolean controlsExpiration, Long supplyId, Boolean technicalUse
     ) {
         AppResult<String> codeResult = codeOrSuggested(
                 identity,
@@ -278,6 +279,8 @@ public class ResourceExperienceService {
                             .addValue("cCodigo", codeResult.datos())
                             .addValue("bRequiereLote", requiresLot)
                             .addValue("bControlaVencimiento", controlsExpiration)
+                            .addValue("nSuministroId", supplyId, Types.BIGINT)
+                            .addValue("bPermiteSalidaTecnica", technicalUse, Types.BIT)
                             .addValue("cNombre", trimToNull(command.name()))
                             .addValue("cDescripcion", trimToNull(command.description()))
                             .addValue("cUnidad", trimToNull(command.unit()))

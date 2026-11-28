@@ -20,6 +20,18 @@ class GpSqlExceptionHandlerTest {
     }
 
     @Test
+    void informaLasValidacionesDeSuperficieDeActividades() {
+        for (String message : java.util.List.of(
+                "Las actividades superan la superficie disponible de la parcela.",
+                "La suma de superficies de actividades supera el área de la parcela.",
+                "La superficie sembrada supera el área de la parcela.",
+                "No se puede reducir la parcela por debajo de la superficie ocupada por sus actividades.")) {
+            assertThat(GpSqlExceptionHandler.mensajeValidacion(new SQLException(message, "S0001", 51103)))
+                .isEqualTo(message);
+        }
+    }
+
+    @Test
     void noPublicaMensajesSQLNoControlados() {
         var desconocido = new SQLException("SELECT denied: secret_table", "S0001", 51103);
         assertThat(GpSqlExceptionHandler.mensajeValidacion(desconocido))

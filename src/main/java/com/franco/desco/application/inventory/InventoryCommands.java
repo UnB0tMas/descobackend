@@ -98,7 +98,8 @@ public final class InventoryCommands {
             String tipoMovimiento,
             BigDecimal cantidad,
             String documentoReferencia,
-            String observacion
+            String observacion,
+            String motivoSalida
     ) {
     }
 

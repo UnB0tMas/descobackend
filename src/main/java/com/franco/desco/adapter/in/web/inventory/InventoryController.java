@@ -323,7 +323,8 @@ public class InventoryController {
                                 body.tipoMovimiento(),
                                 body.cantidad(),
                                 body.documentoReferencia(),
-                                body.observacion()
+                                body.observacion(),
+                                body.motivoSalida()
                         ),
                         identities.resolve(authentication),
                         metadata.resolve(request)

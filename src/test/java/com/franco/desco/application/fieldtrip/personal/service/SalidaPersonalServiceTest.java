@@ -42,6 +42,18 @@ class SalidaPersonalServiceTest {
     }
 
     @Test
+    void asignacionesConservanLaIdentidadYLaPaginacion() {
+        var filtros=new SalidaPersonalQuery("ASIGNADAS",2L,null,"riego",null,2,10);
+        var pagina=new SalidaPersonalModels.Lista(0L,List.of());
+        when(persistence.consultar(eq(filtros),eq(usuario),eq(metadata),eq(SalidaPersonalModels.Lista.class)))
+            .thenReturn(PersistenceResult.ok("SALIDA_PERSONAL_OK","Consulta realizada.",200,pagina));
+        var resultado=service.listar(filtros,usuario,metadata);
+        assertThat(resultado.exitoso()).isTrue();
+        assertThat(resultado.datos()).isEqualTo(pagina);
+        verify(persistence).consultar(eq(filtros),eq(usuario),eq(metadata),eq(SalidaPersonalModels.Lista.class));
+    }
+
+    @Test
     void noConsultaActividadConSalidaInvalida() {
         var filtros=new SalidaPersonalQuery("DETALLE",2L,-1L,null,null,null,null);
         var resultado=service.detalle(filtros,usuario,metadata);

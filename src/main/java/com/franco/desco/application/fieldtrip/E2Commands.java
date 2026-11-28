@@ -14,14 +14,20 @@ public final class E2Commands {
     public record Corregir(Long uotId, Long convenioId, Long salidaId, CorreccionDatos datos) {}
     public record Decidir(Long uotId, Long convenioId, Long salidaId, DecisionDatos datos) {}
     public record Entregar(Long uotId, Long convenioId, Long salidaId) {}
-    public record Iniciar(Long uotId, Long convenioId, Long salidaId) {}
+    public record Iniciar(Long uotId, Long convenioId, Long salidaId, InicioDatos datos) {
+        public Iniciar(Long uotId, Long convenioId, Long salidaId) { this(uotId, convenioId, salidaId, null); }
+    }
+    public record Recepcion(Long solicitudRecursoId, String observacion) {}
+    public record InicioDatos(List<Recepcion> recursos) {}
     public record Visitar(Long uotId, Long convenioId, Long salidaId, VisitaDatos datos) {}
     public record FinalizarVisita(Long uotId, Long convenioId, Long salidaId, Long visitaId, VisitaCierreDatos datos) {}
     public record Retornar(Long uotId, Long convenioId, Long salidaId, RetornoDatos datos) {}
     public record Inspeccionar(Long uotId, Long convenioId, Long salidaId, InspeccionDatos datos) {}
     public record RegularizarFin(Long uotId, Long convenioId, Long salidaId, Instant fechaFinPrevista) {}
     public record Cerrar(Long uotId, Long convenioId, Long salidaId, CierreDatos datos) {}
-    public record VincularDestino(Long uotId, Long convenioId, Long salidaId, Long destinoId, Long predioId) {}
+    public record VincularDestino(Long uotId, Long convenioId, Long salidaId, Long destinoId, Long predioId,String motivo) {
+        public VincularDestino(Long uotId,Long convenioId,Long salidaId,Long destinoId,Long predioId){this(uotId,convenioId,salidaId,destinoId,predioId,null);}
+    }
     public record Cancelar(Long uotId, Long convenioId, Long salidaId, String motivo) {}
 
     public record Destino(Long predioId, String referencia, String actividadPrevista) {}
@@ -39,7 +45,8 @@ public final class E2Commands {
                               BigDecimal latitud, BigDecimal longitud, Boolean ubicacionAutorizada) {}
     public record VisitaCierreDatos(String resumen, String recomendaciones) {}
     public record EstadoRecurso(Long solicitudRecursoId, String resultado,
-                                BigDecimal cantidadDevuelta, String observacion) {}
+                                BigDecimal cantidadDevuelta, String observacion,
+                                BigDecimal cantidadApta, BigDecimal consumoAdicional) {}
     public record RetornoDatos(String observacionGeneral, String justificacionSinVisita,
                                List<EstadoRecurso> bienes) {}
     public record InspeccionDatos(String observacion, List<EstadoRecurso> bienes) {}

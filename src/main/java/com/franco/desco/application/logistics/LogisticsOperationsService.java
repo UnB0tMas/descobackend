@@ -23,6 +23,10 @@ public final class LogisticsOperationsService {
     public record RequestProduct(Long uotId,Long almacenId,Long productoId,Long empleadoId,BigDecimal cantidad,
                                  String actividad,String lugar,java.time.LocalDateTime fechaInicio,java.time.LocalDateTime fechaFin,
                                  Long archivoAutorizacionId,String observacion) {}
+    public record UniversalRequest(Long uotId, Long almacenId, Long empleadoId, String tipoActividad,
+                                   String actividad, String lugar, java.time.LocalDateTime fechaInicio,
+                                   java.time.LocalDateTime fechaFin, Long archivoAutorizacionId,
+                                   String observacion, List<TransferLine> detalle) {}
     public record ProductOperation(String operacion,BigDecimal cantidad,String observacion) {}
 
     private final JdbcTemplate jdbc;
@@ -54,6 +58,26 @@ public final class LogisticsOperationsService {
                 value.uotId(),value.almacenId(),value.productoId(),value.empleadoId(),
                 value.cantidad(),value.actividad(),value.lugar(),value.fechaInicio(),value.fechaFin(),
                 value.archivoAutorizacionId(),value.observacion(),key.toString());
+    }
+
+    public AppResult<Long> requestMultiple(SessionIdentity actor, UniversalRequest value, UUID key) {
+        String lines;
+        try {
+            lines = jsonMapper.writeValueAsString(value.detalle());
+        } catch (Exception ex) {
+            return AppResult.error(AppStatus.BAD_REQUEST,"DETALLE_INVALIDO","Revise los productos de la solicitud.");
+        }
+        return writeId("PA_ProgramacionProducto_Ins_SolicitudMultiple",actor,value.uotId(),value.almacenId(),
+                value.empleadoId(),value.tipoActividad(),value.actividad(),value.lugar(),value.fechaInicio(),
+                value.fechaFin(),value.archivoAutorizacionId(),value.observacion(),lines,key.toString());
+    }
+
+    public AppResult<List<Map<String,Object>>> recipients(SessionIdentity actor, Long uotId) {
+        return read("PA_ProgramacionProducto_Sel_Receptores",actor,uotId);
+    }
+
+    public AppResult<List<Map<String,Object>>> history(SessionIdentity actor, Long id) {
+        return read("PA_ProgramacionProducto_Sel_Historial",actor,id);
     }
 
     public AppResult<Long> operation(SessionIdentity actor, Long id, ProductOperation value, UUID key) {

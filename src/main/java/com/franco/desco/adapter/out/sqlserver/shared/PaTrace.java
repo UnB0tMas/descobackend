@@ -88,11 +88,19 @@ public final class PaTrace {
             return result;
         } catch (RuntimeException | Error exception) {
             SQLException sql = findSqlException(exception);
-            LOG.error(">> [PA ERROR SQL/TECNICO] procedimiento={} accion={} "
-                            + "codigoSQL={} estadoSQL={} detalle={} duracionMs={} correlacionId={}",
-                    name, action, sql == null ? "-" : sql.getErrorCode(),
-                    sql == null ? "-" : sql.getSQLState(), safe(exception.getMessage()),
-                    elapsedMillis(started), correlationId, exception);
+            int functionalHttp = productiveFunctionalHttp(name, sql);
+            if (functionalHttp != 0) {
+                LOG.warn(">> [PA ERROR FUNCIONAL] procedimiento={} accion={} codigoSQL={} http={} "
+                                + "detalle={} duracionMs={} correlacionId={}",
+                        name, action, sql.getErrorCode(), functionalHttp, safe(sql.getMessage()),
+                        elapsedMillis(started), correlationId);
+            } else {
+                LOG.error(">> [PA ERROR SQL/TECNICO] procedimiento={} accion={} "
+                                + "codigoSQL={} estadoSQL={} detalle={} duracionMs={} correlacionId={}",
+                        name, action, sql == null ? "-" : sql.getErrorCode(),
+                        sql == null ? "-" : sql.getSQLState(), safe(exception.getMessage()),
+                        elapsedMillis(started), correlationId, exception);
+            }
             throw exception;
         }
     }
@@ -312,6 +320,26 @@ public final class PaTrace {
     private static String normalizeKey(Object key) {
         return String.valueOf(key).replace("_", "").replace("@", "")
                 .trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** Validaciones THROW conocidas de los PA de superficie; no altera la excepción original. */
+    private static int productiveFunctionalHttp(String procedure, SQLException sql) {
+        if (sql == null || !"S0001".equals(sql.getSQLState())) {
+            return 0;
+        }
+        switch (procedure.toLowerCase(Locale.ROOT)) {
+            case "prod.pa_gp_actividad_ins_registro", "prod.pa_gp_censo_ins_registro",
+                 "prod.pa_gp_actividad_upd_registro", "prod.pa_gp_parcela_upd_registro":
+                return switch (sql.getErrorCode()) {
+                    case 51101 -> 403;
+                    case 51102 -> 404;
+                    case 51103 -> 400;
+                    case 51109 -> 409;
+                    default -> 0;
+                };
+            default:
+                return 0;
+        }
     }
 
     private static SQLException findSqlException(Throwable failure) {

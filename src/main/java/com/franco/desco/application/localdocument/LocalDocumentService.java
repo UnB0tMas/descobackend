@@ -105,6 +105,17 @@ public class LocalDocumentService {
                 return bad("Seleccione una imagen JPG, PNG, WebP o un PDF.");
         }
 
+        if (evidence != null && evidence.tipo() != null && Set.of("SUMINISTRO_MOVIMIENTO", "PROGRAMACION_PRODUCTO").contains(evidence.tipo())) {
+            if (!"NINGUNO".equals(normalizedTarget) || !"DOCUMENTO".equals(normalizedCategory)
+                    || !uot.hasPermission(identity, uotId, "SUMINISTRO_MOVIMIENTO".equals(evidence.tipo())
+                            ? "INVENTARIO_EDITAR" : "RECURSOS_CREAR"))
+                return forbidden("No tiene permiso para adjuntar este documento.");
+            String mime = file.getContentType();
+            if (mime == null || !Set.of("image/jpeg", "image/png", "image/webp", "application/pdf",
+                    "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+                    .contains(mime.toLowerCase(Locale.ROOT)) || file.getSize() > 10L * 1024 * 1024)
+                return bad("Seleccione una imagen, PDF o Word de hasta 10 MB.");
+        }
         if(evidence!=null) {
             if(evidence.tipo()==null || (evidence.tipo().isBlank() || evidence.tipo().length()>40) || !Set.of("CARGA","CAMARA").contains(evidence.origen())) return bad("Tipo de evidencia inválido.");
             if("CAMARA".equals(evidence.origen()) && (file.getContentType()==null || !file.getContentType().startsWith("image/"))) return bad("La captura debe ser una imagen.");
@@ -313,6 +324,20 @@ public class LocalDocumentService {
             return allowed != null && allowed > 0;
         }
         if (uot.hasPermission(identity, info.uotId(), "ARCHIVOS_VER")) return true;
+        if (uot.hasPermission(identity, info.uotId(), "INVENTARIO_VER")) {
+            Integer supplyAttachment = jdbc.queryForObject("""
+                    SELECT COUNT(1) FROM logistica.SuministroMovimiento M
+                    WHERE M.archivo_sustento_id=? AND M.uot_id=?
+                    """, Integer.class, info.fileId(), info.uotId());
+            if (supplyAttachment != null && supplyAttachment > 0) return true;
+        }
+        if (uot.hasPermission(identity, info.uotId(), "RECURSOS_VER")
+                || uot.hasPermission(identity, info.uotId(), "RECURSOS_LISTAR")) {
+            Integer programAttachment = jdbc.queryForObject(
+                    "SELECT COUNT(1) FROM logistica.ProgramacionProducto WHERE archivo_autorizacion_id=? AND uot_id=?",
+                    Integer.class, info.fileId(), info.uotId());
+            if (programAttachment != null && programAttachment > 0) return true;
+        }
         // Lectura puntual del documento vinculado a este expediente; no habilita
         // la descarga de documentos ajenos al predio o a otra UOT.
         if (uot.hasPermission(identity, info.uotId(), "APAPPSS_PREDIOS_VER")) {
@@ -369,6 +394,11 @@ public class LocalDocumentService {
             Integer usado = jdbc.queryForObject("SELECT COUNT(*) FROM finanzas.PagoBeneficiarioE5 WHERE comprobante_archivo_id=?", Integer.class, fileId);
             if (usado!=null && usado>0) return badVoid("El comprobante pertenece a un pago confirmado.");
             PersistenceResult<Void> persistence = idempotency.executeVoid(identity.usuarioId(), idempotencyKey, "ARCHIVO_LOCAL_RETIRAR", "archivo", "Archivo", () -> {
+                jdbc.queryForObject("SELECT archivo_id FROM archivo.Archivo WITH (UPDLOCK,HOLDLOCK) WHERE archivo_id=?", Long.class, fileId);
+                Integer supplyUse = jdbc.queryForObject("SELECT COUNT(1) FROM logistica.SuministroMovimiento WHERE archivo_sustento_id=?", Integer.class, fileId);
+                Integer programUse = jdbc.queryForObject("SELECT COUNT(1) FROM logistica.ProgramacionProducto WHERE archivo_autorizacion_id=?", Integer.class, fileId);
+                if ((supplyUse != null && supplyUse > 0) || (programUse != null && programUse > 0))
+                    return PersistenceResult.error("ARCHIVO_EN_USO", "El documento pertenece a un movimiento registrado.", 409);
                 jdbc.update("""
                         UPDATE archivo.Archivo SET estado=0,fecha_retiro=COALESCE(fecha_retiro,SYSUTCDATETIME()),
                             retirado_por_usuario_id=COALESCE(retirado_por_usuario_id,?),usuario_retiro_id=COALESCE(usuario_retiro_id,?),

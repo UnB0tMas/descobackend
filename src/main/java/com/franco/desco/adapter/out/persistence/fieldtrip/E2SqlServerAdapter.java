@@ -123,7 +123,7 @@ public final class E2SqlServerAdapter implements E2PersistencePort {
         return call("ENTREGAR", c.uotId(), c.convenioId(), c.salidaId(), null, i, m, E2Models.Operation.class);
     }
     @Override public PersistenceResult<E2Models.Operation> iniciar(E2Commands.Iniciar c, SessionIdentity i, RequestMetadata m) {
-        return call("INICIAR", c.uotId(), c.convenioId(), c.salidaId(), null, i, m, E2Models.Operation.class);
+        return call("INICIAR", c.uotId(), c.convenioId(), c.salidaId(), c.datos(), i, m, E2Models.Operation.class);
     }
     @Override public PersistenceResult<E2Models.Operation> visitar(E2Commands.Visitar c, SessionIdentity i, RequestMetadata m) {
         return call("VISITAR", c.uotId(), c.convenioId(), c.salidaId(), c.datos(), i, m, E2Models.Operation.class);
@@ -150,7 +150,11 @@ public final class E2SqlServerAdapter implements E2PersistencePort {
         return call("CERRAR", c.uotId(), c.convenioId(), c.salidaId(), c.datos(), i, m, E2Models.Operation.class);
     }
     @Override public PersistenceResult<E2Models.Operation> vincularDestino(E2Commands.VincularDestino c, SessionIdentity i, RequestMetadata m) {
-        return call("VINCULAR_DESTINO", c.uotId(), c.convenioId(), c.salidaId(), Map.of("destinoId", c.destinoId(), "predioId", c.predioId()), i, m, E2Models.Operation.class);
+        Map<String,Object> datos=new LinkedHashMap<>();
+        datos.put("destinoId",c.destinoId());
+        datos.put("predioId",c.predioId());
+        datos.put("motivo",c.motivo());
+        return call("VINCULAR_DESTINO", c.uotId(), c.convenioId(), c.salidaId(), datos, i, m, E2Models.Operation.class);
     }
     @Override public PersistenceResult<E2Models.Operation> cancelar(E2Commands.Cancelar c, SessionIdentity i, RequestMetadata m) {
         return call("CANCELAR", c.uotId(), c.convenioId(), c.salidaId(), Map.of("motivo", c.motivo() == null ? "" : c.motivo()), i, m, E2Models.Operation.class);

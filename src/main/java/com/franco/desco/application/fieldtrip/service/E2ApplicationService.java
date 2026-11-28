@@ -145,7 +145,9 @@ public final class E2ApplicationService implements E2UseCase {
     @Override public AppResult<E2Models.Operation> vincularDestino(E2Commands.VincularDestino c, SessionIdentity i, RequestMetadata m) {
         AppResult<E2Models.Operation> error=context(c.uotId(),c.convenioId(),c.salidaId());
         if(error!=null)return error;
-        if(c.destinoId()==null||c.destinoId()<1||c.predioId()==null||c.predioId()<1)return error("E2_DESTINO_INVALIDO","Seleccione destino y predio.");
+        if(c.predioId()==null||c.predioId()<1||c.destinoId()!=null&&c.destinoId()<1
+                ||c.destinoId()==null&&(c.convenioId()!=null||blank(c.motivo())||c.motivo().length()>400))
+            return error("E2_DESTINO_INVALIDO","Seleccione el predio e indique el motivo.");
         return ok(persistence.vincularDestino(c,i,m));
     }
     @Override public AppResult<E2Models.Operation> cancelar(E2Commands.Cancelar c, SessionIdentity i, RequestMetadata m) {

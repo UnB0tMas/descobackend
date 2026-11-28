@@ -41,6 +41,6 @@ public final class InventoryModels {
     public record SupplyMovement(
             Long suministroMovimientoId, Long suministroId, String codigo, String nombre, String unidadMedida,
             Long recursoProgramadoId, String tipoMovimiento, BigDecimal cantidad, Instant fechaHora,
-            String documentoReferencia, String observacion, String usuario
+            String documentoReferencia, String observacion, String usuario, String motivoSalida
     ) {}
 }

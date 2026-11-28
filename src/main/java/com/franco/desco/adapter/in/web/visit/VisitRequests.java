@@ -46,7 +46,7 @@ public final class VisitRequests {
     public record Finish(
             @NotNull @PastOrPresent Instant fechaHoraFin,
             @NotBlank @Size(max = 600) String resumen,
-            @NotBlank @Size(max = 600) String recomendaciones
+            @Size(max = 600) String recomendaciones
     ) {
     }
 

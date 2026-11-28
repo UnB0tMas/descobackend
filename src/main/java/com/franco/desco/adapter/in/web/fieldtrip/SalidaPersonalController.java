@@ -42,7 +42,7 @@ public class SalidaPersonalController {
 
     @GetMapping
     @Operation(operationId="salidasTecnicasMisSalidas",summary="Listar mis solicitudes y salidas con filtros SQL")
-    @PreAuthorize("@permissionGuard.has(authentication,'VISITAS_LISTAR') and @permissionGuard.has(authentication,'SALIDAS_LISTAR')")
+    @PreAuthorize("@permissionGuard.has(authentication,'SALIDAS_LISTAR')")
     public ResponseEntity<ApiResponse<SalidaPersonalModels.Lista>> listar(
             @RequestParam @Positive Long uotId,
             @RequestParam(required=false) @Size(max=120) String buscar,
@@ -53,6 +53,20 @@ public class SalidaPersonalController {
             @Parameter(hidden=true) HttpServletRequest request) {
         return responses.from(service.listar(new SalidaPersonalQuery("LISTAR",uotId,null,
                 buscar,estado,pagina,tamano),identities.resolve(auth),metadata.resolve(request)),request);
+    }
+
+    @GetMapping("/asignadas")
+    @Operation(operationId="salidasTecnicasAsignadas",summary="Consultar salidas asignadas para trabajo en campo")
+    @PreAuthorize("@permissionGuard.has(authentication,'VISITAS_LISTAR') and @permissionGuard.has(authentication,'SALIDAS_LISTAR')")
+    public ResponseEntity<ApiResponse<SalidaPersonalModels.Lista>> asignadas(
+            @RequestParam @Positive Long uotId,
+            @RequestParam(required=false) @Size(max=120) String buscar,
+            @RequestParam(defaultValue="1") @Min(1) Integer pagina,
+            @RequestParam(defaultValue="20") @Min(1) @Max(100) Integer tamano,
+            @Parameter(hidden=true) JwtAuthenticationToken auth,
+            @Parameter(hidden=true) HttpServletRequest request) {
+        return responses.from(service.listar(new SalidaPersonalQuery("ASIGNADAS",uotId,null,
+                buscar,null,pagina,tamano),identities.resolve(auth),metadata.resolve(request)),request);
     }
 
     @GetMapping("/{salidaId}/actividad")

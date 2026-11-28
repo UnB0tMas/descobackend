@@ -25,7 +25,7 @@ import java.util.List;
 @Tag(name="Predios para salidas",description="Predios productivos disponibles para programación")
 @SecurityRequirement(name=OpenApiConstants.BEARER_AUTH)
 public class E2PredioCatalogController {
-    public record Predio(Long predioId,String codigo,String nombre){}
+    public record Predio(Long predioId,String codigo,String nombre,java.math.BigDecimal latitud,java.math.BigDecimal longitud){}
     private final JdbcTemplate jdbc;
     private final JwtSessionIdentityResolver identity;
     private final ApiResponseFactory responses;
@@ -37,12 +37,13 @@ public class E2PredioCatalogController {
     @PreAuthorize("@permissionGuard.has(authentication,'SALIDAS_VER')")
     public ResponseEntity<ApiResponse<List<Predio>>> predios(
             @RequestParam @Positive Long uotId,@RequestParam(required=false) @Size(max=150) String buscar,
+            @RequestParam(required=false) @Positive Long salidaId,@RequestParam(required=false) @Positive Long predioId,
             @Parameter(hidden=true) JwtAuthenticationToken a,
             @Parameter(hidden=true) HttpServletRequest r){
         try {
-            var rows=PaTrace.call("campo.PA_SalidaDestino_Sel_Predios", () -> jdbc.query("EXEC campo.PA_SalidaDestino_Sel_Predios ?,?,?",
-                    (rs,n)->new Predio(rs.getLong("predioId"),rs.getString("codigo"),rs.getString("nombre")),
-                    identity.resolve(a).usuarioId(),uotId,buscar==null||buscar.isBlank()?null:buscar.trim()));
+            var rows=PaTrace.call("campo.PA_SalidaDestino_Sel_Predios", () -> jdbc.query("EXEC campo.PA_SalidaDestino_Sel_Predios ?,?,?,?,?",
+                    (rs,n)->new Predio(rs.getLong("predioId"),rs.getString("codigo"),rs.getString("nombre"),rs.getBigDecimal("latitud"),rs.getBigDecimal("longitud")),
+                    identity.resolve(a).usuarioId(),uotId,buscar==null||buscar.isBlank()?null:buscar.trim(),salidaId,predioId));
             return responses.from(AppResult.ok("E2_PREDIOS_LISTADOS","Predios consultados.",rows),r);
         }catch(DataAccessException ex){
             return responses.from(AppResult.<List<Predio>>error(AppStatus.SERVICE_UNAVAILABLE,

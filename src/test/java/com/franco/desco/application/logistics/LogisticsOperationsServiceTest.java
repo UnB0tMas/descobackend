@@ -74,6 +74,28 @@ class LogisticsOperationsServiceTest {
     }
 
     @Test
+    void solicitudMultipleEjecutaUnSoloPaConDetalleYClave() throws SQLException {
+        Fixture fixture = fixture();
+        when(fixture.statement().getObject(14)).thenReturn(42L);
+        when(fixture.statement().getBoolean(15)).thenReturn(true);
+        when(fixture.statement().getString(16)).thenReturn("Registrado");
+        UUID key = UUID.fromString("22222222-2222-2222-2222-222222222222");
+        var request = new LogisticsOperationsService.UniversalRequest(3L, 4L, 5L, "CAPACITACION",
+                "Taller", "Sede", java.time.LocalDateTime.of(2026, 12, 1, 8, 0), null, null, null,
+                java.util.List.of(new LogisticsOperationsService.TransferLine(6L, new BigDecimal("2")),
+                        new LogisticsOperationsService.TransferLine(7L, new BigDecimal("3"))));
+        var result = fixture.service().requestMultiple(ACTOR, request, key);
+        assertThat(result.exitoso()).isTrue();
+        assertThat(result.datos()).isEqualTo(42L);
+        verify(fixture.connection()).prepareCall(
+                "{call logistica.PA_ProgramacionProducto_Ins_SolicitudMultiple(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}");
+        verify(fixture.statement()).setLong(1, 99L);
+        verify(fixture.statement()).setString(5, "CAPACITACION");
+        verify(fixture.statement()).setString(13, key.toString());
+        verify(fixture.statement()).registerOutParameter(14, Types.BIGINT);
+    }
+
+    @Test
     void readConservaUnaConsultaSinFilasComoExito() throws SQLException {
         Fixture fixture = fixture();
         when(fixture.statement().getBoolean(3)).thenReturn(true);

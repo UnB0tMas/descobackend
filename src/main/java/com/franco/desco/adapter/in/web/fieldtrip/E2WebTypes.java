@@ -39,7 +39,11 @@ public final class E2WebTypes {
                  :fechaFinPrevista!=null&&fechaFinPrevista.isAfter(fechaInicioPrevista));}
     }
     @Schema(name="E2FechaFinRequest") public record FechaFinRequest(@NotNull Instant fechaFinPrevista){}
-    @Schema(name="E2VincularDestinoRequest") public record VincularDestinoRequest(@NotNull @Positive Long destinoId,@NotNull @Positive Long predioId){}
+    @Schema(name="E2VincularDestinoRequest") public record VincularDestinoRequest(@Positive Long destinoId,@NotNull @Positive Long predioId,@Size(max=400) String motivo){
+        public VincularDestinoRequest(Long destinoId,Long predioId){this(destinoId,predioId,null);}
+        @AssertTrue(message="Indique el motivo de la incorporación") @Schema(hidden=true)
+        public boolean isDestinoValido(){return destinoId!=null || motivo!=null&&!motivo.isBlank();}
+    }
     // El motivo no es obligatorio en un BORRADOR; SQL lo exige para solicitudes enviadas.
     @Schema(name="E2CancelarRequest") public record CancelarRequest(@Size(max=1200) String motivo){}
     @Schema(name="E2DecisionRequest")
@@ -71,7 +75,14 @@ public final class E2WebTypes {
     @Schema(name="E2EstadoBienRequest")
     public record EstadoBienRequest(@NotNull @Positive Long solicitudRecursoId,
          @NotBlank @Pattern(regexp="CONFORME|DANADO|FALTANTE|CONSUMIDO") String resultado,
-         @DecimalMin(value="0.0") BigDecimal cantidadDevuelta,@Size(max=500) String observacion){}
+         @DecimalMin(value="0.0") @Digits(integer=11,fraction=3) BigDecimal cantidadDevuelta,@Size(max=500) String observacion,
+         @DecimalMin("0.0") @Digits(integer=11,fraction=3) BigDecimal cantidadApta,
+         @DecimalMin("0.0") @Digits(integer=11,fraction=3) BigDecimal consumoAdicional){}
+    @Schema(name="E2RecepcionRequest")
+    public record RecepcionRequest(@NotNull @Positive Long solicitudRecursoId,
+        @NotBlank @Size(max=500) String observacion) {}
+    @Schema(name="E2InicioRequest")
+    public record InicioRequest(@NotNull List<@Valid RecepcionRequest> recursos) {}
     @Schema(name="E2RetornoRequest")
     public record RetornoRequest(@NotBlank @Size(max=1500) String observacionGeneral,
              @Size(max=1200) String justificacionSinVisita,@NotNull List<@Valid EstadoBienRequest> bienes){}
@@ -91,14 +102,17 @@ public final class E2WebTypes {
     public record Catalogos(List<Opcion> motivos,List<Opcion> tiposVisita,List<RecursoOpcion> bienes,List<Opcion> participantes){}
     @Schema(name="E2SalidaResumenResponse")
     public record Resumen(Long salidaId,String nombre,String estado,Instant fechaSolicitud,Instant fechaFinPrevista,
-                          Instant fechaInicioPrevista,Long solicitanteEmpleadoId){}
+                          Instant fechaInicioPrevista,Long solicitanteEmpleadoId,String responsableNombre){}
     @Schema(name="E2SalidasResponse") public record Lista(Long total,List<Resumen> items){}
     @Schema(name="E2DestinoResponse") public record Destino(Long destinoId,Long predioId,String referencia,Integer orden,String actividadPrevista){}
     @Schema(name="E2ParticipanteResponse") public record Participante(Long empleadoId,String nombre,String funcion,Boolean responsable){}
     @Schema(name="E2BienResponse")
     public record Bien(Long solicitudRecursoId,Long bienId,Long suministroId,String tipo,String codigo,String nombre,
       String unidad,BigDecimal cantidadSolicitada,BigDecimal cantidadDevueltaDeclarada,BigDecimal cantidadDevueltaValidada,
-      String estado,String resultadoDeclarado,String resultadoValidado,String observacion,String observacionValidacion){}
+      String estado,String resultadoDeclarado,String resultadoValidado,String observacion,String observacionValidacion, String observacionEntrega, String observacionRecepcion,
+      BigDecimal cantidadEntregada,BigDecimal cantidadConsumida,BigDecimal cantidadPendiente,
+      BigDecimal cantidadAptaDeclarada,BigDecimal consumoAdicionalDeclarado,
+      BigDecimal cantidadAptaValidada,BigDecimal consumoAdicionalValidado){}
     @Schema(name="E2VisitaResponse")
     public record Visita(Long visitaId,Long destinoId,Long predioId,Instant fechaInicio,Instant fechaFin,String estado,
                          String objetivo,String resumen,String recomendaciones,String tipoVisita){}
@@ -109,5 +123,6 @@ public final class E2WebTypes {
            Instant fechaInicioPrevista,Instant fechaFinPrevista,Instant fechaInicioReal,Instant fechaFinReal,
            Instant fechaAprobacion,List<Destino> destinos,List<Participante> participantes,List<Bien> bienes,
            List<Visita> visitas,List<Evento> historial,String observacionRetorno,
-           String justificacionSinVisita,String observacionInspeccion){}
+           String justificacionSinVisita,String observacionInspeccion,
+           Boolean custodiaEntregaPermitida,Boolean custodiaInspeccionPermitida){}
 }

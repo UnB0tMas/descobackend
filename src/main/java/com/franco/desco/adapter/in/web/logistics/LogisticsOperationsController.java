@@ -112,9 +112,42 @@ public class LogisticsOperationsController {
                 idempotency.required(request)),request);
     }
 
+    @PostMapping("/programaciones/multiple")
+    @IdempotentOperation
+    @PreAuthorize("@permissionGuard.hasUot(authentication,#body.uotId,'RECURSOS_CREAR')")
+    @Operation(operationId="programacionProductosSolicitarMultiple",summary="Solicitar productos para una actividad interna")
+    public ResponseEntity<ApiResponse<Long>> requestMultiple(@Valid @RequestBody LogisticsRequests.UniversalRequest body,
+            @Parameter(hidden=true) JwtAuthenticationToken authentication,
+            @Parameter(hidden=true) HttpServletRequest request) {
+        return responses.from(service.requestMultiple(identities.resolve(authentication),
+                new LogisticsOperationsService.UniversalRequest(body.uotId(),body.almacenId(),body.empleadoId(),
+                    body.tipoActividad(),body.actividad(),body.lugar(),body.fechaInicio(),body.fechaFin(),
+                    body.archivoAutorizacionId(),body.observacion(),body.detalle().stream()
+                        .map(d->new LogisticsOperationsService.TransferLine(d.productoId(),d.cantidad())).toList()),
+                idempotency.required(request)),request);
+    }
+
+    @GetMapping("/programaciones/receptores")
+    @PreAuthorize("@permissionGuard.hasUot(authentication,#uotId,'RECURSOS_CREAR')")
+    @Operation(operationId="programacionProductosReceptores",summary="Consultar receptores de una UOT")
+    public ResponseEntity<ApiResponse<List<Map<String,Object>>>> recipients(@RequestParam @Positive Long uotId,
+            @Parameter(hidden=true) JwtAuthenticationToken authentication,
+            @Parameter(hidden=true) HttpServletRequest request) {
+        return responses.from(service.recipients(identities.resolve(authentication),uotId),request);
+    }
+
+    @GetMapping("/programaciones/{id}/historial")
+    @PreAuthorize("@permissionGuard.has(authentication,'RECURSOS_VER')")
+    @Operation(operationId="programacionProductosHistorial",summary="Consultar historial de una solicitud de producto")
+    public ResponseEntity<ApiResponse<List<Map<String,Object>>>> history(@PathVariable @Positive Long id,
+            @Parameter(hidden=true) JwtAuthenticationToken authentication,
+            @Parameter(hidden=true) HttpServletRequest request) {
+        return responses.from(service.history(identities.resolve(authentication),id),request);
+    }
+
     @PostMapping("/programaciones/{id}/operaciones")
     @IdempotentOperation
-    @PreAuthorize("@permissionGuard.has(authentication,'RECURSOS_CREAR') or @permissionGuard.has(authentication,'RECURSOS_EDITAR') or @permissionGuard.has(authentication,'ALMACENES_MOVIMIENTO')")
+    @PreAuthorize("@permissionGuard.has(authentication,'RECURSOS_CREAR') or @permissionGuard.has(authentication,'RECURSOS_EDITAR') or @permissionGuard.has(authentication,'RECURSOS_CONFIRMAR') or @permissionGuard.has(authentication,'ALMACENES_MOVIMIENTO')")
     @Operation(operationId="programacionProductosOperacion",summary="Aprobar, entregar, devolver, consumir o cerrar")
     public ResponseEntity<ApiResponse<Long>> operation(@PathVariable @Positive Long id,
             @Valid @RequestBody LogisticsRequests.ProductOperation body,

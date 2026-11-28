@@ -34,7 +34,7 @@ class ResourceValidationRegressionTest {
     @Test void missingProductFlagsAreValidationErrors() {
         try(var factory=Validation.buildDefaultValidatorFactory()) {
             var product=new ResourceRequests.CreateProduct(1L,null,"Producto",null,"UND",null,
-                    null,null,null,null,null);
+                    null,null,null,null,null,null,null);
             var errors=factory.getValidator().validate(product);
             assertEquals(3, errors.size());
         }

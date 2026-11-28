@@ -142,9 +142,10 @@ public class E2Controller {
     public ResponseEntity<ApiResponse<E2WebTypes.Operacion>> iniciar(
             @PathVariable @Positive Long id, @RequestParam @Positive Long uotId,
             @RequestParam(required = false) Long convenioId,
+            @Valid @RequestBody(required = false) E2WebTypes.InicioRequest body,
             @Parameter(hidden = true) JwtAuthenticationToken auth,
             @Parameter(hidden = true) HttpServletRequest request) {
-        return responses.from(service.iniciar(new E2Commands.Iniciar(uotId, convenioId, id),
+        return responses.from(service.iniciar(new E2Commands.Iniciar(uotId, convenioId, id, mapper.inicio(body)),
                 identity.resolve(auth), metadata.resolve(request)), request, mapper::response);
     }
 
@@ -245,7 +246,7 @@ public class E2Controller {
             @Parameter(hidden = true) JwtAuthenticationToken auth,
             @Parameter(hidden = true) HttpServletRequest request) {
         return responses.from(service.vincularDestino(new E2Commands.VincularDestino(
-                        uotId, convenioId, id, body.destinoId(), body.predioId()),
+                        uotId, convenioId, id, body.destinoId(), body.predioId(), body.motivo()),
                 identity.resolve(auth), metadata.resolve(request)), request, mapper::response);
     }
 

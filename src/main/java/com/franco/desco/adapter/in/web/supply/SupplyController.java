@@ -142,6 +142,7 @@ public class SupplyController {
                         body.nombre(),
                         body.unidadMedida(),
                         body.stockMinimo(),
+                        body.permiteSalidaTecnica(),
                         idempotency.required(request)
                 ),
                 request
@@ -192,7 +193,9 @@ public class SupplyController {
                         body.tipoMovimiento(),
                         body.cantidad(),
                         body.documentoReferencia(),
+                        body.archivoSustentoId(),
                         body.observacion(),
+                        body.motivoSalida(),
                         idempotency.required(request)
                 ),
                 request,

@@ -87,6 +87,25 @@ class PaTraceQuietBackgroundTest {
     }
 
     @Test
+    void diferenciaValidacionDeSuperficieDeUnErrorTecnico() {
+        String procedure = "prod.PA_GP_Actividad_Ins_Registro";
+        var validation = new IllegalStateException(new java.sql.SQLException(
+                "Las actividades superan la superficie disponible de la parcela.", "S0001", 51103));
+        assertThatThrownBy(() -> PaTrace.call(procedure, () -> { throw validation; }))
+                .isSameAs(validation);
+        assertThat(logs.list).anySatisfy(event -> assertThat(event.getFormattedMessage())
+                .contains("PA ERROR FUNCIONAL", "codigoSQL=51103", "http=400"));
+        assertThat(logs.list).noneSatisfy(event -> assertThat(event.getFormattedMessage())
+                .contains("PA ERROR SQL/TECNICO"));
+        logs.list.clear();
+        var technical = new IllegalStateException(new java.sql.SQLException("Deadlock", "40001", 1205));
+        assertThatThrownBy(() -> PaTrace.call(procedure, () -> { throw technical; }))
+                .isSameAs(technical);
+        assertThat(logs.list).anySatisfy(event -> assertThat(event.getFormattedMessage())
+                .contains("PA ERROR SQL/TECNICO", "codigoSQL=1205"));
+    }
+
+    @Test
     void otrosProcedimientosSiguenConTrazabilidadCompleta() {
         PaTrace.call("org.PA_Socio_Sel_Listado", () -> List.of());
         assertThat(logs.list).hasSize(2);

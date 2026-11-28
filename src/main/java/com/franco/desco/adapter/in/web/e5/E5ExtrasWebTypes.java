@@ -35,7 +35,7 @@ public final class E5ExtrasWebTypes {
     public record Historial(Long pagoId,Long beneficiarioPersonaId,String documento,String nombre,Long usuarioId,String fecha,String motivoEntrega,Long comprobanteArchivoId) {}
     @Schema(name="E5BeneficiarioResponse")
     public record Beneficiario(Long liquidacionId,Long beneficiarioPersonaId,String documento,String nombre,Long uotId,
-        List<Historial> historial) {}
+        List<Historial> historial,BigDecimal fondosDisponibles) {}
     @Schema(name="E5ReceptorRequest")
     public record Receptor(@NotBlank @Size(max=15) String tipoDocumento,
         @NotBlank @Size(max=30) String numeroDocumento,

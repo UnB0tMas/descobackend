@@ -45,7 +45,9 @@ abstract class E3ClinicalSqlOperation implements E3ClinicalOperation {
         Map<String,Object> peticion=Map.of("contexto",contexto,"filtros",filtros,"datos",datos==null?Map.of():datos);
         String payload=json.writeValueAsString(peticion);
         try {
-            return PaTrace.call(procedure, () -> jdbc.execute((ConnectionCallback<PersistenceResult<Object>>) connection -> {
+            String action = "analisisIA".equals(key) && datos instanceof Map<?, ?> values
+                    ? String.valueOf(values.get("accion")) : PaTrace.operationName(procedure);
+            return PaTrace.call(procedure, action, () -> jdbc.execute((ConnectionCallback<PersistenceResult<Object>>) connection -> {
                 try(CallableStatement call=connection.prepareCall("{call "+procedure+"(?,?,?,?,?,?)}")) {
                     call.setNString(1,payload);
                     call.registerOutParameter(2,Types.LONGNVARCHAR);

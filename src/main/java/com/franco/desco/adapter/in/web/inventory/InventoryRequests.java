@@ -83,6 +83,7 @@ public final class InventoryRequests {
             @NotBlank @Size(max = 30) String tipoMovimiento,
             @NotNull @Positive BigDecimal cantidad,
             @Size(max = 100) String documentoReferencia,
+            @Pattern(regexp = "CONSUMO_INTERNO|ROBO|PERDIDA|AVERIA|VENCIMIENTO|DETERIORO|OTRO", message = "Seleccione un motivo de salida válido.") String motivoSalida,
             @Size(max = 500) String observacion
     ) {
     }

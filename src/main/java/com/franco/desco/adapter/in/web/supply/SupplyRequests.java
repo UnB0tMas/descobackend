@@ -37,7 +37,8 @@ public final class SupplyRequests {
             @NotBlank @Size(max = 150) String nombre,
             @Schema(description = "Código del catálogo UNIDAD_MEDIDA.")
             @NotBlank @Size(max = 20) String unidadMedida,
-            @PositiveOrZero @Digits(integer = 11, fraction = 3) BigDecimal stockMinimo
+            @PositiveOrZero @Digits(integer = 11, fraction = 3) BigDecimal stockMinimo,
+            Boolean permiteSalidaTecnica
     ) {
     }
 
@@ -49,6 +50,9 @@ public final class SupplyRequests {
             String tipoMovimiento,
             @NotNull @Positive @Digits(integer = 11, fraction = 3) BigDecimal cantidad,
             @Size(max = 120) String documentoReferencia,
+            @Positive Long archivoSustentoId,
+            @Pattern(regexp = "CONSUMO_INTERNO|ROBO|PERDIDA|AVERIA|VENCIMIENTO|DETERIORO|OTRO", message = "Seleccione un motivo de salida válido.")
+            String motivoSalida,
             @Size(max = 300) String observacion
     ) {
     }

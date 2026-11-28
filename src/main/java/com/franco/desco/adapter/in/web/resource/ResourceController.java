@@ -377,7 +377,7 @@ public class ResourceController {
                                 body.categoria(),
                                 idempotency.required(request)
                         ),
-                        body.permiteVenta(), body.precioVenta(), body.monedaVenta(), body.requiereLote(), body.controlaVencimiento()
+                        body.permiteVenta(), body.precioVenta(), body.monedaVenta(), body.requiereLote(), body.controlaVencimiento(), body.suministroId(), body.permiteSalidaTecnica()
                 ),
                 request,
                 ResourceResponses.ProductCreated::new

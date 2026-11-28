@@ -128,7 +128,9 @@ public final class ResourceRequests {
             @NotNull Boolean controlaVencimiento,
             @NotNull Boolean permiteVenta,
             @Positive @Digits(integer = 15, fraction = 4) BigDecimal precioVenta,
-            @Pattern(regexp = "[A-Za-z]{3}") String monedaVenta
+            @Pattern(regexp = "[A-Za-z]{3}") String monedaVenta,
+            @Positive Long suministroId,
+            Boolean permiteSalidaTecnica
     ) {
         @AssertTrue(message = "Defina el precio de venta desde Almacén.")
         public boolean precioComercialValido() {

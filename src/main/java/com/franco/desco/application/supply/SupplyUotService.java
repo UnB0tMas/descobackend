@@ -77,6 +77,7 @@ public class SupplyUotService {
                         rs.getBigDecimal("stockMinimo"),
                         rs.getBoolean("requiereReposicion"),
                         (Long) rs.getObject("productoId"),
+                        rs.getBoolean("permiteSalidaTecnica"),
                         rs.getLong("totalRegistros")
                 )
         );
@@ -106,7 +107,8 @@ public class SupplyUotService {
                 in("nProductoId", Types.BIGINT),
                 in("cNombre", Types.NVARCHAR),
                 in("cUnidad", Types.VARCHAR),
-                in("nStockMinimo", Types.DECIMAL)
+                in("nStockMinimo", Types.DECIMAL),
+                in("bPermiteSalidaTecnica", Types.BIT)
         );
 
         this.movement = base(
@@ -121,7 +123,7 @@ public class SupplyUotService {
                 in("cDocumento", Types.NVARCHAR),
                 in("cObservacion", Types.NVARCHAR),
                 new SqlOutParameter("nMovimientoId", Types.BIGINT)
-        );
+        ).declareParameters(in("nArchivoSustentoId", Types.BIGINT), in("cMotivoSalida", Types.VARCHAR));
 
         this.kardex = base(
                 dataSource,
@@ -146,9 +148,12 @@ public class SupplyUotService {
                         rs.getBigDecimal("cantidad"),
                         rs.getTimestamp("fechaHora").toLocalDateTime().toInstant(java.time.ZoneOffset.UTC),
                         rs.getString("documentoReferencia"),
+                        (Long) rs.getObject("archivoSustentoId"),
+                        rs.getString("archivoSustentoNombre"),
                         rs.getString("observacion"),
                         rs.getString("usuario"),
-                        rs.getBigDecimal("saldo")
+                        rs.getBigDecimal("saldo"),
+                        rs.getString("motivoSalida")
                 )
         );
 
@@ -208,6 +213,20 @@ public class SupplyUotService {
             long total = items.isEmpty()
                     ? 0
                     : items.getFirst().totalRecords();
+
+            // El total de la ventana SQL no está disponible si la página quedó fuera de rango.
+            if (items.isEmpty() && page > 1) {
+                Map<String, Object> firstPage = list.execute(parameters.addValue("nPagina", 1));
+                if (!ok(firstPage)) {
+                    return error(firstPage);
+                }
+
+                List<SupplyModels.Summary> firstItems =
+                        (List<SupplyModels.Summary>) firstPage.getOrDefault("items", List.of());
+                if (!firstItems.isEmpty()) {
+                    total = firstItems.getFirst().totalRecords();
+                }
+            }
 
             int pages = size <= 0
                     ? 0
@@ -304,7 +323,7 @@ public class SupplyUotService {
             Long productId,
             String name,
             String unit,
-            BigDecimal minimum
+            BigDecimal minimum, Boolean technicalUse
     ) {
         try {
             MapSqlParameterSource parameters = params(identity);
@@ -320,6 +339,7 @@ public class SupplyUotService {
                             .addValue("cNombre", name)
                             .addValue("cUnidad", unit)
                             .addValue("nStockMinimo", minimum)
+                            .addValue("bPermiteSalidaTecnica", technicalUse, Types.BIT)
             );
 
             return ok(output)
@@ -341,7 +361,9 @@ public class SupplyUotService {
             String type,
             BigDecimal quantity,
             String document,
-            String observation
+            Long attachmentId,
+            String observation,
+            String exitReason
     ) {
         try {
             MapSqlParameterSource parameters = params(identity);
@@ -356,7 +378,9 @@ public class SupplyUotService {
                             .addValue("cTipo", type)
                             .addValue("nCantidad", quantity)
                             .addValue("cDocumento", document)
+                            .addValue("nArchivoSustentoId", attachmentId)
                             .addValue("cObservacion", observation)
+                            .addValue("cMotivoSalida", exitReason)
             );
 
             return ok(output)
@@ -444,18 +468,20 @@ public class SupplyUotService {
     }
 
     public AppResult<Void> update(SessionIdentity actor, Long uotId, Long id, Long productId, String name,
-            String unit, BigDecimal minimum, UUID key) {
+            String unit, BigDecimal minimum, Boolean technicalUse, UUID key) {
         return ApplicationResults.ok(idempotency.executeVoid(actor.usuarioId(),key,"SUMINISTRO_EDITAR",
-                "logistica","Suministro",hash(uotId,id,productId,name,unit,minimum),
-                () -> persistence(updateOnce(actor,uotId,id,productId,name,unit,minimum))),
+                "logistica","Suministro",hash(uotId,id,productId,name,unit,minimum,technicalUse),
+                () -> persistence(updateOnce(actor,uotId,id,productId,name,unit,minimum,technicalUse))),
                 "SUMINISTRO_ACTUALIZADO","SUMINISTRO_NO_ACTUALIZADO",AppStatus.BAD_REQUEST);
     }
 
     public AppResult<Long> movement(SessionIdentity actor, Long uotId, Long id, String type,
-            BigDecimal quantity, String document, String observation, UUID key) {
+            BigDecimal quantity, String document, Long attachmentId, String observation, String exitReason, UUID key) {
+        String reason = "AJUSTE_SALIDA".equals(type) ? exitReason : null;
         return ApplicationResults.created(idempotency.executeLong(actor.usuarioId(),key,"SUMINISTRO_MOVIMIENTO",
-                "logistica","SuministroMovimiento",hash(uotId,id,type,quantity,document,observation),
-                () -> persistence(movementOnce(actor,uotId,id,type,quantity,document,observation))),
+                "logistica","SuministroMovimiento",reason != null ? hash(uotId,id,type,quantity,document,attachmentId,observation,reason)
+                        : attachmentId == null ? hash(uotId,id,type,quantity,document,observation) : hash(uotId,id,type,quantity,document,attachmentId,observation),
+                () -> persistence(movementOnce(actor,uotId,id,type,quantity,document,attachmentId,observation,reason))),
                 "SUMINISTRO_MOVIMIENTO_CREADO","SUMINISTRO_MOVIMIENTO_NO_CREADO");
     }
 

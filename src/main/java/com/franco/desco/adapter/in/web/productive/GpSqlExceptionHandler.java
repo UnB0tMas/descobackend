@@ -57,6 +57,10 @@ public class GpSqlExceptionHandler {
     "El distrito seleccionado no está disponible.",
     "El centro poblado seleccionado no corresponde al distrito.",
     "La ubicación seleccionada no es válida.",
+    "Las actividades superan la superficie disponible de la parcela.",
+    "La suma de superficies de actividades supera el área de la parcela.",
+    "La superficie sembrada supera el área de la parcela.",
+    "No se puede reducir la parcela por debajo de la superficie ocupada por sus actividades.",
     "No quedan hectáreas suficientes para esta parcela.",
     "La superficie excede las hectáreas disponibles para este predio."
   );
