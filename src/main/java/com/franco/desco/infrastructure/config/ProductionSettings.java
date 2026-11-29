@@ -36,7 +36,9 @@ public final class ProductionSettings {
         p.put("app.security.issuer", localTest ? "http://localhost:8080" : "https://api.rest-v1.win");
         p.put("app.factiliza.enabled", "true");
         p.put("app.factiliza.debug-logging", "false");
-        p.put("app.email-validation.enabled", "true");
+        // En PROD se valida únicamente cuando hay una clave de AbstractAPI configurada.
+        boolean emailValidationEnabled = !env.getProperty("app.email-validation.api-key", "").isBlank();
+        p.put("app.email-validation.enabled", Boolean.toString(emailValidationEnabled));
         // El flag de Docker controla todos los transportes de Brevo. Nunca habilita OTP interno.
         boolean brevoEnabled = env.getProperty("app.brevo.enabled", Boolean.class, true);
         boolean cloudEnabled = env.getProperty("app.cloudinary.enabled", Boolean.class, true);

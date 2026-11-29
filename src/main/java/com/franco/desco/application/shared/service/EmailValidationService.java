@@ -63,6 +63,6 @@ public final class EmailValidationService {
                     "El correo no puede recibir mensajes. Ingrese otro correo.");
         }
         return AppResult.error(AppStatus.SERVICE_UNAVAILABLE, "CORREO_VERIFICACION_NO_DISPONIBLE",
-                "No se pudo verificar el correo. Intente nuevamente.");
+                "No se pudo confirmar la entregabilidad del correo. Revise la dirección e intente nuevamente. Si persiste, contacte a soporte.");
     }
 }

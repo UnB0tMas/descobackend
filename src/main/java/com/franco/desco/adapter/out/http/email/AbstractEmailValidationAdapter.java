@@ -81,8 +81,10 @@ public final class AbstractEmailValidationAdapter implements EmailValidationPort
             Boolean format = flag(body.path("is_valid_format"));
             Boolean mx = flag(body.path("is_mx_found"));
             Boolean smtp = flag(body.path("is_smtp_valid"));
+            // Un sondeo SMTP fallido no demuestra que el buzón no exista.
+            // UNKNOWN/RISKY no se convierten en INVALID por un SMTP negativo.
             if (Boolean.FALSE.equals(format) || Boolean.FALSE.equals(mx)
-                    || Boolean.FALSE.equals(smtp) || "UNDELIVERABLE".equalsIgnoreCase(deliverability)) {
+                    || "UNDELIVERABLE".equalsIgnoreCase(deliverability)) {
                 log.info(">> API ERROR FUNCIONAL proveedor={} http={} resultado=INVALID duracionMs={}",
                         PROVIDER, http, elapsed(start));
                 return Result.INVALID;
@@ -99,8 +101,8 @@ public final class AbstractEmailValidationAdapter implements EmailValidationPort
                         PROVIDER, http, elapsed(start));
                 return Result.VALID;
             }
-            log.warn(">> API ERROR FUNCIONAL proveedor={} http={} resultado=UNKNOWN duracionMs={}",
-                    PROVIDER, http, elapsed(start));
+            log.warn(">> API VERIFICACION INCONCLUSA proveedor={} http={} formato={} mx={} smtp={} duracionMs={}",
+                    PROVIDER, http, format, mx, smtp, elapsed(start));
             return Result.UNKNOWN;
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();

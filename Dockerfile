@@ -15,4 +15,4 @@ EXPOSE 8080
 # PROD siempre: SQL remoto, Brevo, Cloudinary y servicios externos.
 # app.brevo.enabled=false desactiva correo (no permite omitir MFA en PROD).
 # app.cloudinary.enabled=false omite almacenamiento, sin caer a disco local.
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60.0", "-Djava.awt.headless=true", "-jar", "/app/app.jar", "--app.database.environment=prod", "--app.brevo.enabled=true", "--app.cloudinary.enabled=true", "--app.prod.local-test=false", "--app.factiliza.enabled=true", "--app.email-validation.enabled=true", "--spring.flyway.enabled=true", "--app.notifications.worker-enabled=true"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60.0", "-Djava.awt.headless=true", "-jar", "/app/app.jar", "--app.database.environment=prod", "--app.brevo.enabled=true", "--app.cloudinary.enabled=true", "--app.prod.local-test=false", "--app.factiliza.enabled=true", "--spring.flyway.enabled=true", "--app.notifications.worker-enabled=true"]

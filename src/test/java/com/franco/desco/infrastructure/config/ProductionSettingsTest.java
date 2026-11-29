@@ -27,10 +27,36 @@ class ProductionSettingsTest {
         assertThat(env.getProperty("app.smtp.enabled")).isEqualTo("true");
         assertThat(env.getProperty("app.smtp.dev-auto-verify-otp")).isEqualTo("false");
         assertThat(env.getProperty("app.factiliza.enabled")).isEqualTo("true");
-        assertThat(env.getProperty("app.email-validation.enabled")).isEqualTo("true");
+        assertThat(env.getProperty("app.email-validation.enabled")).isEqualTo("false");
         assertThat(env.getProperty("spring.mail.port")).isEqualTo("2525");
         assertThat(env.getProperty("app.storage.max-file-bytes",Long.class)).isEqualTo(10485760L);
         assertThat(SmtpMode.from(env).devAutoVerifyOtp()).isFalse();
+    }
+
+    @Test void prodEmailValidationRequiresNonBlankApiKey() {
+        for (String key : new String[]{"", "   "}) {
+            var env = new MockEnvironment().withProperty("app.database.environment", "prod")
+                    .withProperty("app.email-validation.enabled", "true")
+                    .withProperty("app.email-validation.api-key", key);
+            ProductionSettings.prepare(env);
+            assertThat(env.getProperty("app.email-validation.enabled", Boolean.class)).isFalse();
+        }
+    }
+
+    @Test void prodEmailValidationActivatesAutomaticallyWhenKeyIsConfigured() {
+        var env = new MockEnvironment().withProperty("app.database.environment", "prod")
+                .withProperty("app.email-validation.enabled", "false")
+                .withProperty("app.email-validation.api-key", "test-only");
+        ProductionSettings.prepare(env);
+        assertThat(env.getProperty("app.email-validation.enabled", Boolean.class)).isTrue();
+    }
+
+    @Test void devEmailValidationRetainsExplicitSetting() {
+        var env = new MockEnvironment().withProperty("app.database.environment", "dev")
+                .withProperty("app.email-validation.enabled", "false")
+                .withProperty("app.email-validation.api-key", "test-only");
+        ProductionSettings.prepare(env);
+        assertThat(env.getProperty("app.email-validation.enabled", Boolean.class)).isFalse();
     }
 
     @Test void prodIaMatchesPythonAndPublicFrontend() {

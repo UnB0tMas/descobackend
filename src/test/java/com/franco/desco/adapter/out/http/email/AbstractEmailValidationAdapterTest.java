@@ -85,6 +85,35 @@ class AbstractEmailValidationAdapterTest {
     }
 
     @Test
+    void smtpFailureWithUnknownDeliverabilityIsNotInvalid() {
+        payload.set("""
+                {"deliverability":"UNKNOWN","is_valid_format":{"value":true},
+                 "is_mx_found":{"value":true},"is_smtp_valid":{"value":false}}
+                """);
+        assertThat(adapter("example-key").validate("test@example.com"))
+                .isEqualTo(EmailValidationPort.Result.UNKNOWN);
+    }
+
+    @Test
+    void riskyWithSmtpFailureIsNotInvalid() {
+        payload.set("""
+                {"deliverability":"RISKY","is_valid_format":{"value":true},
+                 "is_mx_found":{"value":true},"is_smtp_valid":{"value":false}}
+                """);
+        assertThat(adapter("example-key").validate("test@example.com"))
+                .isEqualTo(EmailValidationPort.Result.UNKNOWN);
+    }
+
+    @Test
+    void explicitInvalidFormatStillFails() {
+        payload.set("""
+                {"deliverability":"UNKNOWN","is_valid_format":{"value":false}}
+                """);
+        assertThat(adapter("example-key").validate("bad@example.com"))
+                .isEqualTo(EmailValidationPort.Result.INVALID);
+    }
+
+    @Test
     void unexpectedResponseDoesNotPass() {
         payload.set("{\"deliverability\":123}");
 
