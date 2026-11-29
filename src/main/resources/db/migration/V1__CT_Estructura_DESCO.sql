@@ -1,4 +1,4 @@
--- DESCO / Flyway V1: estructura final de una base nueva (SQL_DB_DESCO.sql, 16-11-2026).
+-- DESCO / Flyway V1: estructura final de una base nueva (corte 28-11-2026).
 -- Incluye esquemas, tablas, claves, índices, FOREIGN KEY y CHECK del estado final.
 -- No incluye datos, procedimientos, funciones, vistas, triggers ni tablas internas de Flyway.
 -- Uso exclusivo de instalación limpia; no aplicar sobre la BD de desarrollo ya migrada.
@@ -22,29 +22,29 @@ GO
 CREATE TABLE [archivo].[Archivo]
 (
     [archivo_id] bigint IDENTITY(1,1) NOT NULL,
-    [nombre_original] nvarchar(255) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [mime_type] varchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [cloudinary_public_id] nvarchar(255) COLLATE Modern_Spanish_CI_AS NULL,
-    [secure_url] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NULL,
+    [nombre_original] nvarchar(255) COLLATE DATABASE_DEFAULT NOT NULL,
+    [mime_type] varchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
+    [cloudinary_public_id] nvarchar(255) COLLATE DATABASE_DEFAULT NULL,
+    [secure_url] nvarchar(1000) COLLATE DATABASE_DEFAULT NULL,
     [tamano_bytes] bigint NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_carga] datetime2(0) NOT NULL CONSTRAINT [DF_Archivo_FechaCarga] DEFAULT (sysutcdatetime()),
     [estado] bit NOT NULL CONSTRAINT [DF_Archivo_Estado] DEFAULT ((1)),
-    [categoria] varchar(30) COLLATE Modern_Spanish_CI_AS NULL,
-    [origen_captura] varchar(20) COLLATE Modern_Spanish_CI_AS NULL,
-    [descripcion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
+    [categoria] varchar(30) COLLATE DATABASE_DEFAULT NULL,
+    [origen_captura] varchar(20) COLLATE DATABASE_DEFAULT NULL,
+    [descripcion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
     [hash_sha256] varbinary(32) NULL,
     [fecha_captura] datetime2(0) NULL,
     [posicion_captura] geography NULL,
     [fecha_retiro] datetime2(0) NULL,
     [retirado_por_usuario_id] bigint NULL,
-    [motivo_retiro] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
-    [tipo_evidencia] varchar(40) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo_retiro] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
+    [tipo_evidencia] varchar(40) COLLATE DATABASE_DEFAULT NULL,
     [usuario_retiro_id] bigint NULL,
     [uot_id] bigint NULL,
-    [proveedor_almacenamiento] varchar(20) COLLATE Modern_Spanish_CI_AS NULL,
-    [clave_almacenamiento] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NULL,
-    [url_almacenamiento] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NULL
+    [proveedor_almacenamiento] varchar(20) COLLATE DATABASE_DEFAULT NULL,
+    [clave_almacenamiento] nvarchar(1000) COLLATE DATABASE_DEFAULT NULL,
+    [url_almacenamiento] nvarchar(1000) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [archivo].[ArchivoVinculo]
 (
@@ -87,67 +87,67 @@ CREATE TABLE [auditoria].[AuditoriaEvento]
     [usuario_id] bigint NULL,
     [modulo_id] int NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_AuditoriaEvento_Fecha] DEFAULT (sysutcdatetime()),
-    [accion] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [esquema_entidad] sysname COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre_entidad] sysname COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [identificador] nvarchar(200) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [datos_anteriores] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NULL,
-    [datos_posteriores] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NULL,
-    [motivo] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
-    [ip] varchar(64) COLLATE Modern_Spanish_CI_AS NULL,
-    [dispositivo] nvarchar(200) COLLATE Modern_Spanish_CI_AS NULL,
+    [accion] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [esquema_entidad] sysname COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre_entidad] sysname COLLATE DATABASE_DEFAULT NOT NULL,
+    [identificador] nvarchar(200) COLLATE DATABASE_DEFAULT NOT NULL,
+    [datos_anteriores] nvarchar(MAX) COLLATE DATABASE_DEFAULT NULL,
+    [datos_posteriores] nvarchar(MAX) COLLATE DATABASE_DEFAULT NULL,
+    [motivo] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
+    [ip] varchar(64) COLLATE DATABASE_DEFAULT NULL,
+    [dispositivo] nvarchar(200) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_AuditoriaEvento_Estado] DEFAULT ((1)),
     [sesion_usuario_id] bigint NULL,
     [dispositivo_usuario_id] bigint NULL,
     [correlacion_id] uniqueidentifier NULL,
     [solicitud_id] uniqueidentifier NULL,
-    [resultado] varchar(20) COLLATE Modern_Spanish_CI_AS NULL,
-    [endpoint] nvarchar(250) COLLATE Modern_Spanish_CI_AS NULL
+    [resultado] varchar(20) COLLATE DATABASE_DEFAULT NULL,
+    [endpoint] nvarchar(250) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [auditoria].[ErrorBaseDatos]
 (
     [error_base_datos_id] bigint IDENTITY(1,1) NOT NULL,
     [fecha_utc] datetime2(3) NOT NULL,
     [numero_error] int NOT NULL,
-    [procedimiento] nvarchar(257) COLLATE Modern_Spanish_CI_AS NULL,
+    [procedimiento] nvarchar(257) COLLATE DATABASE_DEFAULT NULL,
     [linea] int NULL,
-    [codigo] varchar(60) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(60) COLLATE DATABASE_DEFAULT NOT NULL,
     [correlacion_id] uniqueidentifier NULL,
-    [mensaje_sql] nvarchar(4000) COLLATE Modern_Spanish_CI_AS NULL,
-    [tab] varchar(20) COLLATE Modern_Spanish_CI_AS NULL,
-    [diagnostico_etapa] nvarchar(100) COLLATE Modern_Spanish_CI_AS NULL
+    [mensaje_sql] nvarchar(4000) COLLATE DATABASE_DEFAULT NULL,
+    [tab] varchar(20) COLLATE DATABASE_DEFAULT NULL,
+    [diagnostico_etapa] nvarchar(100) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [auditoria].[ExpedienteErrorTecnico]
 (
     [error_id] bigint IDENTITY(1,1) NOT NULL,
     [fecha_utc] datetime2(3) NOT NULL CONSTRAINT [DF_E1_Error_Fecha] DEFAULT (sysutcdatetime()),
     [correlacion_id] uniqueidentifier NULL,
-    [operacion] varchar(30) COLLATE Modern_Spanish_CI_AS NULL,
+    [operacion] varchar(30) COLLATE DATABASE_DEFAULT NULL,
     [uot_id] bigint NULL,
     [convenio_id] bigint NULL,
     [persona_id] bigint NULL,
     [numero_sql] int NOT NULL,
-    [procedimiento] nvarchar(256) COLLATE Modern_Spanish_CI_AS NULL,
+    [procedimiento] nvarchar(256) COLLATE DATABASE_DEFAULT NULL,
     [linea_sql] int NULL,
-    [mensaje_sql] nvarchar(2048) COLLATE Modern_Spanish_CI_AS NOT NULL
+    [mensaje_sql] nvarchar(2048) COLLATE DATABASE_DEFAULT NOT NULL
 );
 CREATE TABLE [auditoria].[OperacionIdempotente]
 (
     [operacion_idempotente_id] bigint IDENTITY(1,1) NOT NULL,
     [usuario_id] bigint NOT NULL,
     [clave_idempotencia] uniqueidentifier NOT NULL,
-    [ambito] varchar(100) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [ambito] varchar(100) COLLATE DATABASE_DEFAULT NOT NULL,
     [request_hash] varbinary(64) NULL,
     [fecha_inicio] datetime2(0) NOT NULL CONSTRAINT [DF_OperacionIdempotente_Inicio] DEFAULT (sysutcdatetime()),
     [fecha_fin] datetime2(0) NULL,
-    [estado_operacion] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_OperacionIdempotente_EstadoOperacion] DEFAULT ('EN_PROCESO'),
-    [esquema_entidad] sysname COLLATE Modern_Spanish_CI_AS NULL,
-    [nombre_entidad] sysname COLLATE Modern_Spanish_CI_AS NULL,
-    [identificador_resultado] nvarchar(200) COLLATE Modern_Spanish_CI_AS NULL,
-    [codigo_resultado] varchar(40) COLLATE Modern_Spanish_CI_AS NULL,
+    [estado_operacion] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_OperacionIdempotente_EstadoOperacion] DEFAULT ('EN_PROCESO'),
+    [esquema_entidad] sysname COLLATE DATABASE_DEFAULT NULL,
+    [nombre_entidad] sysname COLLATE DATABASE_DEFAULT NULL,
+    [identificador_resultado] nvarchar(200) COLLATE DATABASE_DEFAULT NULL,
+    [codigo_resultado] varchar(40) COLLATE DATABASE_DEFAULT NULL,
     [fecha_expiracion] datetime2(0) NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_OperacionIdempotente_Estado] DEFAULT ((1)),
-    [mensaje_resultado] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL
+    [mensaje_resultado] nvarchar(300) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [auditoria].[TransicionEstado]
 (
@@ -157,13 +157,13 @@ CREATE TABLE [auditoria].[TransicionEstado]
     [dispositivo_usuario_id] bigint NULL,
     [modulo_id] int NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_TransicionEstado_Fecha] DEFAULT (sysutcdatetime()),
-    [esquema_entidad] sysname COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre_entidad] sysname COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [identificador] nvarchar(200) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [campo_estado] sysname COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [estado_anterior] varchar(40) COLLATE Modern_Spanish_CI_AS NULL,
-    [estado_nuevo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [motivo] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [esquema_entidad] sysname COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre_entidad] sysname COLLATE DATABASE_DEFAULT NOT NULL,
+    [identificador] nvarchar(200) COLLATE DATABASE_DEFAULT NOT NULL,
+    [campo_estado] sysname COLLATE DATABASE_DEFAULT NOT NULL,
+    [estado_anterior] varchar(40) COLLATE DATABASE_DEFAULT NULL,
+    [estado_nuevo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [motivo] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [correlacion_id] uniqueidentifier NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_TransicionEstado_Estado] DEFAULT ((1))
 );
@@ -174,8 +174,8 @@ CREATE TABLE [campo].[EvaluacionAgronomica]
     [parcela_cultivo_id] bigint NULL,
     [tipo_evaluacion_id] smallint NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL,
-    [resultado] nvarchar(600) COLLATE Modern_Spanish_CI_AS NULL,
-    [observacion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
+    [resultado] nvarchar(600) COLLATE DATABASE_DEFAULT NULL,
+    [observacion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_EvaluacionAgronomica_Estado] DEFAULT ((1))
 );
 CREATE TABLE [campo].[EvaluacionMateriaSeca]
@@ -188,8 +188,8 @@ CREATE TABLE [campo].[EvaluacionMateriaSeca]
 CREATE TABLE [campo].[MotivoSalida]
 (
     [motivo_salida_id] smallint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_MotivoSalida_Estado] DEFAULT ((1))
 );
 CREATE TABLE [campo].[SalidaCampo]
@@ -199,8 +199,8 @@ CREATE TABLE [campo].[SalidaCampo]
     [fecha_hora_programada] datetime2(0) NOT NULL,
     [fecha_hora_salida_real] datetime2(0) NULL,
     [fecha_hora_retorno_real] datetime2(0) NULL,
-    [descripcion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
-    [estado_proceso] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [descripcion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
+    [estado_proceso] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_SalidaCampo_Estado] DEFAULT ((1)),
     [uot_id] bigint NULL
 );
@@ -209,19 +209,19 @@ CREATE TABLE [campo].[SalidaDestinoE2]
     [destino_id] bigint IDENTITY(1,1) NOT NULL,
     [salida_campo_id] bigint NOT NULL,
     [predio_id] bigint NULL,
-    [referencia] nvarchar(250) COLLATE Modern_Spanish_CI_AS NULL,
+    [referencia] nvarchar(250) COLLATE DATABASE_DEFAULT NULL,
     [orden] int NOT NULL,
-    [actividad_prevista] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL
+    [actividad_prevista] nvarchar(400) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [campo].[SalidaE2]
 (
     [salida_campo_id] bigint NOT NULL,
-    [nombre] nvarchar(180) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [nombre] nvarchar(180) COLLATE DATABASE_DEFAULT NOT NULL,
     [solicitante_empleado_id] bigint NOT NULL,
     [uot_id] bigint NOT NULL,
     [convenio_id] bigint NULL,
     [fecha_fin_prevista] datetime2(0) NULL,
-    [estado] varchar(24) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_E2_SalidaEstado] DEFAULT ('SOLICITADA'),
+    [estado] varchar(24) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_E2_SalidaEstado] DEFAULT ('SOLICITADA'),
     [fecha_solicitud] datetime2(0) NOT NULL CONSTRAINT [DF_E2_SalidaSolicitud] DEFAULT (sysutcdatetime()),
     [fecha_aprobacion] datetime2(0) NULL,
     [fecha_retorno_declarado] datetime2(0) NULL,
@@ -232,8 +232,8 @@ CREATE TABLE [campo].[SalidaEventoE2]
 (
     [evento_id] bigint IDENTITY(1,1) NOT NULL,
     [salida_campo_id] bigint NOT NULL,
-    [tipo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [detalle] nvarchar(1200) COLLATE Modern_Spanish_CI_AS NULL,
+    [tipo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [detalle] nvarchar(1200) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF__SalidaEve__fecha__785FB566] DEFAULT (sysutcdatetime()),
     [correlacion_id] uniqueidentifier NULL
@@ -241,7 +241,7 @@ CREATE TABLE [campo].[SalidaEventoE2]
 CREATE TABLE [campo].[SalidaInspeccionE2]
 (
     [salida_campo_id] bigint NOT NULL,
-    [observacion_general] nvarchar(1200) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion_general] nvarchar(1200) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_E2_InspeccionFecha] DEFAULT (sysutcdatetime())
 );
@@ -249,10 +249,10 @@ CREATE TABLE [campo].[SalidaOperacionE2]
 (
     [operacion_id] bigint IDENTITY(1,1) NOT NULL,
     [usuario_id] bigint NOT NULL,
-    [tipo] varchar(35) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo] varchar(35) COLLATE DATABASE_DEFAULT NOT NULL,
     [idempotencia] uniqueidentifier NOT NULL,
     [hash_peticion] varbinary(32) NOT NULL,
-    [respuesta] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NULL,
+    [respuesta] nvarchar(MAX) COLLATE DATABASE_DEFAULT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF__SalidaOpe__fecha__0A7E65A1] DEFAULT (sysutcdatetime())
 );
 CREATE TABLE [campo].[SalidaParticipante]
@@ -260,7 +260,7 @@ CREATE TABLE [campo].[SalidaParticipante]
     [salida_participante_id] bigint IDENTITY(1,1) NOT NULL,
     [salida_campo_id] bigint NOT NULL,
     [empleado_id] bigint NOT NULL,
-    [funcion] nvarchar(120) COLLATE Modern_Spanish_CI_AS NULL,
+    [funcion] nvarchar(120) COLLATE DATABASE_DEFAULT NULL,
     [es_responsable] bit NOT NULL CONSTRAINT [DF_SalidaParticipante_Responsable] DEFAULT ((0)),
     [estado] bit NOT NULL CONSTRAINT [DF_SalidaParticipante_Estado] DEFAULT ((1))
 );
@@ -270,26 +270,26 @@ CREATE TABLE [campo].[SalidaRecursoE2]
     [salida_campo_id] bigint NOT NULL,
     [bien_inventario_id] bigint NULL,
     [recurso_programado_id] bigint NULL,
-    [estado] varchar(24) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF__SalidaRec__estad__6FCA6F65] DEFAULT ('SOLICITADO'),
-    [resultado_declarado] varchar(24) COLLATE Modern_Spanish_CI_AS NULL,
-    [observacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
-    [resultado_validado] varchar(24) COLLATE Modern_Spanish_CI_AS NULL,
+    [estado] varchar(24) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF__SalidaRec__estad__6FCA6F65] DEFAULT ('SOLICITADO'),
+    [resultado_declarado] varchar(24) COLLATE DATABASE_DEFAULT NULL,
+    [observacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
+    [resultado_validado] varchar(24) COLLATE DATABASE_DEFAULT NULL,
     [fecha_validacion] datetime2(0) NULL,
     [usuario_validacion] bigint NULL,
     [suministro_id] bigint NULL,
     [cantidad_solicitada] decimal(14,3) NOT NULL CONSTRAINT [DF_E2_RecursoCantidadSolicitada] DEFAULT ((1)),
     [cantidad_devuelta_declarada] decimal(14,3) NULL,
     [cantidad_devuelta_validada] decimal(14,3) NULL,
-    [observacion_validacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
-    [observacion_entrega] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [observacion_validacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
+    [observacion_entrega] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [campo].[SalidaRetornoE2]
 (
     [salida_campo_id] bigint NOT NULL,
-    [observacion_general] nvarchar(1500) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [observacion_general] nvarchar(1500) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF__SalidaRet__fecha__05B9B084] DEFAULT (sysutcdatetime()),
-    [justificacion_sin_visita] nvarchar(1200) COLLATE Modern_Spanish_CI_AS NULL
+    [justificacion_sin_visita] nvarchar(1200) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [campo].[SalidaVisitaE2]
 (
@@ -300,15 +300,15 @@ CREATE TABLE [campo].[SalidaVisitaE2]
 CREATE TABLE [campo].[TipoEvaluacion]
 (
     [tipo_evaluacion_id] smallint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_TipoEvaluacion_Estado] DEFAULT ((1))
 );
 CREATE TABLE [campo].[TipoVisitaE2]
 (
     [tipo_visita_id] int IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(100) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF__TipoVisit__estad__7C30464A] DEFAULT ((1))
 );
 CREATE TABLE [campo].[VisitaTecnica]
@@ -319,10 +319,10 @@ CREATE TABLE [campo].[VisitaTecnica]
     [fecha_hora_inicio] datetime2(0) NOT NULL,
     [fecha_hora_fin] datetime2(0) NULL,
     [posicion_inicio] geography NULL,
-    [objetivo] nvarchar(250) COLLATE Modern_Spanish_CI_AS NULL,
-    [resumen] nvarchar(600) COLLATE Modern_Spanish_CI_AS NULL,
-    [recomendaciones] nvarchar(600) COLLATE Modern_Spanish_CI_AS NULL,
-    [estado_proceso] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [objetivo] nvarchar(250) COLLATE DATABASE_DEFAULT NULL,
+    [resumen] nvarchar(600) COLLATE DATABASE_DEFAULT NULL,
+    [recomendaciones] nvarchar(600) COLLATE DATABASE_DEFAULT NULL,
+    [estado_proceso] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_VisitaTecnica_Estado] DEFAULT ((1))
 );
 CREATE TABLE [comercial].[AccesoEmpleadoPOS]
@@ -330,7 +330,7 @@ CREATE TABLE [comercial].[AccesoEmpleadoPOS]
     [uot_id] bigint NOT NULL,
     [empleado_id] bigint NOT NULL,
     [habilitado] bit NOT NULL CONSTRAINT [DF_AccesoPOS_Habilitado] DEFAULT ((1)),
-    [motivo] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [usuario_actualizacion_id] bigint NOT NULL,
     [fecha_actualizacion] datetime2(0) NOT NULL CONSTRAINT [DF_AccesoPOS_Fecha] DEFAULT (sysutcdatetime())
 );
@@ -340,30 +340,30 @@ CREATE TABLE [comercial].[AjustePrecioSocio]
     [participacion_campania_socio_id] bigint NOT NULL,
     [operativo_venta_id] bigint NULL,
     [condicion_comercial_id] bigint NULL,
-    [tipo_ajuste] varchar(25) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo_ajuste] varchar(25) COLLATE DATABASE_DEFAULT NOT NULL,
     [precio_original] decimal(14,4) NULL,
     [precio_aplicado] decimal(14,4) NULL,
     [monto_ajuste] decimal(14,4) NULL,
     [porcentaje_ajuste] decimal(7,4) NULL,
-    [motivo] nvarchar(400) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [motivo] nvarchar(400) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_AjustePrecioSocio_Fecha] DEFAULT (sysutcdatetime()),
-    [estado_ajuste] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [estado_ajuste] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_AjustePrecioSocio_Estado] DEFAULT ((1))
 );
 CREATE TABLE [comercial].[Boleta]
 (
     [boleta_id] bigint IDENTITY(1,1) NOT NULL,
     [venta_id] bigint NOT NULL,
-    [serie] varchar(10) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [serie] varchar(10) COLLATE DATABASE_DEFAULT NOT NULL,
     [numero] bigint NOT NULL,
     [fecha_emision] datetime2(0) NOT NULL CONSTRAINT [DF_Boleta_Fecha] DEFAULT (sysutcdatetime()),
-    [cliente_documento] varchar(30) COLLATE Modern_Spanish_CI_AS NULL,
-    [cliente_nombre] nvarchar(220) COLLATE Modern_Spanish_CI_AS NULL,
+    [cliente_documento] varchar(30) COLLATE DATABASE_DEFAULT NULL,
+    [cliente_nombre] nvarchar(220) COLLATE DATABASE_DEFAULT NULL,
     [subtotal] decimal(19,4) NOT NULL,
     [impuesto] decimal(19,4) NOT NULL,
     [total] decimal(19,4) NOT NULL,
-    [estado_comprobante] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_Boleta_EstadoComprobante] DEFAULT ('EMITIDO'),
+    [estado_comprobante] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_Boleta_EstadoComprobante] DEFAULT ('EMITIDO'),
     [estado] bit NOT NULL CONSTRAINT [DF_Boleta_Estado] DEFAULT ((1))
 );
 CREATE TABLE [comercial].[CajaAsignacion]
@@ -380,7 +380,7 @@ CREATE TABLE [comercial].[CajaEvidencia]
     [caja_evidencia_id] bigint IDENTITY(1,1) NOT NULL,
     [caja_sesion_id] bigint NOT NULL,
     [archivo_id] bigint NOT NULL,
-    [fase] varchar(10) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [fase] varchar(10) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_registro_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_CajaEvidencia_Fecha] DEFAULT (sysutcdatetime())
 );
@@ -388,9 +388,9 @@ CREATE TABLE [comercial].[CajaMovimiento]
 (
     [caja_movimiento_id] bigint IDENTITY(1,1) NOT NULL,
     [caja_sesion_id] bigint NOT NULL,
-    [tipo] varchar(10) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo] varchar(10) COLLATE DATABASE_DEFAULT NOT NULL,
     [importe] decimal(19,4) NOT NULL,
-    [motivo] nvarchar(300) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [motivo] nvarchar(300) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_CajaMovimiento_Fecha] DEFAULT (sysutcdatetime()),
     [clave_idempotencia] uniqueidentifier NOT NULL
@@ -399,8 +399,8 @@ CREATE TABLE [comercial].[CajaPOS]
 (
     [caja_id] bigint IDENTITY(1,1) NOT NULL,
     [uot_id] bigint NOT NULL,
-    [codigo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_CajaPOS_Estado] DEFAULT ((1)),
     [usuario_creacion_id] bigint NOT NULL,
     [fecha_creacion] datetime2(0) NOT NULL CONSTRAINT [DF_CajaPOS_Creacion] DEFAULT (sysutcdatetime())
@@ -418,9 +418,9 @@ CREATE TABLE [comercial].[CajaSesion]
     [saldo_esperado] decimal(19,4) NULL,
     [saldo_declarado] decimal(19,4) NULL,
     [diferencia] decimal(19,4) NULL,
-    [observacion_cierre] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
-    [estado] varchar(10) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_CajaSesion_Estado] DEFAULT ('ABIERTA'),
-    [observacion_apertura] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [observacion_cierre] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
+    [estado] varchar(10) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_CajaSesion_Estado] DEFAULT ('ABIERTA'),
+    [observacion_apertura] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [comercial].[CajaSesionOperador]
 (
@@ -437,7 +437,7 @@ CREATE TABLE [comercial].[CampaniaCalibre]
     [campania_calibre_id] bigint IDENTITY(1,1) NOT NULL,
     [campania_venta_id] bigint NOT NULL,
     [variedad_palta_id] smallint NOT NULL,
-    [calibre] varchar(12) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [calibre] varchar(12) COLLATE DATABASE_DEFAULT NOT NULL,
     [gramos_desde] int NOT NULL,
     [gramos_hasta] int NULL,
     [precio_kg] decimal(14,4) NOT NULL,
@@ -469,7 +469,7 @@ CREATE TABLE [comercial].[CampaniaJabaPlan]
     [campania_jaba_plan_id] bigint IDENTITY(1,1) NOT NULL,
     [participacion_campania_socio_id] bigint NOT NULL,
     [cantidad] int NOT NULL,
-    [estado] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_CampaniaJabaPlan_Estado] DEFAULT ('PENDIENTE_RECOJO'),
+    [estado] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_CampaniaJabaPlan_Estado] DEFAULT ('PENDIENTE_RECOJO'),
     [activo] bit NOT NULL CONSTRAINT [DF_CampaniaJabaPlan_Activo] DEFAULT ((1)),
     [version] bigint NOT NULL CONSTRAINT [DF_CampaniaJabaPlan_Version] DEFAULT ((1)),
     [usuario_registro_id] bigint NOT NULL,
@@ -481,7 +481,7 @@ CREATE TABLE [comercial].[CampaniaJabaPlan]
     [fecha_confirmacion_recepcion] datetime2(0) NULL,
     [usuario_confirmacion_recepcion_id] bigint NULL,
     [cantidad_ajuste_pendiente] int NOT NULL CONSTRAINT [DF_CampaniaJabaPlan_AjustePendiente] DEFAULT ((0)),
-    [comentario_ajuste_pendiente] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [comentario_ajuste_pendiente] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [comercial].[CampaniaJabaPrecioSancion]
 (
@@ -490,7 +490,7 @@ CREATE TABLE [comercial].[CampaniaJabaPrecioSancion]
     [precio_original_kg] decimal(14,4) NOT NULL,
     [descuento_precio_kg] decimal(14,4) NOT NULL,
     [precio_final_kg] decimal(14,4) NOT NULL,
-    [sancion_nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NULL,
+    [sancion_nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NULL,
     [fecha_precio] datetime2(0) NOT NULL CONSTRAINT [DF_CampaniaJabaPrecioSancion_Fecha] DEFAULT (sysutcdatetime())
 );
 CREATE TABLE [comercial].[CampaniaJabaRecepcion]
@@ -507,7 +507,7 @@ CREATE TABLE [comercial].[CampaniaJabaRecepcion]
     [usuario_modifica_id] bigint NULL,
     [fecha_modifica] datetime2(0) NULL,
     [version] int NOT NULL CONSTRAINT [DF_CampaniaJabaRecepcion_Version] DEFAULT ((1)),
-    [observacion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL
+    [observacion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [comercial].[CampaniaSancionTarifa]
 (
@@ -528,8 +528,8 @@ CREATE TABLE [comercial].[CampaniaSocioSancion]
     [participacion_campania_socio_id] bigint NOT NULL,
     [desde_numero] int NOT NULL,
     [hasta_numero] int NULL,
-    [alcance] varchar(10) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [comentario] nvarchar(500) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [alcance] varchar(10) COLLATE DATABASE_DEFAULT NOT NULL,
+    [comentario] nvarchar(500) COLLATE DATABASE_DEFAULT NOT NULL,
     [activo] bit NOT NULL CONSTRAINT [DF_CampaniaSocioSancion_Activo] DEFAULT ((1)),
     [usuario_registro_id] bigint NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_CampaniaSocioSancion_Fecha] DEFAULT (sysutcdatetime()),
@@ -540,8 +540,8 @@ CREATE TABLE [comercial].[CampaniaVencimientoLog]
 (
     [campania_vencimiento_log_id] bigint IDENTITY(1,1) NOT NULL,
     [campania_venta_id] bigint NOT NULL,
-    [estado_anterior] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [estado_nuevo] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [estado_anterior] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [estado_nuevo] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_hora_utc] datetime2(0) NOT NULL CONSTRAINT [DF_CampaniaVencimientoLog_Fecha] DEFAULT (sysutcdatetime())
 );
 CREATE TABLE [comercial].[CampaniaVenta]
@@ -549,24 +549,24 @@ CREATE TABLE [comercial].[CampaniaVenta]
     [campania_venta_id] bigint IDENTITY(1,1) NOT NULL,
     [asociacion_id] bigint NOT NULL,
     [empresa_compradora_id] bigint NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(180) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(180) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_inicio] date NOT NULL,
     [fecha_fin] date NULL,
-    [estado_proceso] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [observacion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
+    [estado_proceso] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [observacion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_CampaniaVenta_Estado] DEFAULT ((1)),
     [uot_id] bigint NOT NULL,
     [modalidad_venta_id] smallint NULL,
     [comprador_apappss_id] bigint NULL,
     [descuento_jaba_kg] decimal(9,3) NULL,
-    [origen_jabas] varchar(12) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_CampaniaVenta_OrigenJabas] DEFAULT ('UOT')
+    [origen_jabas] varchar(12) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_CampaniaVenta_OrigenJabas] DEFAULT ('UOT')
 );
 CREATE TABLE [comercial].[CargoConceptoE4]
 (
     [concepto_id] smallint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [activo] bit NOT NULL CONSTRAINT [DF__CargoConc__activ__6BC4D457] DEFAULT ((1))
 );
 CREATE TABLE [comercial].[CargoIndividualE4]
@@ -578,7 +578,7 @@ CREATE TABLE [comercial].[CargoIndividualE4]
     [cantidad] int NOT NULL,
     [precio_unitario] decimal(14,4) NOT NULL,
     [importe] AS (CONVERT([decimal](19,4),[cantidad]*[precio_unitario])) PERSISTED,
-    [motivo] nvarchar(400) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [motivo] nvarchar(400) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF__CargoIndi__fecha__791ECF75] DEFAULT (sysutcdatetime()),
     [estado] bit NOT NULL CONSTRAINT [DF__CargoIndi__estad__7A12F3AE] DEFAULT ((1))
@@ -596,9 +596,9 @@ CREATE TABLE [comercial].[CargoTarifaE4]
 CREATE TABLE [comercial].[CatalogoSancionVenta]
 (
     [sancion_venta_id] bigint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [activo] bit NOT NULL CONSTRAINT [DF_CatalogoSancionVenta_Activo] DEFAULT ((1)),
     [usuario_registro_id] bigint NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_CatalogoSancionVenta_Fecha] DEFAULT (sysutcdatetime()),
@@ -610,16 +610,16 @@ CREATE TABLE [comercial].[CierreCampaniaE5]
     [campania_venta_id] bigint NOT NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF__CierreCam__fecha__64ADC274] DEFAULT (sysutcdatetime()),
     [usuario_id] bigint NULL,
-    [observacion] nvarchar(800) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [observacion] nvarchar(800) COLLATE DATABASE_DEFAULT NOT NULL,
     [excepcion_autorizada] bit NOT NULL CONSTRAINT [DF__CierreCam__excep__65A1E6AD] DEFAULT ((0)),
-    [motivo_excepcion] nvarchar(800) COLLATE Modern_Spanish_CI_AS NULL,
-    [balance_final] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NOT NULL
+    [motivo_excepcion] nvarchar(800) COLLATE DATABASE_DEFAULT NULL,
+    [balance_final] nvarchar(MAX) COLLATE DATABASE_DEFAULT NOT NULL
 );
 CREATE TABLE [comercial].[CompradorAPAPPSS]
 (
     [comprador_apappss_id] bigint IDENTITY(1,1) NOT NULL,
     [uot_id] bigint NOT NULL,
-    [tipo] varchar(10) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo] varchar(10) COLLATE DATABASE_DEFAULT NOT NULL,
     [persona_id] bigint NULL,
     [empresa_id] bigint NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_CompradorAPAPPSS_Fecha] DEFAULT (sysutcdatetime()),
@@ -629,9 +629,9 @@ CREATE TABLE [comercial].[CondicionComercial]
 (
     [condicion_comercial_id] bigint IDENTITY(1,1) NOT NULL,
     [modalidad_venta_id] smallint NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(160) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(160) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [peso_minimo_g] decimal(8,2) NULL,
     [peso_maximo_g] decimal(8,2) NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_CondicionComercial_Estado] DEFAULT ((1))
@@ -667,27 +667,27 @@ CREATE TABLE [comercial].[EntregaSocio]
     [entrega_socio_id] bigint IDENTITY(1,1) NOT NULL,
     [operativo_socio_id] bigint NOT NULL,
     [predio_id] bigint NULL,
-    [codigo_lote] varchar(60) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo_lote] varchar(60) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL,
     [peso_bruto_kg] decimal(14,3) NOT NULL,
     [tara_kg] decimal(14,3) NOT NULL,
     [peso_rechazado_kg] decimal(14,3) NOT NULL CONSTRAINT [DF_EntregaSocio_PesoRechazado] DEFAULT ((0)),
     [peso_neto_kg] AS ([peso_bruto_kg]-[tara_kg]) PERSISTED,
     [peso_aceptado_kg] AS (([peso_bruto_kg]-[tara_kg])-[peso_rechazado_kg]) PERSISTED,
-    [estado_control_calidad] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [ticket_balanza] varchar(80) COLLATE Modern_Spanish_CI_AS NULL,
-    [observacion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
-    [estado_proceso] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [estado_control_calidad] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [ticket_balanza] varchar(80) COLLATE DATABASE_DEFAULT NULL,
+    [observacion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
+    [estado_proceso] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_EntregaSocio_Estado] DEFAULT ((1))
 );
 CREATE TABLE [comercial].[EventoE4]
 (
     [evento_id] bigint IDENTITY(1,1) NOT NULL,
     [campania_venta_id] bigint NOT NULL,
-    [entidad] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [entidad] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
     [entidad_id] bigint NOT NULL,
-    [accion] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [detalle] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NULL,
+    [accion] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [detalle] nvarchar(MAX) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF__EventoE4__fecha__08611305] DEFAULT (sysutcdatetime())
 );
@@ -695,15 +695,15 @@ CREATE TABLE [comercial].[Factura]
 (
     [factura_id] bigint IDENTITY(1,1) NOT NULL,
     [venta_id] bigint NOT NULL,
-    [serie] varchar(10) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [serie] varchar(10) COLLATE DATABASE_DEFAULT NOT NULL,
     [numero] bigint NOT NULL,
     [fecha_emision] datetime2(0) NOT NULL CONSTRAINT [DF_Factura_Fecha] DEFAULT (sysutcdatetime()),
-    [cliente_ruc] char(11) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [cliente_razon_social] nvarchar(220) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [cliente_ruc] char(11) COLLATE DATABASE_DEFAULT NOT NULL,
+    [cliente_razon_social] nvarchar(220) COLLATE DATABASE_DEFAULT NOT NULL,
     [subtotal] decimal(19,4) NOT NULL,
     [impuesto] decimal(19,4) NOT NULL,
     [total] decimal(19,4) NOT NULL,
-    [estado_comprobante] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_Factura_EstadoComprobante] DEFAULT ('EMITIDO'),
+    [estado_comprobante] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_Factura_EstadoComprobante] DEFAULT ('EMITIDO'),
     [estado] bit NOT NULL CONSTRAINT [DF_Factura_Estado] DEFAULT ((1))
 );
 CREATE TABLE [comercial].[HorarioAtencionUOT]
@@ -725,31 +725,31 @@ CREATE TABLE [comercial].[HorarioEmpleadoPOS]
     [usuario_registro_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_HorarioPOS_Fecha] DEFAULT (sysutcdatetime()),
     [coincidencia_autorizada] bit NOT NULL CONSTRAINT [DF_HorarioPOS_Coincidencia] DEFAULT ((0)),
-    [motivo_coincidencia] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL
+    [motivo_coincidencia] nvarchar(300) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [comercial].[IncidenciaFaltanteE4]
 (
     [incidencia_id] bigint IDENTITY(1,1) NOT NULL,
     [jaba_asignacion_id] bigint NOT NULL,
     [cantidad] int NOT NULL,
-    [estado] varchar(16) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF__Incidenci__estad__7FCBCD04] DEFAULT ('REGISTRADA'),
+    [estado] varchar(16) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF__Incidenci__estad__7FCBCD04] DEFAULT ('REGISTRADA'),
     [registrado_por] bigint NOT NULL,
     [registrado_en] datetime2(0) NOT NULL CONSTRAINT [DF__Incidenci__regis__01B41576] DEFAULT (sysutcdatetime()),
     [confirmado_por] bigint NULL,
     [confirmado_en] datetime2(0) NULL,
-    [observacion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL
+    [observacion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [comercial].[IncidenciaOperativa]
 (
     [incidencia_operativa_id] bigint IDENTITY(1,1) NOT NULL,
     [operativo_venta_id] bigint NOT NULL,
     [entrega_socio_id] bigint NULL,
-    [tipo_incidencia] varchar(25) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo_incidencia] varchar(25) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL,
     [peso_afectado_kg] decimal(14,3) NULL,
-    [severidad] varchar(10) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [estado_incidencia] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [severidad] varchar(10) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(500) COLLATE DATABASE_DEFAULT NOT NULL,
+    [estado_incidencia] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_IncidenciaOperativa_Estado] DEFAULT ((1))
 );
 CREATE TABLE [comercial].[JabaAsignacion]
@@ -758,12 +758,12 @@ CREATE TABLE [comercial].[JabaAsignacion]
     [operativo_socio_id] bigint NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL,
     [cantidad_asignada] int NOT NULL,
-    [observacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_JabaAsignacion_Estado] DEFAULT ((1)),
     [usuario_registro_id] bigint NULL,
     [fecha_anulacion] datetime2(0) NULL,
     [usuario_anulacion_id] bigint NULL,
-    [motivo_anulacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo_anulacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [cantidad_devuelta] bigint NOT NULL CONSTRAINT [DF_DESCO_JabaAsignacion_Devuelta] DEFAULT ((0))
 );
 CREATE TABLE [comercial].[JabaClasificacionE4]
@@ -785,9 +785,9 @@ CREATE TABLE [comercial].[JabaClasificacionHistorialE4]
     [historial_id] bigint IDENTITY(1,1) NOT NULL,
     [unidad_id] bigint NOT NULL,
     [version] bigint NOT NULL,
-    [anterior] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NULL,
-    [actual] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [motivo] nvarchar(400) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [anterior] nvarchar(MAX) COLLATE DATABASE_DEFAULT NULL,
+    [actual] nvarchar(MAX) COLLATE DATABASE_DEFAULT NOT NULL,
+    [motivo] nvarchar(400) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF__JabaClasi__fecha__198B9F07] DEFAULT (sysutcdatetime())
 );
@@ -799,12 +799,12 @@ CREATE TABLE [comercial].[JabaDevolucion]
     [fecha_hora] datetime2(0) NOT NULL,
     [cantidad_llenas] int NOT NULL,
     [cantidad_vacias] int NOT NULL,
-    [observacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_JabaDevolucion_Estado] DEFAULT ((1)),
     [usuario_registro_id] bigint NULL,
     [fecha_anulacion] datetime2(0) NULL,
     [usuario_anulacion_id] bigint NULL,
-    [motivo_anulacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL
+    [motivo_anulacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [comercial].[JabaMovimiento]
 (
@@ -813,16 +813,16 @@ CREATE TABLE [comercial].[JabaMovimiento]
     [operativo_socio_id] bigint NULL,
     [jaba_asignacion_id] bigint NULL,
     [jaba_devolucion_id] bigint NULL,
-    [tipo_movimiento] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo_movimiento] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
     [cantidad] int NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_JabaMovimiento_Fecha] DEFAULT (sysutcdatetime()),
     [usuario_id] bigint NULL,
-    [motivo] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
-    [referencia] varchar(80) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
+    [referencia] varchar(80) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_JabaMovimiento_Estado] DEFAULT ((1)),
     [fecha_anulacion] datetime2(0) NULL,
     [usuario_anulacion_id] bigint NULL,
-    [motivo_anulacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL
+    [motivo_anulacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [comercial].[JabaPesajeHistorialE4]
 (
@@ -830,15 +830,15 @@ CREATE TABLE [comercial].[JabaPesajeHistorialE4]
     [unidad_id] bigint NOT NULL,
     [version_anterior] bigint NOT NULL,
     [version_nueva] bigint NOT NULL,
-    [estado_anterior] varchar(16) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [estado_nuevo] varchar(16) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [estado_anterior] varchar(16) COLLATE DATABASE_DEFAULT NOT NULL,
+    [estado_nuevo] varchar(16) COLLATE DATABASE_DEFAULT NOT NULL,
     [peso_anterior] decimal(14,3) NULL,
     [peso_nuevo] decimal(14,3) NULL,
     [tara_anterior] decimal(10,3) NULL,
     [tara_nueva] decimal(10,3) NULL,
     [precio_anterior] decimal(14,4) NULL,
     [precio_nuevo] decimal(14,4) NULL,
-    [motivo] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF__JabaPesaj__fecha__4440F2E2] DEFAULT (sysutcdatetime())
 );
@@ -846,7 +846,7 @@ CREATE TABLE [comercial].[JabaRetornoValidadoE4]
 (
     [jaba_asignacion_id] bigint NOT NULL,
     [cantidad_validada] int NOT NULL,
-    [observacion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
     [validado_por] bigint NOT NULL,
     [validado_en] datetime2(0) NOT NULL CONSTRAINT [DF__JabaRetor__valid__407061FE] DEFAULT (sysutcdatetime())
 );
@@ -867,7 +867,7 @@ CREATE TABLE [comercial].[JabaStockHistorialE4]
     [uot_id] bigint NOT NULL,
     [existencia_anterior] int NULL,
     [existencia_nueva] int NOT NULL,
-    [motivo] nvarchar(400) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [motivo] nvarchar(400) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF__JabaStock__fecha__3BABACE1] DEFAULT (sysutcdatetime())
 );
@@ -891,8 +891,8 @@ CREATE TABLE [comercial].[JabaUnidadE4]
     [condicion_comercial_id] bigint NULL,
     [precio_comercial_id] bigint NULL,
     [precio_base] decimal(14,4) NULL,
-    [pesaje_estado] varchar(16) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF__JabaUnida__pesaj__5A9A4855] DEFAULT ('SIN_PESAJE'),
-    [retorno_estado] varchar(16) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF__JabaUnida__retor__5B8E6C8E] DEFAULT ('PENDIENTE'),
+    [pesaje_estado] varchar(16) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF__JabaUnida__pesaj__5A9A4855] DEFAULT ('SIN_PESAJE'),
+    [retorno_estado] varchar(16) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF__JabaUnida__retor__5B8E6C8E] DEFAULT ('PENDIENTE'),
     [usuario_pesaje_id] bigint NULL,
     [fecha_pesaje] datetime2(0) NULL,
     [usuario_retorno_id] bigint NULL,
@@ -903,16 +903,16 @@ CREATE TABLE [comercial].[JabaUnidadE4]
 CREATE TABLE [comercial].[MetodoPago]
 (
     [metodo_pago_id] smallint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(100) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL,
     [requiere_numero_operacion] bit NOT NULL CONSTRAINT [DF_MetodoPago_Operacion] DEFAULT ((0)),
     [estado] bit NOT NULL CONSTRAINT [DF_MetodoPago_Estado] DEFAULT ((1))
 );
 CREATE TABLE [comercial].[ModalidadVenta]
 (
     [modalidad_venta_id] smallint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(100) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_ModalidadVenta_Estado] DEFAULT ((1))
 );
 CREATE TABLE [comercial].[OperativoSocio]
@@ -920,21 +920,21 @@ CREATE TABLE [comercial].[OperativoSocio]
     [operativo_socio_id] bigint IDENTITY(1,1) NOT NULL,
     [operativo_venta_id] bigint NOT NULL,
     [participacion_campania_socio_id] bigint NOT NULL,
-    [estado_participacion] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [estado_participacion] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_OperativoSocio_Estado] DEFAULT ((1))
 );
 CREATE TABLE [comercial].[OperativoVenta]
 (
     [operativo_venta_id] bigint IDENTITY(1,1) NOT NULL,
     [campania_venta_id] bigint NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_inicio_programada] datetime2(0) NOT NULL,
     [fecha_fin_programada] datetime2(0) NULL,
     [fecha_inicio_real] datetime2(0) NULL,
     [fecha_fin_real] datetime2(0) NULL,
     [cantidad_jabas_recibidas] int NOT NULL CONSTRAINT [DF_OperativoVenta_Jabas] DEFAULT ((0)),
-    [estado_proceso] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [observacion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
+    [estado_proceso] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [observacion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_OperativoVenta_Estado] DEFAULT ((1))
 );
 CREATE TABLE [comercial].[OperativoZona]
@@ -949,15 +949,15 @@ CREATE TABLE [comercial].[PagoVenta]
     [venta_id] bigint NOT NULL,
     [metodo_pago_id] smallint NOT NULL,
     [importe] decimal(19,4) NOT NULL,
-    [moneda] char(3) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_PagoVenta_Moneda] DEFAULT ('PEN'),
-    [numero_operacion] varchar(120) COLLATE Modern_Spanish_CI_AS NULL,
+    [moneda] char(3) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_PagoVenta_Moneda] DEFAULT ('PEN'),
+    [numero_operacion] varchar(120) COLLATE DATABASE_DEFAULT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_PagoVenta_Fecha] DEFAULT (sysutcdatetime()),
     [usuario_id] bigint NOT NULL,
-    [estado_pago] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_PagoVenta_EstadoPago] DEFAULT ('CONFIRMADO'),
+    [estado_pago] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_PagoVenta_EstadoPago] DEFAULT ('CONFIRMADO'),
     [estado] bit NOT NULL CONSTRAINT [DF_PagoVenta_Estado] DEFAULT ((1)),
     [fecha_anulacion] datetime2(0) NULL,
     [usuario_anulacion_id] bigint NULL,
-    [motivo_anulacion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo_anulacion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
     [clave_idempotencia] uniqueidentifier NULL,
     [archivo_id] bigint NULL
 );
@@ -967,7 +967,7 @@ CREATE TABLE [comercial].[ParticipacionCampaniaSocio]
     [campania_venta_id] bigint NOT NULL,
     [socio_asociacion_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_ParticipacionCampaniaSocio_Fecha] DEFAULT (sysutcdatetime()),
-    [estado_participacion] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [estado_participacion] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_ParticipacionCampaniaSocio_Estado] DEFAULT ((1))
 );
 CREATE TABLE [comercial].[PrecioComercial]
@@ -978,8 +978,8 @@ CREATE TABLE [comercial].[PrecioComercial]
     [variedad_palta_id] smallint NOT NULL,
     [condicion_comercial_id] bigint NOT NULL,
     [precio] decimal(14,4) NOT NULL,
-    [moneda] char(3) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_PrecioComercial_Moneda] DEFAULT ('PEN'),
-    [unidad_medida] varchar(10) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_PrecioComercial_Unidad] DEFAULT ('KG'),
+    [moneda] char(3) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_PrecioComercial_Moneda] DEFAULT ('PEN'),
+    [unidad_medida] varchar(10) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_PrecioComercial_Unidad] DEFAULT ('KG'),
     [fecha_vigencia_desde] datetime2(0) NOT NULL,
     [fecha_vigencia_hasta] datetime2(0) NULL,
     [version] int NOT NULL,
@@ -995,7 +995,7 @@ CREATE TABLE [comercial].[SancionSocioE4]
     [precio_original] decimal(14,4) NOT NULL,
     [precio_nuevo] decimal(14,4) NOT NULL,
     [diferencia] AS (CONVERT([decimal](19,4),[kilos_afectados]*([precio_original]-[precio_nuevo]))) PERSISTED,
-    [motivo] nvarchar(400) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [motivo] nvarchar(400) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF__SancionSo__fecha__67001F3A] DEFAULT (sysutcdatetime()),
     [estado] bit NOT NULL CONSTRAINT [DF__SancionSo__estad__67F44373] DEFAULT ((1)),
@@ -1005,9 +1005,9 @@ CREATE TABLE [comercial].[SolicitudE4]
 (
     [usuario_id] bigint NOT NULL,
     [clave] uniqueidentifier NOT NULL,
-    [accion] varchar(32) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [accion] varchar(32) COLLATE DATABASE_DEFAULT NOT NULL,
     [huella] varbinary(32) NOT NULL,
-    [respuesta] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NULL,
+    [respuesta] nvarchar(MAX) COLLATE DATABASE_DEFAULT NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF__Solicitud__fecha__04908221] DEFAULT (sysutcdatetime())
 );
 CREATE TABLE [comercial].[Venta]
@@ -1021,17 +1021,17 @@ CREATE TABLE [comercial].[Venta]
     [clave_idempotencia] uniqueidentifier NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_Venta_Fecha] DEFAULT (sysutcdatetime()),
     [fecha_reserva_hasta] datetime2(0) NULL,
-    [moneda] char(3) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_Venta_Moneda] DEFAULT ('PEN'),
+    [moneda] char(3) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_Venta_Moneda] DEFAULT ('PEN'),
     [subtotal] decimal(19,4) NOT NULL CONSTRAINT [DF_Venta_Subtotal] DEFAULT ((0)),
     [descuento] decimal(19,4) NOT NULL CONSTRAINT [DF_Venta_Descuento] DEFAULT ((0)),
     [impuesto] decimal(19,4) NOT NULL CONSTRAINT [DF_Venta_Impuesto] DEFAULT ((0)),
     [total] decimal(19,4) NOT NULL CONSTRAINT [DF_Venta_Total] DEFAULT ((0)),
-    [estado_venta] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [observacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [estado_venta] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [observacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Venta_Estado] DEFAULT ((1)),
     [fecha_anulacion] datetime2(0) NULL,
     [usuario_anulacion_id] bigint NULL,
-    [motivo_anulacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo_anulacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [caja_sesion_id] bigint NULL
 );
 CREATE TABLE [comercial].[VentaAnulacionPOS]
@@ -1039,7 +1039,7 @@ CREATE TABLE [comercial].[VentaAnulacionPOS]
     [venta_id] bigint NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF_VentaAnulacionPOS_Fecha] DEFAULT (sysutcdatetime()),
-    [motivo] nvarchar(500) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [motivo] nvarchar(500) COLLATE DATABASE_DEFAULT NOT NULL,
     [importe_reintegrado] decimal(19,4) NOT NULL,
     [devolucion_confirmada] bit NOT NULL,
     [movimiento_reversa_id] bigint NULL
@@ -1047,10 +1047,10 @@ CREATE TABLE [comercial].[VentaAnulacionPOS]
 CREATE TABLE [config].[CatalogoRecursoValor]
 (
     [catalogo_recurso_valor_id] bigint IDENTITY(1,1) NOT NULL,
-    [catalogo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(150) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [catalogo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(150) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_CatalogoRecursoValor_Estado] DEFAULT ((1)),
     [fecha_creacion] datetime2(0) NOT NULL CONSTRAINT [DF_CatalogoRecursoValor_Creacion] DEFAULT (sysutcdatetime()),
     [fecha_actualizacion] datetime2(0) NULL
@@ -1058,14 +1058,14 @@ CREATE TABLE [config].[CatalogoRecursoValor]
 CREATE TABLE [config].[DashboardElemento]
 (
     [dashboard_elemento_id] bigint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(80) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [tipo] varchar(12) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [titulo] nvarchar(180) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [subtitulo] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [codigo] varchar(80) COLLATE DATABASE_DEFAULT NOT NULL,
+    [tipo] varchar(12) COLLATE DATABASE_DEFAULT NOT NULL,
+    [titulo] nvarchar(180) COLLATE DATABASE_DEFAULT NOT NULL,
+    [subtitulo] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [permiso_id] bigint NOT NULL,
-    [unidad] nvarchar(30) COLLATE Modern_Spanish_CI_AS NULL,
-    [icono] varchar(80) COLLATE Modern_Spanish_CI_AS NULL,
-    [tipo_grafico] varchar(20) COLLATE Modern_Spanish_CI_AS NULL,
+    [unidad] nvarchar(30) COLLATE DATABASE_DEFAULT NULL,
+    [icono] varchar(80) COLLATE DATABASE_DEFAULT NULL,
+    [tipo_grafico] varchar(20) COLLATE DATABASE_DEFAULT NULL,
     [permite_fechas] bit NOT NULL CONSTRAINT [DF_DashboardElemento_PermiteFechas] DEFAULT ((0)),
     [ancho] tinyint NOT NULL CONSTRAINT [DF_DashboardElemento_Ancho] DEFAULT ((1)),
     [orden] smallint NOT NULL CONSTRAINT [DF_DashboardElemento_Orden] DEFAULT ((0)),
@@ -1091,34 +1091,34 @@ CREATE TABLE [config].[DashboardUsuarioElemento]
 );
 CREATE TABLE [config].[MensajeUsuario]
 (
-    [texto_origen] nvarchar(300) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [mensaje] nvarchar(180) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [codigo_error] varchar(60) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [texto_origen] nvarchar(300) COLLATE DATABASE_DEFAULT NOT NULL,
+    [mensaje] nvarchar(180) COLLATE DATABASE_DEFAULT NOT NULL,
+    [codigo_error] varchar(60) COLLATE DATABASE_DEFAULT NOT NULL,
     [http_error] smallint NOT NULL
 );
 CREATE TABLE [config].[RespuestaBaseDatos]
 (
-    [clave] varchar(150) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [codigo] varchar(60) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [clave] varchar(150) COLLATE DATABASE_DEFAULT NOT NULL,
+    [codigo] varchar(60) COLLATE DATABASE_DEFAULT NOT NULL,
     [numero_sql] int NULL,
-    [mensaje] nvarchar(300) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [mensaje] nvarchar(300) COLLATE DATABASE_DEFAULT NOT NULL,
     [http_sugerido] smallint NOT NULL,
     [reintentable] bit NOT NULL,
     [estado] bit NOT NULL
 );
 CREATE TABLE [config].[RespuestaProcedimiento]
 (
-    [procedimiento] nvarchar(257) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [mensaje_exito] nvarchar(180) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [codigo_exito] varchar(60) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [mensaje_error] nvarchar(180) COLLATE Modern_Spanish_CI_AS NOT NULL
+    [procedimiento] nvarchar(257) COLLATE DATABASE_DEFAULT NOT NULL,
+    [mensaje_exito] nvarchar(180) COLLATE DATABASE_DEFAULT NOT NULL,
+    [codigo_exito] varchar(60) COLLATE DATABASE_DEFAULT NOT NULL,
+    [mensaje_error] nvarchar(180) COLLATE DATABASE_DEFAULT NOT NULL
 );
 CREATE TABLE [config].[TipoDocumentoComprador]
 (
     [tipo_documento_comprador_id] bigint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [codigo] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_TipoDocumentoComprador_Estado] DEFAULT ((1))
 );
 CREATE TABLE [finanzas].[CobroComprador]
@@ -1128,25 +1128,25 @@ CREATE TABLE [finanzas].[CobroComprador]
     [operativo_venta_id] bigint NULL,
     [fecha_hora] datetime2(0) NOT NULL,
     [importe] decimal(19,4) NOT NULL,
-    [moneda] char(3) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_CobroComprador_Moneda] DEFAULT ('PEN'),
-    [medio_pago] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [numero_operacion] varchar(100) COLLATE Modern_Spanish_CI_AS NULL,
-    [estado_proceso] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [moneda] char(3) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_CobroComprador_Moneda] DEFAULT ('PEN'),
+    [medio_pago] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [numero_operacion] varchar(100) COLLATE DATABASE_DEFAULT NULL,
+    [estado_proceso] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_CobroComprador_Estado] DEFAULT ((1)),
     [fecha_confirmacion] datetime2(0) NULL,
     [usuario_confirmacion_id] bigint NULL,
     [fecha_anulacion] datetime2(0) NULL,
     [usuario_anulacion_id] bigint NULL,
-    [motivo_anulacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [motivo_anulacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [finanzas].[EventoPagoE5]
 (
     [evento_id] bigint IDENTITY(1,1) NOT NULL,
     [pago_socio_id] bigint NOT NULL,
-    [accion] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [accion] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
     [importe] decimal(19,4) NOT NULL,
     [usuario_id] bigint NOT NULL,
-    [motivo] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF__EventoPag__fecha__60DD3190] DEFAULT (sysutcdatetime())
 );
 CREATE TABLE [finanzas].[GastoCampania]
@@ -1157,10 +1157,10 @@ CREATE TABLE [finanzas].[GastoCampania]
     [tipo_gasto_id] smallint NOT NULL,
     [regla_prorrateo_id] smallint NOT NULL,
     [fecha] date NOT NULL,
-    [concepto] nvarchar(250) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [concepto] nvarchar(250) COLLATE DATABASE_DEFAULT NOT NULL,
     [importe] decimal(19,4) NOT NULL,
-    [moneda] char(3) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_GastoCampania_Moneda] DEFAULT ('PEN'),
-    [estado_proceso] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [moneda] char(3) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_GastoCampania_Moneda] DEFAULT ('PEN'),
+    [estado_proceso] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_GastoCampania_Estado] DEFAULT ((1))
 );
 CREATE TABLE [finanzas].[GastoProrrateoSocio]
@@ -1183,10 +1183,10 @@ CREATE TABLE [finanzas].[GastoRepartoVersionE5]
     [gasto_campania_id] bigint NOT NULL,
     [version] int NOT NULL,
     [importe] decimal(19,4) NOT NULL,
-    [moneda] char(3) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [moneda] char(3) COLLATE DATABASE_DEFAULT NOT NULL,
     [vendedores] int NOT NULL,
-    [estado] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [observacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [estado] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [observacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NOT NULL,
     [creado] datetime2(0) NOT NULL CONSTRAINT [DF__GastoRepa__cread__519AEE00] DEFAULT (sysutcdatetime()),
     [aprobado_por] bigint NULL,
@@ -1196,11 +1196,11 @@ CREATE TABLE [finanzas].[LiquidacionDetalle]
 (
     [liquidacion_detalle_id] bigint IDENTITY(1,1) NOT NULL,
     [liquidacion_socio_id] bigint NOT NULL,
-    [tipo] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [entrega_detalle_id] bigint NULL,
     [gasto_prorrateo_socio_id] bigint NULL,
     [ajuste_precio_socio_id] bigint NULL,
-    [concepto] nvarchar(250) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [concepto] nvarchar(250) COLLATE DATABASE_DEFAULT NOT NULL,
     [importe] decimal(19,4) NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_LiquidacionDetalle_Estado] DEFAULT ((1))
 );
@@ -1219,12 +1219,12 @@ CREATE TABLE [finanzas].[LiquidacionSnapshotE5]
     [venta_ajustada] decimal(19,4) NOT NULL,
     [neto] decimal(19,4) NOT NULL,
     [fuente_hash] varbinary(32) NOT NULL,
-    [moneda] char(3) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [moneda] char(3) COLLATE DATABASE_DEFAULT NOT NULL,
     [creado_por] bigint NOT NULL,
     [creado] datetime2(0) NOT NULL CONSTRAINT [DF__Liquidaci__cread__5C187C73] DEFAULT (sysutcdatetime()),
     [aprobado_por] bigint NULL,
     [aprobado] datetime2(0) NULL,
-    [observacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [observacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [finanzas].[LiquidacionSocio]
 (
@@ -1237,19 +1237,19 @@ CREATE TABLE [finanzas].[LiquidacionSocio]
     [total_gastos] decimal(19,4) NOT NULL,
     [total_bonificaciones] decimal(19,4) NOT NULL,
     [importe_neto] decimal(19,4) NOT NULL,
-    [moneda] char(3) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_LiquidacionSocio_Moneda] DEFAULT ('PEN'),
-    [estado_proceso] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [moneda] char(3) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_LiquidacionSocio_Moneda] DEFAULT ('PEN'),
+    [estado_proceso] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_LiquidacionSocio_Estado] DEFAULT ((1))
 );
 CREATE TABLE [finanzas].[PagoBeneficiarioE5]
 (
     [pago_socio_id] bigint NOT NULL,
     [beneficiario_persona_id] bigint NOT NULL,
-    [documento] varchar(60) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(290) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [documento] varchar(60) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(290) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_registro_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_PagoBeneficiarioE5_Fecha] DEFAULT (sysutcdatetime()),
-    [motivo_entrega] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo_entrega] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [comprobante_archivo_id] bigint NULL
 );
 CREATE TABLE [finanzas].[PagoSocio]
@@ -1258,73 +1258,73 @@ CREATE TABLE [finanzas].[PagoSocio]
     [liquidacion_socio_id] bigint NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL,
     [importe] decimal(19,4) NOT NULL,
-    [medio_pago] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [numero_operacion] varchar(100) COLLATE Modern_Spanish_CI_AS NULL,
-    [estado_proceso] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [medio_pago] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [numero_operacion] varchar(100) COLLATE DATABASE_DEFAULT NULL,
+    [estado_proceso] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_PagoSocio_Estado] DEFAULT ((1)),
     [fecha_confirmacion] datetime2(0) NULL,
     [usuario_confirmacion_id] bigint NULL,
     [fecha_anulacion] datetime2(0) NULL,
     [usuario_anulacion_id] bigint NULL,
-    [motivo_anulacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [motivo_anulacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [finanzas].[ReglaProrrateo]
 (
     [regla_prorrateo_id] smallint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_ReglaProrrateo_Estado] DEFAULT ((1))
 );
 CREATE TABLE [finanzas].[SolicitudE5]
 (
     [usuario_id] bigint NOT NULL,
     [clave] uniqueidentifier NOT NULL,
-    [accion] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [accion] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
     [huella] varbinary(32) NOT NULL,
-    [respuesta] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [respuesta] nvarchar(MAX) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF__Solicitud__fecha__69727791] DEFAULT (sysutcdatetime())
 );
 CREATE TABLE [finanzas].[TipoGasto]
 (
     [tipo_gasto_id] smallint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_TipoGasto_Estado] DEFAULT ((1))
 );
 CREATE TABLE [geo].[CentroPoblado]
 (
     [centro_poblado_id] bigint IDENTITY(1,1) NOT NULL,
-    [distrito_codigo] char(6) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(150) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [codigo_inei] varchar(20) COLLATE Modern_Spanish_CI_AS NULL,
+    [distrito_codigo] char(6) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(150) COLLATE DATABASE_DEFAULT NOT NULL,
+    [codigo_inei] varchar(20) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_CentroPoblado_Estado] DEFAULT ((1))
 );
 CREATE TABLE [geo].[Departamento]
 (
-    [departamento_codigo] char(2) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(100) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [departamento_codigo] char(2) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Departamento_Estado] DEFAULT ((1))
 );
 CREATE TABLE [geo].[Distrito]
 (
-    [distrito_codigo] char(6) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [provincia_codigo] char(4) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(100) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [distrito_codigo] char(6) COLLATE DATABASE_DEFAULT NOT NULL,
+    [provincia_codigo] char(4) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Distrito_Estado] DEFAULT ((1))
 );
 CREATE TABLE [geo].[Provincia]
 (
-    [provincia_codigo] char(4) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [departamento_codigo] char(2) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(100) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [provincia_codigo] char(4) COLLATE DATABASE_DEFAULT NOT NULL,
+    [departamento_codigo] char(2) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Provincia_Estado] DEFAULT ((1))
 );
 CREATE TABLE [geo].[Ubicacion]
 (
     [ubicacion_id] bigint IDENTITY(1,1) NOT NULL,
-    [distrito_codigo] char(6) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [distrito_codigo] char(6) COLLATE DATABASE_DEFAULT NOT NULL,
     [centro_poblado_id] bigint NULL,
-    [referencia] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [referencia] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [posicion] geography NULL,
     [altitud_m] decimal(8,2) NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Ubicacion_Estado] DEFAULT ((1))
@@ -1332,9 +1332,9 @@ CREATE TABLE [geo].[Ubicacion]
 CREATE TABLE [geo].[ZonaProductiva]
 (
     [zona_productiva_id] bigint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(150) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [codigo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(150) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_ZonaProductiva_Estado] DEFAULT ((1))
 );
 CREATE TABLE [geo].[ZonaProductivaPredio]
@@ -1350,7 +1350,7 @@ CREATE TABLE [geo].[ZonaProductivaUbicacion]
 (
     [zona_productiva_ubicacion_id] bigint IDENTITY(1,1) NOT NULL,
     [zona_productiva_id] bigint NOT NULL,
-    [distrito_codigo] char(6) COLLATE Modern_Spanish_CI_AS NULL,
+    [distrito_codigo] char(6) COLLATE DATABASE_DEFAULT NULL,
     [centro_poblado_id] bigint NULL,
     [fecha_desde] date NOT NULL,
     [fecha_hasta] date NULL,
@@ -1359,30 +1359,30 @@ CREATE TABLE [geo].[ZonaProductivaUbicacion]
 CREATE TABLE [integracion].[ConsultaDocumento]
 (
     [consulta_documento_id] bigint IDENTITY(1,1) NOT NULL,
-    [entidad_objetivo] varchar(10) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [clave_documento] varchar(60) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [tipo_documento_solicitado] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [numero_documento_solicitado] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [tipo_documento_externo] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [numero_documento_externo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [proveedor] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_ConsultaDocumento_Proveedor] DEFAULT ('FACTILIZA'),
-    [estado_consulta] varchar(25) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_ConsultaDocumento_EstadoConsulta] DEFAULT ('PENDIENTE'),
+    [entidad_objetivo] varchar(10) COLLATE DATABASE_DEFAULT NOT NULL,
+    [clave_documento] varchar(60) COLLATE DATABASE_DEFAULT NOT NULL,
+    [tipo_documento_solicitado] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL,
+    [numero_documento_solicitado] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [tipo_documento_externo] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL,
+    [numero_documento_externo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [proveedor] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_ConsultaDocumento_Proveedor] DEFAULT ('FACTILIZA'),
+    [estado_consulta] varchar(25) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_ConsultaDocumento_EstadoConsulta] DEFAULT ('PENDIENTE'),
     [cantidad_intentos] int NOT NULL CONSTRAINT [DF_ConsultaDocumento_Intentos] DEFAULT ((0)),
     [fecha_primera_solicitud_utc] datetime2(0) NOT NULL CONSTRAINT [DF_ConsultaDocumento_FechaPrimera] DEFAULT (sysutcdatetime()),
     [fecha_ultimo_intento_utc] datetime2(0) NOT NULL CONSTRAINT [DF_ConsultaDocumento_FechaUltimoIntento] DEFAULT (sysutcdatetime()),
     [bloqueo_hasta_utc] datetime2(0) NULL,
     [reintento_desde_utc] datetime2(0) NULL,
     [fecha_ultimo_exito_utc] datetime2(0) NULL,
-    [ultimo_codigo_error] varchar(60) COLLATE Modern_Spanish_CI_AS NULL,
+    [ultimo_codigo_error] varchar(60) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_ConsultaDocumento_Estado] DEFAULT ((1))
 );
 CREATE TABLE [integracion].[IdentidadCampoOrigen]
 (
     [identidad_campo_origen_id] bigint IDENTITY(1,1) NOT NULL,
-    [entidad_objetivo] varchar(10) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [entidad_objetivo] varchar(10) COLLATE DATABASE_DEFAULT NOT NULL,
     [entidad_id] bigint NOT NULL,
-    [campo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [proveedor] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [campo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [proveedor] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_origen_utc] datetime2(0) NOT NULL CONSTRAINT [DF_IdentidadCampoOrigen_Fecha] DEFAULT (sysutcdatetime()),
     [estado] bit NOT NULL CONSTRAINT [DF_IdentidadCampoOrigen_Estado] DEFAULT ((1))
 );
@@ -1391,9 +1391,9 @@ CREATE TABLE [logistica].[Almacen]
     [almacen_id] bigint IDENTITY(1,1) NOT NULL,
     [uot_propietaria_id] bigint NOT NULL,
     [ubicacion_id] bigint NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(160) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(160) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Almacen_Estado] DEFAULT ((1)),
     [fecha_creacion] datetime2(0) NOT NULL CONSTRAINT [DF_Almacen_Fecha] DEFAULT (sysutcdatetime())
 );
@@ -1402,12 +1402,12 @@ CREATE TABLE [logistica].[AlmacenProductoEvento]
     [almacen_producto_evento_id] bigint IDENTITY(1,1) NOT NULL,
     [almacen_id] bigint NOT NULL,
     [producto_id] bigint NOT NULL,
-    [operacion] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [operacion] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL,
     [stock_minimo_anterior] decimal(19,3) NULL,
     [stock_minimo_nuevo] decimal(19,3) NULL,
     [estado_anterior] bit NULL,
     [estado_nuevo] bit NULL,
-    [motivo] nvarchar(500) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [motivo] nvarchar(500) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_hora] datetime2(3) NOT NULL CONSTRAINT [DF_AlmacenProductoEvento_Fecha] DEFAULT (sysutcdatetime()),
     [clave_idempotencia] uniqueidentifier NOT NULL,
@@ -1429,7 +1429,7 @@ CREATE TABLE [logistica].[AlmacenUOT]
     [almacen_uot_id] bigint IDENTITY(1,1) NOT NULL,
     [almacen_id] bigint NOT NULL,
     [uot_id] bigint NOT NULL,
-    [tipo_acceso] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo_acceso] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL,
     [permite_entrada] bit NOT NULL CONSTRAINT [DF_AlmacenUOT_Entrada] DEFAULT ((1)),
     [permite_salida] bit NOT NULL CONSTRAINT [DF_AlmacenUOT_Salida] DEFAULT ((1)),
     [fecha_desde] datetime2(0) NOT NULL CONSTRAINT [DF_AlmacenUOT_Desde] DEFAULT (sysutcdatetime()),
@@ -1440,10 +1440,10 @@ CREATE TABLE [logistica].[BienEstadoHistorial]
 (
     [bien_estado_historial_id] bigint IDENTITY(1,1) NOT NULL,
     [bien_inventario_id] bigint NOT NULL,
-    [estado_bien] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [estado_bien] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_desde] datetime2(0) NOT NULL,
     [fecha_hasta] datetime2(0) NULL,
-    [motivo] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_BienEstadoHistorial_Estado] DEFAULT ((1))
 );
@@ -1460,16 +1460,16 @@ CREATE TABLE [logistica].[BienIncidente]
 (
     [bien_incidente_id] bigint IDENTITY(1,1) NOT NULL,
     [bien_inventario_id] bigint NOT NULL,
-    [tipo_incidente] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo_incidente] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL,
-    [descripcion] nvarchar(700) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [descripcion] nvarchar(700) COLLATE DATABASE_DEFAULT NOT NULL,
     [costo_estimado] decimal(19,4) NULL,
     [costo_real] decimal(19,4) NULL,
-    [estado_incidente] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_BienIncidente_EstadoInc] DEFAULT ('ABIERTO'),
+    [estado_incidente] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_BienIncidente_EstadoInc] DEFAULT ('ABIERTO'),
     [usuario_reporte_id] bigint NOT NULL,
     [fecha_cierre] datetime2(0) NULL,
     [usuario_cierre_id] bigint NULL,
-    [solucion] nvarchar(700) COLLATE Modern_Spanish_CI_AS NULL,
+    [solucion] nvarchar(700) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_BienIncidente_Estado] DEFAULT ((1))
 );
 CREATE TABLE [logistica].[BienInventario]
@@ -1477,20 +1477,20 @@ CREATE TABLE [logistica].[BienInventario]
     [bien_inventario_id] bigint IDENTITY(1,1) NOT NULL,
     [empresa_id] bigint NOT NULL,
     [tipo_bien_id] smallint NOT NULL,
-    [codigo_patrimonial] varchar(60) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(150) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [marca] nvarchar(80) COLLATE Modern_Spanish_CI_AS NULL,
-    [modelo] nvarchar(80) COLLATE Modern_Spanish_CI_AS NULL,
-    [serie] nvarchar(100) COLLATE Modern_Spanish_CI_AS NULL,
-    [estado_bien] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo_patrimonial] varchar(60) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(150) COLLATE DATABASE_DEFAULT NOT NULL,
+    [marca] nvarchar(80) COLLATE DATABASE_DEFAULT NULL,
+    [modelo] nvarchar(80) COLLATE DATABASE_DEFAULT NULL,
+    [serie] nvarchar(100) COLLATE DATABASE_DEFAULT NULL,
+    [estado_bien] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_BienInventario_Estado] DEFAULT ((1)),
     [uot_id] bigint NOT NULL,
     [fecha_adquisicion] date NULL,
     [monto_adquisicion] decimal(19,4) NULL,
-    [moneda_adquisicion] char(3) COLLATE Modern_Spanish_CI_AS NULL,
+    [moneda_adquisicion] char(3) COLLATE DATABASE_DEFAULT NULL,
     [proveedor_persona_id] bigint NULL,
     [proveedor_empresa_id] bigint NULL,
-    [observacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [observacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [logistica].[DetalleMovimientoInventario]
 (
@@ -1499,8 +1499,8 @@ CREATE TABLE [logistica].[DetalleMovimientoInventario]
     [producto_id] bigint NOT NULL,
     [cantidad] decimal(19,3) NOT NULL,
     [costo_unitario] decimal(19,4) NULL,
-    [moneda] char(3) COLLATE Modern_Spanish_CI_AS NULL,
-    [lote] varchar(80) COLLATE Modern_Spanish_CI_AS NULL,
+    [moneda] char(3) COLLATE DATABASE_DEFAULT NULL,
+    [lote] varchar(80) COLLATE DATABASE_DEFAULT NULL,
     [fecha_vencimiento] date NULL
 );
 CREATE TABLE [logistica].[EntregaTecnica]
@@ -1513,8 +1513,8 @@ CREATE TABLE [logistica].[EntregaTecnica]
     [movimiento_inventario_id] bigint NULL,
     [clave_idempotencia] uniqueidentifier NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_EntregaTecnica_Fecha] DEFAULT (sysutcdatetime()),
-    [motivo] nvarchar(300) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [observacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo] nvarchar(300) COLLATE DATABASE_DEFAULT NOT NULL,
+    [observacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_EntregaTecnica_Estado] DEFAULT ((1))
 );
 CREATE TABLE [logistica].[EntregaTecnicaDetalle]
@@ -1530,16 +1530,16 @@ CREATE TABLE [logistica].[MovimientoInventario]
     [movimiento_inventario_id] bigint IDENTITY(1,1) NOT NULL,
     [almacen_id] bigint NOT NULL,
     [uot_id] bigint NOT NULL,
-    [tipo_movimiento] varchar(25) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [naturaleza] char(1) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo_movimiento] varchar(25) COLLATE DATABASE_DEFAULT NOT NULL,
+    [naturaleza] char(1) COLLATE DATABASE_DEFAULT NOT NULL,
     [movimiento_relacionado_id] bigint NULL,
     [proveedor_persona_id] bigint NULL,
     [proveedor_empresa_id] bigint NULL,
-    [documento_referencia] nvarchar(120) COLLATE Modern_Spanish_CI_AS NULL,
+    [documento_referencia] nvarchar(120) COLLATE DATABASE_DEFAULT NULL,
     [clave_idempotencia] uniqueidentifier NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_MovInv_Fecha] DEFAULT (sysutcdatetime()),
     [usuario_id] bigint NOT NULL,
-    [observacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_MovInv_Estado] DEFAULT ((1))
 );
 CREATE TABLE [logistica].[MovimientoInventarioLote]
@@ -1547,18 +1547,18 @@ CREATE TABLE [logistica].[MovimientoInventarioLote]
     [asignacion_lote_id] bigint IDENTITY(1,1) NOT NULL,
     [detalle_movimiento_id] bigint NOT NULL,
     [detalle_origen_id] bigint NULL,
-    [lote] varchar(80) COLLATE Modern_Spanish_CI_AS NULL,
+    [lote] varchar(80) COLLATE DATABASE_DEFAULT NULL,
     [fecha_vencimiento] date NULL,
     [cantidad] decimal(19,3) NOT NULL
 );
 CREATE TABLE [logistica].[Producto]
 (
     [producto_id] bigint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(50) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(180) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(700) COLLATE Modern_Spanish_CI_AS NULL,
-    [unidad_medida] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [categoria] nvarchar(100) COLLATE Modern_Spanish_CI_AS NULL,
+    [codigo] varchar(50) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(180) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(700) COLLATE DATABASE_DEFAULT NULL,
+    [unidad_medida] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [categoria] nvarchar(100) COLLATE DATABASE_DEFAULT NULL,
     [requiere_lote] bit NOT NULL CONSTRAINT [DF_Producto_Lote] DEFAULT ((0)),
     [controla_vencimiento] bit NOT NULL CONSTRAINT [DF_Producto_Vencimiento] DEFAULT ((0)),
     [estado] bit NOT NULL CONSTRAINT [DF_Producto_Estado] DEFAULT ((1)),
@@ -1581,7 +1581,7 @@ CREATE TABLE [logistica].[ProductoPrecio]
     [producto_id] bigint NOT NULL,
     [uot_id] bigint NULL,
     [precio_venta] decimal(19,4) NOT NULL,
-    [moneda] char(3) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_ProductoPrecio_Moneda] DEFAULT ('PEN'),
+    [moneda] char(3) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_ProductoPrecio_Moneda] DEFAULT ('PEN'),
     [version] int NOT NULL,
     [fecha_desde] datetime2(0) NOT NULL CONSTRAINT [DF_ProductoPrecio_Desde] DEFAULT (sysutcdatetime()),
     [fecha_hasta] datetime2(0) NULL,
@@ -1612,17 +1612,17 @@ CREATE TABLE [logistica].[ProgramacionProducto]
     [cantidad_entregada] decimal(19,3) NOT NULL CONSTRAINT [DF_DESCO_PP_Entregada] DEFAULT ((0)),
     [cantidad_devuelta] decimal(19,3) NOT NULL CONSTRAINT [DF_DESCO_PP_Devuelta] DEFAULT ((0)),
     [cantidad_consumida] decimal(19,3) NOT NULL CONSTRAINT [DF_DESCO_PP_Consumida] DEFAULT ((0)),
-    [estado_proceso] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_DESCO_PP_Estado] DEFAULT ('PENDIENTE'),
-    [actividad] nvarchar(250) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [lugar_destino] nvarchar(300) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [estado_proceso] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_DESCO_PP_Estado] DEFAULT ('PENDIENTE'),
+    [actividad] nvarchar(250) COLLATE DATABASE_DEFAULT NOT NULL,
+    [lugar_destino] nvarchar(300) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_inicio] datetime2(0) NOT NULL,
     [fecha_fin] datetime2(0) NULL,
-    [observacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [archivo_autorizacion_id] bigint NULL,
     [usuario_solicitante_id] bigint NOT NULL,
     [usuario_aprobador_id] bigint NULL,
     [fecha_aprobacion] datetime2(0) NULL,
-    [motivo_cierre] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo_cierre] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [clave_idempotencia] uniqueidentifier NOT NULL,
     [fecha_creacion] datetime2(0) NOT NULL CONSTRAINT [DF_DESCO_PP_Fecha] DEFAULT (sysutcdatetime())
 );
@@ -1630,23 +1630,23 @@ CREATE TABLE [logistica].[ProgramacionProductoEvento]
 (
     [programacion_producto_evento_id] bigint IDENTITY(1,1) NOT NULL,
     [programacion_producto_id] bigint NOT NULL,
-    [tipo_evento] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo_evento] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [cantidad] decimal(19,3) NULL,
     [movimiento_inventario_id] bigint NULL,
     [usuario_id] bigint NOT NULL,
     [clave_idempotencia] uniqueidentifier NOT NULL,
-    [observacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_DESCO_PPEvento_Fecha] DEFAULT (sysutcdatetime())
 );
 CREATE TABLE [logistica].[RecursoMovimiento]
 (
     [recurso_movimiento_id] bigint IDENTITY(1,1) NOT NULL,
     [recurso_programado_id] bigint NOT NULL,
-    [tipo_movimiento] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo_movimiento] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [cantidad] decimal(14,3) NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_RecursoMovimiento_Fecha] DEFAULT (sysutcdatetime()),
     [usuario_id] bigint NOT NULL,
-    [observacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_RecursoMovimiento_Estado] DEFAULT ((1))
 );
 CREATE TABLE [logistica].[RecursoProgramado]
@@ -1658,14 +1658,14 @@ CREATE TABLE [logistica].[RecursoProgramado]
     [bien_inventario_id] bigint NULL,
     [suministro_id] bigint NULL,
     [cantidad_programada] decimal(14,3) NOT NULL,
-    [observacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_RecursoProgramado_Estado] DEFAULT ((1)),
-    [estado_proceso] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_RecursoProgramado_EstadoProceso] DEFAULT ('PROGRAMADO'),
+    [estado_proceso] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_RecursoProgramado_EstadoProceso] DEFAULT ('PROGRAMADO'),
     [usuario_programacion_id] bigint NULL,
     [fecha_programacion] datetime2(0) NULL CONSTRAINT [DF_RecursoProgramado_FechaProgramacion] DEFAULT (sysutcdatetime()),
     [fecha_cancelacion] datetime2(0) NULL,
     [usuario_cancelacion_id] bigint NULL,
-    [motivo_cancelacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo_cancelacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [cantidad_entregada] decimal(19,3) NOT NULL CONSTRAINT [DF_DESCO_Recurso_Entregado] DEFAULT ((0)),
     [cantidad_devuelta] decimal(19,3) NOT NULL CONSTRAINT [DF_DESCO_Recurso_Devuelto] DEFAULT ((0)),
     [cantidad_consumida] decimal(19,3) NOT NULL CONSTRAINT [DF_DESCO_Recurso_Consumido] DEFAULT ((0)),
@@ -1687,7 +1687,7 @@ CREATE TABLE [logistica].[ReservaStock]
     [cantidad] decimal(19,3) NOT NULL,
     [fecha_reserva] datetime2(0) NOT NULL CONSTRAINT [DF_ReservaStock_Fecha] DEFAULT (sysutcdatetime()),
     [fecha_expiracion] datetime2(0) NULL,
-    [estado_reserva] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [estado_reserva] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_liberacion] datetime2(0) NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_ReservaStock_Estado] DEFAULT ((1))
 );
@@ -1698,17 +1698,17 @@ CREATE TABLE [logistica].[SalidaBien]
     [bien_inventario_id] bigint NOT NULL,
     [fecha_hora_entrega] datetime2(0) NOT NULL,
     [fecha_hora_devolucion] datetime2(0) NULL,
-    [estado_entrega] nvarchar(200) COLLATE Modern_Spanish_CI_AS NULL,
-    [estado_devolucion] nvarchar(200) COLLATE Modern_Spanish_CI_AS NULL,
-    [observacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [estado_entrega] nvarchar(200) COLLATE DATABASE_DEFAULT NULL,
+    [estado_devolucion] nvarchar(200) COLLATE DATABASE_DEFAULT NULL,
+    [observacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_SalidaBien_Estado] DEFAULT ((1))
 );
 CREATE TABLE [logistica].[Suministro]
 (
     [suministro_id] bigint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(150) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [unidad_medida] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(150) COLLATE DATABASE_DEFAULT NOT NULL,
+    [unidad_medida] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Suministro_Estado] DEFAULT ((1)),
     [stock_minimo] decimal(19,3) NOT NULL CONSTRAINT [DF_DESCO_Suministro_Minimo] DEFAULT ((0)),
     [uot_id] bigint NOT NULL
@@ -1718,12 +1718,12 @@ CREATE TABLE [logistica].[SuministroMovimiento]
     [suministro_movimiento_id] bigint IDENTITY(1,1) NOT NULL,
     [suministro_id] bigint NOT NULL,
     [recurso_programado_id] bigint NULL,
-    [tipo_movimiento] varchar(25) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo_movimiento] varchar(25) COLLATE DATABASE_DEFAULT NOT NULL,
     [cantidad] decimal(14,3) NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_SuministroMovimiento_Fecha] DEFAULT (sysutcdatetime()),
     [usuario_id] bigint NOT NULL,
-    [documento_referencia] nvarchar(120) COLLATE Modern_Spanish_CI_AS NULL,
-    [observacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [documento_referencia] nvarchar(120) COLLATE DATABASE_DEFAULT NULL,
+    [observacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_SuministroMovimiento_Estado] DEFAULT ((1)),
     [recurso_movimiento_id] bigint NULL,
     [movimiento_origen_id] bigint NULL,
@@ -1749,8 +1749,8 @@ CREATE TABLE [logistica].[SuministroSaldoConciliacion]
 CREATE TABLE [logistica].[TipoBien]
 (
     [tipo_bien_id] smallint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(100) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_TipoBien_Estado] DEFAULT ((1))
 );
 CREATE TABLE [logistica].[TransferenciaAlmacen]
@@ -1769,7 +1769,7 @@ CREATE TABLE [logistica].[TransferenciaAlmacen]
 );
 CREATE TABLE [logistica].[UsoProductoTecnico]
 (
-    [tipo_origen] varchar(16) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo_origen] varchar(16) COLLATE DATABASE_DEFAULT NOT NULL,
     [registro_id] bigint NOT NULL,
     [programacion_producto_id] bigint NOT NULL,
     [evento_id] bigint NOT NULL,
@@ -1778,19 +1778,19 @@ CREATE TABLE [logistica].[UsoProductoTecnico]
 CREATE TABLE [logistica].[Vehiculo]
 (
     [vehiculo_id] bigint NOT NULL,
-    [placa] varchar(12) COLLATE Modern_Spanish_CI_AS NULL,
-    [tipo_vehiculo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [placa] varchar(12) COLLATE DATABASE_DEFAULT NULL,
+    [tipo_vehiculo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
     [kilometraje_km] decimal(12,1) NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Vehiculo_Estado] DEFAULT ((1)),
-    [color] nvarchar(50) COLLATE Modern_Spanish_CI_AS NULL
+    [color] nvarchar(50) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [org].[Area]
 (
     [area_id] bigint IDENTITY(1,1) NOT NULL,
     [empresa_id] bigint NULL,
     [area_padre_id] bigint NULL,
-    [codigo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Area_Estado] DEFAULT ((1)),
     [uot_id] bigint NOT NULL
 );
@@ -1798,7 +1798,7 @@ CREATE TABLE [org].[Asociacion]
 (
     [asociacion_id] bigint NOT NULL,
     [fecha_constitucion] date NULL,
-    [numero_partida] varchar(50) COLLATE Modern_Spanish_CI_AS NULL,
+    [numero_partida] varchar(50) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Asociacion_Estado] DEFAULT ((1)),
     [uot_id] bigint NOT NULL
 );
@@ -1816,11 +1816,11 @@ CREATE TABLE [org].[ConvenioUOTOrganizacion]
     [convenio_uot_organizacion_id] bigint IDENTITY(1,1) NOT NULL,
     [uot_id] bigint NOT NULL,
     [empresa_id] bigint NOT NULL,
-    [tipo_vinculo] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [numero_convenio] varchar(80) COLLATE Modern_Spanish_CI_AS NULL,
+    [tipo_vinculo] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [numero_convenio] varchar(80) COLLATE DATABASE_DEFAULT NULL,
     [fecha_inicio] date NULL,
     [fecha_fin] date NULL,
-    [descripcion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [descripcion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_ConvenioUOT_Estado] DEFAULT ((1)),
     [fecha_creacion] datetime2(0) NOT NULL CONSTRAINT [DF_ConvenioUOT_Fecha] DEFAULT (sysutcdatetime())
 );
@@ -1828,7 +1828,7 @@ CREATE TABLE [org].[Empleado]
 (
     [empleado_id] bigint NOT NULL,
     [empresa_id] bigint NULL,
-    [codigo_empleado] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo_empleado] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_ingreso] date NOT NULL,
     [fecha_cese] date NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Empleado_Estado] DEFAULT ((1))
@@ -1838,7 +1838,7 @@ CREATE TABLE [org].[EmpleadoArea]
     [empleado_area_id] bigint IDENTITY(1,1) NOT NULL,
     [empleado_id] bigint NOT NULL,
     [area_id] bigint NOT NULL,
-    [cargo] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [cargo] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_desde] date NOT NULL,
     [fecha_hasta] date NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_EmpleadoArea_Estado] DEFAULT ((1))
@@ -1852,42 +1852,42 @@ CREATE TABLE [org].[EmpleadoUOT]
     [fecha_desde] date NOT NULL,
     [fecha_hasta] date NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_EmpleadoUOT_Estado] DEFAULT ((1)),
-    [codigo_empleado] varchar(30) COLLATE Modern_Spanish_CI_AS NULL,
+    [codigo_empleado] varchar(30) COLLATE DATABASE_DEFAULT NULL,
     [fecha_ingreso] date NULL,
     [fecha_cese] date NULL
 );
 CREATE TABLE [org].[Empresa]
 (
     [empresa_id] bigint IDENTITY(1,1) NOT NULL,
-    [ruc] char(11) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [razon_social] nvarchar(200) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre_comercial] nvarchar(160) COLLATE Modern_Spanish_CI_AS NULL,
-    [telefono] varchar(30) COLLATE Modern_Spanish_CI_AS NULL,
-    [correo] varchar(180) COLLATE Modern_Spanish_CI_AS NULL,
+    [ruc] char(11) COLLATE DATABASE_DEFAULT NOT NULL,
+    [razon_social] nvarchar(200) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre_comercial] nvarchar(160) COLLATE DATABASE_DEFAULT NULL,
+    [telefono] varchar(30) COLLATE DATABASE_DEFAULT NULL,
+    [correo] varchar(180) COLLATE DATABASE_DEFAULT NULL,
     [ubicacion_id] bigint NULL,
     [fecha_creacion] datetime2(0) NOT NULL CONSTRAINT [DF_Empresa_FechaCreacion] DEFAULT (sysutcdatetime()),
     [estado] bit NOT NULL CONSTRAINT [DF_Empresa_Estado] DEFAULT ((1)),
-    [tipo_contribuyente] nvarchar(120) COLLATE Modern_Spanish_CI_AS NULL,
-    [estado_sunat] varchar(50) COLLATE Modern_Spanish_CI_AS NULL,
-    [condicion_sunat] varchar(50) COLLATE Modern_Spanish_CI_AS NULL,
+    [tipo_contribuyente] nvarchar(120) COLLATE DATABASE_DEFAULT NULL,
+    [estado_sunat] varchar(50) COLLATE DATABASE_DEFAULT NULL,
+    [condicion_sunat] varchar(50) COLLATE DATABASE_DEFAULT NULL,
     [correo_clave_desco] AS ((lower(ltrim(rtrim([correo])))) collate Latin1_General_100_CI_AS) PERSISTED
 );
 CREATE TABLE [org].[Persona]
 (
     [persona_id] bigint IDENTITY(1,1) NOT NULL,
-    [tipo_documento] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [numero_documento] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombres] nvarchar(100) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [apellido_paterno] nvarchar(80) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [apellido_materno] nvarchar(80) COLLATE Modern_Spanish_CI_AS NULL,
-    [telefono] varchar(30) COLLATE Modern_Spanish_CI_AS NULL,
-    [correo] varchar(180) COLLATE Modern_Spanish_CI_AS NULL,
+    [tipo_documento] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL,
+    [numero_documento] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombres] nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL,
+    [apellido_paterno] nvarchar(80) COLLATE DATABASE_DEFAULT NOT NULL,
+    [apellido_materno] nvarchar(80) COLLATE DATABASE_DEFAULT NULL,
+    [telefono] varchar(30) COLLATE DATABASE_DEFAULT NULL,
+    [correo] varchar(180) COLLATE DATABASE_DEFAULT NULL,
     [fecha_nacimiento] date NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Persona_Estado] DEFAULT ((1)),
     [fecha_creacion] datetime2(0) NOT NULL CONSTRAINT [DF_Persona_FechaCreacion] DEFAULT (sysutcdatetime()),
     [ubicacion_id] bigint NULL,
-    [tipo_persona] varchar(12) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_Persona_TipoPersona] DEFAULT ('NATURAL'),
-    [sexo] varchar(20) COLLATE Modern_Spanish_CI_AS NULL,
+    [tipo_persona] varchar(12) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_Persona_TipoPersona] DEFAULT ('NATURAL'),
+    [sexo] varchar(20) COLLATE DATABASE_DEFAULT NULL,
     [documento_clave_desco] AS ((CONVERT([varchar](50),case when upper(ltrim(rtrim([tipo_documento])))='DNI' then 'DNI:'+ltrim(rtrim([numero_documento])) when upper(ltrim(rtrim([tipo_documento])))='RUC' AND left(ltrim(rtrim([numero_documento])),(2))='10' AND len(ltrim(rtrim([numero_documento])))=(11) then 'DNI:'+substring(ltrim(rtrim([numero_documento])),(3),(8)) else (upper(ltrim(rtrim([tipo_documento])))+':')+upper(ltrim(rtrim([numero_documento]))) end)) collate Latin1_General_100_CI_AS) PERSISTED,
     [correo_clave_desco] AS ((lower(ltrim(rtrim([correo])))) collate Latin1_General_100_CI_AS) PERSISTED
 );
@@ -1923,10 +1923,10 @@ CREATE TABLE [org].[SocioAsociacion]
     [socio_asociacion_id] bigint IDENTITY(1,1) NOT NULL,
     [socio_id] bigint NOT NULL,
     [asociacion_id] bigint NOT NULL,
-    [codigo_socio] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo_socio] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_desde] date NOT NULL,
     [fecha_hasta] date NULL,
-    [situacion_membresia] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [situacion_membresia] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_SocioAsociacion_Estado] DEFAULT ((1))
 );
 CREATE TABLE [org].[UOT]
@@ -1935,9 +1935,9 @@ CREATE TABLE [org].[UOT]
     [uot_padre_id] bigint NULL,
     [empresa_legacy_id] bigint NULL,
     [ubicacion_id] bigint NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(160) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(160) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
     [es_raiz] bit NOT NULL CONSTRAINT [DF_UOT_EsRaiz] DEFAULT ((0)),
     [fecha_inicio] date NULL,
     [fecha_fin] date NULL,
@@ -1955,7 +1955,7 @@ CREATE TABLE [prod].[CensoPlantas]
     [plantas_nuevas] int NOT NULL CONSTRAINT [DF_CensoPlantas_Nuevas] DEFAULT ((0)),
     [plantas_muertas] int NOT NULL CONSTRAINT [DF_CensoPlantas_Muertas] DEFAULT ((0)),
     [plantas_afectadas] int NOT NULL CONSTRAINT [DF_CensoPlantas_Afectadas] DEFAULT ((0)),
-    [observacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_CensoPlantas_Estado] DEFAULT ((1))
 );
 CREATE TABLE [prod].[CrianzaConteo]
@@ -1964,7 +1964,7 @@ CREATE TABLE [prod].[CrianzaConteo]
     [crianza_lote_id] bigint NOT NULL,
     [cantidad] int NULL,
     [fecha_observacion] date NOT NULL,
-    [observacion] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(1000) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF__CrianzaCo__fecha__4D755761] DEFAULT (sysutcdatetime())
 );
@@ -1973,7 +1973,7 @@ CREATE TABLE [prod].[CrianzaLote]
     [crianza_lote_id] bigint IDENTITY(1,1) NOT NULL,
     [predio_id] bigint NOT NULL,
     [especie_pecuaria_id] int NOT NULL,
-    [nombre] nvarchar(100) COLLATE Modern_Spanish_CI_AS NULL,
+    [nombre] nvarchar(100) COLLATE DATABASE_DEFAULT NULL,
     [fecha_inicio] date NOT NULL CONSTRAINT [DF_E1_LoteFecha] DEFAULT (CONVERT([date],sysutcdatetime())),
     [fecha_fin] date NULL,
     [estado] bit NOT NULL CONSTRAINT [DF__CrianzaLo__estad__47BC7E0B] DEFAULT ((1))
@@ -1981,10 +1981,10 @@ CREATE TABLE [prod].[CrianzaLote]
 CREATE TABLE [prod].[Cultivo]
 (
     [cultivo_id] int IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Cultivo_Estado] DEFAULT ((1)),
-    [descripcion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [descripcion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [prod].[DisponibilidadProduccion]
 (
@@ -1995,17 +1995,17 @@ CREATE TABLE [prod].[DisponibilidadProduccion]
     [disponible_desde] date NOT NULL,
     [disponible_hasta] date NULL,
     [cantidad_estimada_kg] decimal(14,3) NOT NULL,
-    [estado_estimacion] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [observacion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
+    [estado_estimacion] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [observacion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_DisponibilidadProduccion_Estado] DEFAULT ((1))
 );
 CREATE TABLE [prod].[EspeciePecuaria]
 (
     [especie_pecuaria_id] int IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(90) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(90) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF__EspeciePe__estad__4203A4B5] DEFAULT ((1)),
-    [descripcion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [descripcion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [prod].[ExpedienteActuacion]
 (
@@ -2015,8 +2015,8 @@ CREATE TABLE [prod].[ExpedienteActuacion]
     [convenio_uot_organizacion_id] bigint NULL,
     [parcela_cultivo_id] bigint NULL,
     [crianza_lote_id] bigint NULL,
-    [tipo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [observacion] nvarchar(2000) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [observacion] nvarchar(2000) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_hecho] datetime2(0) NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF__Expedient__fecha__560A9D62] DEFAULT (sysutcdatetime()),
     [usuario_id] bigint NOT NULL,
@@ -2029,8 +2029,8 @@ CREATE TABLE [prod].[FundoAccionHistorial]
     [historial_id] bigint IDENTITY(1,1) NOT NULL,
     [predio_id] bigint NOT NULL,
     [convenio_id] bigint NOT NULL,
-    [accion] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [motivo] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [accion] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [motivo] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_FundoAccionHistorial_Fecha] DEFAULT (sysutcdatetime())
 );
@@ -2038,9 +2038,9 @@ CREATE TABLE [prod].[FundoAccionSolicitud]
 (
     [usuario_id] bigint NOT NULL,
     [clave] uniqueidentifier NOT NULL,
-    [tipo] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [hash_peticion] varbinary(32) NOT NULL,
-    [respuesta] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [respuesta] nvarchar(MAX) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_FundoAccionSolicitud_Fecha] DEFAULT (sysutcdatetime())
 );
 CREATE TABLE [prod].[FundoHabilitacion]
@@ -2062,9 +2062,9 @@ CREATE TABLE [prod].[FundoProduccionE3]
     [anio] smallint NOT NULL,
     [fecha_desde] date NOT NULL,
     [fecha_hasta] date NOT NULL,
-    [estado_produccion] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [estado_produccion] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [cantidad_disponible_kg] decimal(14,3) NOT NULL,
-    [observacion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NOT NULL,
     [actualizado_en] datetime2(0) NOT NULL CONSTRAINT [DF_FundoProduccionE3_Actualizado] DEFAULT (sysutcdatetime()),
     [version] bigint NOT NULL CONSTRAINT [DF_FundoProduccionE3_Version] DEFAULT ((1))
@@ -2073,8 +2073,8 @@ CREATE TABLE [prod].[FundoProduccionHistorialE3]
 (
     [historial_id] bigint IDENTITY(1,1) NOT NULL,
     [fundo_produccion_id] bigint NOT NULL,
-    [anterior] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NULL,
-    [nuevo] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [anterior] nvarchar(MAX) COLLATE DATABASE_DEFAULT NULL,
+    [nuevo] nvarchar(MAX) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_FundoProduccionHistorialE3_Fecha] DEFAULT (sysutcdatetime())
 );
@@ -2084,7 +2084,7 @@ CREATE TABLE [prod].[FundoProduccionSolicitudE3]
     [usuario_id] bigint NOT NULL,
     [clave] uniqueidentifier NOT NULL,
     [hash_peticion] varbinary(32) NOT NULL,
-    [respuesta] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NULL,
+    [respuesta] nvarchar(MAX) COLLATE DATABASE_DEFAULT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_FundoProduccionSolicitudE3_Fecha] DEFAULT (sysutcdatetime())
 );
 CREATE TABLE [prod].[GPActividad]
@@ -2093,27 +2093,27 @@ CREATE TABLE [prod].[GPActividad]
     [parcela_id] bigint NOT NULL,
     [predio_id] bigint NOT NULL,
     [uot_id] bigint NOT NULL,
-    [rubro] varchar(8) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [rubro] varchar(8) COLLATE DATABASE_DEFAULT NOT NULL,
     [cultivo_id] int NULL,
     [especie_pecuaria_id] int NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NULL,
     [fecha_inicio] date NOT NULL CONSTRAINT [DF__GPActivid__fecha__7E6D9477] DEFAULT (CONVERT([date],sysutcdatetime())),
     [estado] bit NOT NULL CONSTRAINT [DF__GPActivid__estad__7F61B8B0] DEFAULT ((1)),
     [usuario_creacion_id] bigint NOT NULL,
     [fecha_creacion] datetime2(0) NOT NULL CONSTRAINT [DF__GPActivid__fecha__014A0122] DEFAULT (sysutcdatetime()),
     [solicitud_id] uniqueidentifier NOT NULL,
     [variedad_cultivo_id] bigint NULL,
-    [estado_proceso] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_GPActividad_EstadoProceso] DEFAULT ('ACTIVA')
+    [estado_proceso] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_GPActividad_EstadoProceso] DEFAULT ('ACTIVA')
 );
 CREATE TABLE [prod].[GPActividadRevision]
 (
     [revision_id] bigint IDENTITY(1,1) NOT NULL,
     [actividad_id] bigint NOT NULL,
-    [nombre_anterior] nvarchar(120) COLLATE Modern_Spanish_CI_AS NULL,
-    [nombre_nuevo] nvarchar(120) COLLATE Modern_Spanish_CI_AS NULL,
+    [nombre_anterior] nvarchar(120) COLLATE DATABASE_DEFAULT NULL,
+    [nombre_nuevo] nvarchar(120) COLLATE DATABASE_DEFAULT NULL,
     [estado_anterior] bit NOT NULL,
     [estado_nuevo] bit NOT NULL,
-    [motivo] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [motivo] nvarchar(1000) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF__GPActivid__fecha__5071BF9D] DEFAULT (sysutcdatetime()),
     [solicitud_id] uniqueidentifier NOT NULL,
@@ -2122,9 +2122,9 @@ CREATE TABLE [prod].[GPActividadRevision]
 CREATE TABLE [prod].[GPBajaLogica]
 (
     [baja_id] bigint IDENTITY(1,1) NOT NULL,
-    [tipo] varchar(12) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo] varchar(12) COLLATE DATABASE_DEFAULT NOT NULL,
     [registro_id] bigint NOT NULL,
-    [motivo] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [motivo] nvarchar(1000) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF__GPBajaLog__fecha__0D7ACDDD] DEFAULT (sysutcdatetime()),
     [solicitud_id] uniqueidentifier NOT NULL
@@ -2136,7 +2136,7 @@ CREATE TABLE [prod].[GPCenso]
     [cantidad] int NULL,
     [aproximado] bit NULL,
     [fecha] date NOT NULL,
-    [observacion] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(1000) COLLATE DATABASE_DEFAULT NULL,
     [usuario_creacion_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF__GPCenso__fecha_r__08EB22EA] DEFAULT (sysutcdatetime()),
     [solicitud_id] uniqueidentifier NOT NULL,
@@ -2163,11 +2163,11 @@ CREATE TABLE [prod].[GPEvento]
 (
     [evento_id] bigint IDENTITY(1,1) NOT NULL,
     [actividad_id] bigint NOT NULL,
-    [tipo] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [problema_id] int NULL,
     [tratamiento_id] int NULL,
     [respuesta_a_id] bigint NULL,
-    [observacion] nvarchar(2000) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [observacion] nvarchar(2000) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_hecho] datetime2(0) NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF__GPEvento__fecha___1EDA6409] DEFAULT (sysutcdatetime()),
     [usuario_creacion_id] bigint NOT NULL,
@@ -2181,8 +2181,8 @@ CREATE TABLE [prod].[GPEventoFoto]
 (
     [foto_id] bigint IDENTITY(1,1) NOT NULL,
     [evento_id] bigint NOT NULL,
-    [archivo_interno] varchar(65) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [mime_type] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [archivo_interno] varchar(65) COLLATE DATABASE_DEFAULT NOT NULL,
+    [mime_type] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
     [tamano_bytes] bigint NOT NULL,
     [usuario_creacion_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF__GPEventoF__fecha__35BDC961] DEFAULT (sysutcdatetime())
@@ -2195,11 +2195,11 @@ CREATE TABLE [prod].[GPIncidencia]
     [afectada_m2] decimal(14,2) NULL,
     [afectados_animales] int NULL,
     [estado] bit NOT NULL CONSTRAINT [DF__GPInciden__estad__7973D530] DEFAULT ((1)),
-    [estado_seguimiento] varchar(12) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF__GPInciden__estad__7A67F969] DEFAULT ('ABIERTA'),
-    [resultado] varchar(18) COLLATE Modern_Spanish_CI_AS NULL,
+    [estado_seguimiento] varchar(12) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF__GPInciden__estad__7A67F969] DEFAULT ('ABIERTA'),
+    [resultado] varchar(18) COLLATE DATABASE_DEFAULT NULL,
     [perdida_m2] decimal(14,2) NULL,
     [perdidos_animales] int NULL,
-    [descripcion_cierre] nvarchar(2000) COLLATE Modern_Spanish_CI_AS NULL,
+    [descripcion_cierre] nvarchar(2000) COLLATE DATABASE_DEFAULT NULL,
     [fecha_cierre] datetime2(0) NULL,
     [usuario_cierre_id] bigint NULL,
     [solicitud_cierre] uniqueidentifier NULL
@@ -2208,8 +2208,8 @@ CREATE TABLE [prod].[GPIncidenciaRevision]
 (
     [revision_id] bigint IDENTITY(1,1) NOT NULL,
     [incidencia_id] bigint NOT NULL,
-    [accion] varchar(12) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [motivo] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [accion] varchar(12) COLLATE DATABASE_DEFAULT NOT NULL,
+    [motivo] nvarchar(1000) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_GPIncidenciaRevision_Fecha] DEFAULT (sysutcdatetime()),
     [problema_anterior] int NOT NULL,
@@ -2218,8 +2218,8 @@ CREATE TABLE [prod].[GPIncidenciaRevision]
     [afectada_nueva] decimal(14,2) NULL,
     [animales_anteriores] int NULL,
     [animales_nuevos] int NULL,
-    [descripcion_anterior] nvarchar(2000) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion_nueva] nvarchar(2000) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [descripcion_anterior] nvarchar(2000) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion_nueva] nvarchar(2000) COLLATE DATABASE_DEFAULT NOT NULL,
     [solicitud_id] uniqueidentifier NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_GPIncidenciaRevision_Estado] DEFAULT ((1))
 );
@@ -2232,7 +2232,7 @@ CREATE TABLE [prod].[GPIncidenciaTratamiento]
     [fecha_inicio] datetime2(0) NOT NULL CONSTRAINT [DF__GPInciden__fecha__05D9AC15] DEFAULT (sysutcdatetime()),
     [fecha_fin_prevista] datetime2(0) NULL,
     [fecha_fin_real] datetime2(0) NULL,
-    [descripcion_cierre] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NULL,
+    [descripcion_cierre] nvarchar(1000) COLLATE DATABASE_DEFAULT NULL,
     [usuario_cierre_id] bigint NULL,
     [solicitud_cierre] uniqueidentifier NULL
 );
@@ -2248,7 +2248,7 @@ CREATE TABLE [prod].[GPProblema]
     [problema_id] int IDENTITY(1,1) NOT NULL,
     [cultivo_id] int NULL,
     [especie_pecuaria_id] int NULL,
-    [nombre] nvarchar(160) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [nombre] nvarchar(160) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF__GPProblem__estad__0EA3FC40] DEFAULT ((1))
 );
 CREATE TABLE [prod].[GPProblemaTratamiento]
@@ -2260,25 +2260,25 @@ CREATE TABLE [prod].[GPRaza]
 (
     [raza_id] int IDENTITY(1,1) NOT NULL,
     [especie_pecuaria_id] int NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_GPRaza_Estado] DEFAULT ((1)),
     [usuario_creacion_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_GPRaza_Registro] DEFAULT (sysutcdatetime()),
-    [descripcion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [descripcion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [prod].[GPTratamiento]
 (
     [tratamiento_id] int IDENTITY(1,1) NOT NULL,
-    [nombre] nvarchar(160) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NULL,
+    [nombre] nvarchar(160) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(1000) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF__GPTratami__estad__12748D24] DEFAULT ((1))
 );
 CREATE TABLE [prod].[Parcela]
 (
     [parcela_id] bigint IDENTITY(1,1) NOT NULL,
     [predio_id] bigint NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [area_ha] decimal(10,4) NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Parcela_Estado] DEFAULT ((1)),
     [ubicacion_id] bigint NULL
@@ -2290,7 +2290,7 @@ CREATE TABLE [prod].[ParcelaCultivo]
     [variedad_palta_id] smallint NULL,
     [fecha_inicio] date NOT NULL,
     [fecha_fin] date NULL,
-    [situacion_cultivo] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [situacion_cultivo] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_ParcelaCultivo_Estado] DEFAULT ((1)),
     [variedad_cultivo_id] bigint NULL,
     [cultivo_id] int NULL
@@ -2299,7 +2299,7 @@ CREATE TABLE [prod].[PlantaComentarioE3]
 (
     [comentario_id] bigint IDENTITY(1,1) NOT NULL,
     [planta_id] bigint NOT NULL,
-    [comentario] nvarchar(1500) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [comentario] nvarchar(1500) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [creado_en] datetime2(0) NOT NULL CONSTRAINT [DF_E3_ComentarioFecha] DEFAULT (sysutcdatetime())
 );
@@ -2313,10 +2313,10 @@ CREATE TABLE [prod].[PlantaEventoE3]
 (
     [evento_id] bigint IDENTITY(1,1) NOT NULL,
     [planta_id] bigint NOT NULL,
-    [tipo] varchar(25) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [estado_anterior] varchar(16) COLLATE Modern_Spanish_CI_AS NULL,
-    [estado_nuevo] varchar(16) COLLATE Modern_Spanish_CI_AS NULL,
-    [observacion] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NULL,
+    [tipo] varchar(25) COLLATE DATABASE_DEFAULT NOT NULL,
+    [estado_anterior] varchar(16) COLLATE DATABASE_DEFAULT NULL,
+    [estado_nuevo] varchar(16) COLLATE DATABASE_DEFAULT NULL,
+    [observacion] nvarchar(1000) COLLATE DATABASE_DEFAULT NULL,
     [visita_tecnica_id] bigint NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_hecho] datetime2(0) NOT NULL,
@@ -2329,7 +2329,7 @@ CREATE TABLE [prod].[PlantaEvidenciaE3]
     [planta_id] bigint NOT NULL,
     [archivo_id] bigint NOT NULL,
     [evento_id] bigint NULL,
-    [tipo] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha] datetime2(0) NOT NULL CONSTRAINT [DF__PlantaEvi__fecha__42C2BEC4] DEFAULT (sysutcdatetime())
 );
@@ -2350,7 +2350,7 @@ CREATE TABLE [prod].[PlantaMateriaSecaIndividualE4]
     [planta_id] bigint NOT NULL,
     [fecha_muestreo] date NOT NULL,
     [porcentaje] decimal(6,3) NOT NULL,
-    [informe] nvarchar(2000) COLLATE Modern_Spanish_CI_AS NULL,
+    [informe] nvarchar(2000) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_E4_SecaIndividualFecha] DEFAULT (sysutcdatetime())
 );
@@ -2360,7 +2360,7 @@ CREATE TABLE [prod].[PlantaMedicionE3]
     [planta_id] bigint NOT NULL,
     [visita_tecnica_id] bigint NOT NULL,
     [porcentaje] decimal(6,3) NOT NULL,
-    [observacion] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(1000) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_hecho] datetime2(0) NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF__PlantaMed__fecha__1F44785D] DEFAULT (sysutcdatetime())
@@ -2374,8 +2374,8 @@ CREATE TABLE [prod].[PlantaPaltaE3]
     [variedad_palta_id] smallint NOT NULL,
     [parcela_cultivo_id] bigint NULL,
     [secuencia] int NOT NULL,
-    [codigo] varchar(80) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [estado_actual] varchar(16) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_E3_PlantaEstado] DEFAULT ('SANA'),
+    [codigo] varchar(80) COLLATE DATABASE_DEFAULT NOT NULL,
+    [estado_actual] varchar(16) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_E3_PlantaEstado] DEFAULT ('SANA'),
     [fecha_plantacion] date NULL,
     [edad_referencia_anios] smallint NULL,
     [fecha_referencia] date NULL,
@@ -2388,17 +2388,17 @@ CREATE TABLE [prod].[PlantaPaltaE3]
 CREATE TABLE [prod].[PlantaSolicitudE3]
 (
     [usuario_id] bigint NOT NULL,
-    [accion] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [accion] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
     [clave] uniqueidentifier NOT NULL,
     [hash_peticion] varbinary(32) NOT NULL,
-    [respuesta] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [respuesta] nvarchar(MAX) COLLATE DATABASE_DEFAULT NOT NULL,
     [registrado_en] datetime2(0) NOT NULL CONSTRAINT [DF__PlantaSol__regis__46934FA8] DEFAULT (sysutcdatetime())
 );
 CREATE TABLE [prod].[Predio]
 (
     [predio_id] bigint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(150) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(150) COLLATE DATABASE_DEFAULT NOT NULL,
     [ubicacion_id] bigint NOT NULL,
     [fecha_registro] date NOT NULL CONSTRAINT [DF_Predio_FechaRegistro] DEFAULT (CONVERT([date],sysutcdatetime())),
     [estado] bit NOT NULL CONSTRAINT [DF_Predio_Estado] DEFAULT ((1)),
@@ -2417,21 +2417,21 @@ CREATE TABLE [prod].[PredioAmbito]
 CREATE TABLE [prod].[PredioIdentidad]
 (
     [persona_id] bigint NOT NULL,
-    [distrito_codigo] char(6) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre_normalizado] nvarchar(150) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [distrito_codigo] char(6) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre_normalizado] nvarchar(150) COLLATE DATABASE_DEFAULT NOT NULL,
     [predio_id] bigint NOT NULL
 );
 CREATE TABLE [prod].[PredioMateriaSecaCambioE4]
 (
     [cambio_id] bigint IDENTITY(1,1) NOT NULL,
     [informe_id] bigint NOT NULL,
-    [accion] varchar(12) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [accion] varchar(12) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_evento] datetime2(0) NOT NULL CONSTRAINT [DF_E4_SecaCambioFecha] DEFAULT (sysutcdatetime()),
     [correlacion_id] uniqueidentifier NULL,
-    [valor_anterior] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NULL,
-    [valor_nuevo] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NULL,
-    [motivo] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [valor_anterior] nvarchar(MAX) COLLATE DATABASE_DEFAULT NULL,
+    [valor_nuevo] nvarchar(MAX) COLLATE DATABASE_DEFAULT NULL,
+    [motivo] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [prod].[PredioMateriaSecaGlobalE4]
 (
@@ -2443,32 +2443,32 @@ CREATE TABLE [prod].[PredioMateriaSecaGlobalE4]
     [porcentaje] decimal(6,3) NOT NULL,
     [cantidad_plantas] int NOT NULL,
     [total_plantas_activas] int NOT NULL,
-    [cobertura] varchar(7) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [informe] nvarchar(2000) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [cobertura] varchar(7) COLLATE DATABASE_DEFAULT NOT NULL,
+    [informe] nvarchar(2000) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_E4_SecaGlobalFecha] DEFAULT (sysutcdatetime()),
     [estado] bit NOT NULL CONSTRAINT [DF_E4_SecaGlobalEstado] DEFAULT ((1)),
     [version] bigint NOT NULL CONSTRAINT [DF_E4_SecaGlobalVersion] DEFAULT ((0)),
     [cantidad_frutos] int NULL,
-    [metodo] varchar(15) COLLATE Modern_Spanish_CI_AS NULL,
+    [metodo] varchar(15) COLLATE DATABASE_DEFAULT NULL,
     [modificado_por_usuario_id] bigint NULL,
     [fecha_modificacion] datetime2(0) NULL,
     [eliminado_por_usuario_id] bigint NULL,
     [fecha_baja] datetime2(0) NULL,
-    [motivo_baja] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [motivo_baja] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [prod].[PredioTitularidad]
 (
     [predio_titularidad_id] bigint IDENTITY(1,1) NOT NULL,
     [predio_id] bigint NOT NULL,
     [socio_id] bigint NULL,
-    [tipo_titularidad] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo_titularidad] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
     [porcentaje] decimal(5,2) NULL,
     [fecha_desde] date NOT NULL,
     [fecha_hasta] date NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_PredioTitularidad_Estado] DEFAULT ((1)),
     [persona_id] bigint NULL,
-    [rol_titularidad] varchar(12) COLLATE Modern_Spanish_CI_AS NULL CONSTRAINT [DF_GP_RolTitular] DEFAULT ('ADICIONAL')
+    [rol_titularidad] varchar(12) COLLATE DATABASE_DEFAULT NULL CONSTRAINT [DF_GP_RolTitular] DEFAULT ('ADICIONAL')
 );
 CREATE TABLE [prod].[PredioVersion]
 (
@@ -2476,10 +2476,10 @@ CREATE TABLE [prod].[PredioVersion]
     [predio_id] bigint NOT NULL,
     [area_total_ha] decimal(10,4) NULL,
     [area_cultivable_ha] decimal(10,4) NULL,
-    [tipo_riego] varchar(30) COLLATE Modern_Spanish_CI_AS NULL,
-    [fuente_agua] nvarchar(150) COLLATE Modern_Spanish_CI_AS NULL,
-    [infraestructura] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
-    [observacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [tipo_riego] varchar(30) COLLATE DATABASE_DEFAULT NULL,
+    [fuente_agua] nvarchar(150) COLLATE DATABASE_DEFAULT NULL,
+    [infraestructura] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
+    [observacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [fecha_desde] date NOT NULL,
     [fecha_hasta] date NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_PredioVersion_Estado] DEFAULT ((1)),
@@ -2492,35 +2492,35 @@ CREATE TABLE [prod].[ProduccionPlantaE3]
     [anio] smallint NOT NULL,
     [estimado_kg] decimal(14,3) NULL,
     [real_kg] decimal(14,3) NULL,
-    [observacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NOT NULL,
     [registrado_en] datetime2(0) NOT NULL CONSTRAINT [DF__Produccio__regis__3A2D78C3] DEFAULT (sysutcdatetime()),
-    [tipo_registro] varchar(12) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_E3_ProduccionTipo] DEFAULT ('LEGADO'),
+    [tipo_registro] varchar(12) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_E3_ProduccionTipo] DEFAULT ('LEGADO'),
     [fecha_evento] date NULL,
     [visita_tecnica_id] bigint NULL
 );
 CREATE TABLE [prod].[TipoTitularidadCatalogo]
 (
     [tipo_titularidad_id] bigint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_GP_TipoTitularidadEstado] DEFAULT ((1))
 );
 CREATE TABLE [prod].[VariedadCultivo]
 (
     [variedad_cultivo_id] bigint IDENTITY(1,1) NOT NULL,
     [cultivo_id] int NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [variedad_palta_legacy_id] smallint NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_VariedadCultivo_Estado] DEFAULT ((1)),
-    [descripcion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL
+    [descripcion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [prod].[VariedadPalta]
 (
     [variedad_palta_id] smallint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(100) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_VariedadPalta_Estado] DEFAULT ((1))
 );
 CREATE TABLE [reporte].[TrabajoEspecial]
@@ -2532,16 +2532,16 @@ CREATE TABLE [reporte].[TrabajoEspecial]
     [socio_id] bigint NULL,
     [predio_id] bigint NULL,
     [campania_id] bigint NULL,
-    [tipo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [formato] varchar(5) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
+    [formato] varchar(5) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_desde] date NOT NULL,
     [fecha_hasta] date NOT NULL,
     [clave] uniqueidentifier NOT NULL,
-    [estado] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_TrabajoEspecialEstado] DEFAULT ('PENDIENTE'),
+    [estado] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_TrabajoEspecialEstado] DEFAULT ('PENDIENTE'),
     [creado_utc] datetime2(0) NOT NULL CONSTRAINT [DF_TrabajoEspecialCreado] DEFAULT (sysutcdatetime()),
     [actualizado_utc] datetime2(0) NOT NULL CONSTRAINT [DF_TrabajoEspecialActualizado] DEFAULT (sysutcdatetime()),
-    [archivo_clave] nvarchar(250) COLLATE Modern_Spanish_CI_AS NULL,
-    [mensaje] nvarchar(200) COLLATE Modern_Spanish_CI_AS NULL,
+    [archivo_clave] nvarchar(250) COLLATE DATABASE_DEFAULT NULL,
+    [mensaje] nvarchar(200) COLLATE DATABASE_DEFAULT NULL,
     [visto] bit NOT NULL CONSTRAINT [DF_TrabajoEspecialVisto] DEFAULT ((0))
 );
 CREATE TABLE [reporte].[TrabajoExcel]
@@ -2550,17 +2550,17 @@ CREATE TABLE [reporte].[TrabajoExcel]
     [usuario_id] bigint NOT NULL,
     [uot_id] bigint NOT NULL,
     [idempotencia] uniqueidentifier NOT NULL,
-    [codigo] varchar(35) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(35) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_desde] date NOT NULL,
     [fecha_hasta] date NOT NULL,
     [almacen_id] bigint NULL,
     [predio_id] bigint NULL,
-    [estado] varchar(16) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_TrabajoExcel_Estado] DEFAULT ('PENDIENTE'),
+    [estado] varchar(16) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_TrabajoExcel_Estado] DEFAULT ('PENDIENTE'),
     [creado_utc] datetime2(0) NOT NULL CONSTRAINT [DF_TrabajoExcel_Creado] DEFAULT (sysutcdatetime()),
     [actualizado_utc] datetime2(0) NOT NULL CONSTRAINT [DF_TrabajoExcel_Actualizado] DEFAULT (sysutcdatetime()),
-    [archivo_clave] nvarchar(250) COLLATE Modern_Spanish_CI_AS NULL,
+    [archivo_clave] nvarchar(250) COLLATE DATABASE_DEFAULT NULL,
     [total_filas] int NULL,
-    [mensaje] nvarchar(200) COLLATE Modern_Spanish_CI_AS NULL,
+    [mensaje] nvarchar(200) COLLATE DATABASE_DEFAULT NULL,
     [visto] bit NOT NULL CONSTRAINT [DF_TrabajoExcel_Visto] DEFAULT ((0))
 );
 CREATE TABLE [sanidad].[CasoFitosanitario]
@@ -2572,16 +2572,16 @@ CREATE TABLE [sanidad].[CasoFitosanitario]
     [fecha_deteccion] datetime2(0) NOT NULL,
     [plantas_afectadas] int NULL,
     [cantidad_estimada] bit NULL,
-    [severidad] varchar(10) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [estado_caso] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [observacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [severidad] varchar(10) COLLATE DATABASE_DEFAULT NOT NULL,
+    [estado_caso] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [observacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_CasoFitosanitario_Estado] DEFAULT ((1))
 );
 CREATE TABLE [sanidad].[EpisodioNotaE4]
 (
     [nota_id] bigint IDENTITY(1,1) NOT NULL,
     [episodio_id] bigint NOT NULL,
-    [comentario] nvarchar(1500) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [comentario] nvarchar(1500) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_E4_NotaFecha] DEFAULT (sysutcdatetime())
 );
@@ -2592,7 +2592,7 @@ CREATE TABLE [sanidad].[EpisodioPlantaE3]
     [tipo_problema_fitosanitario_id] smallint NULL,
     [inicio] datetime2(0) NOT NULL,
     [fin] datetime2(0) NULL,
-    [observacion] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NULL,
+    [observacion] nvarchar(1000) COLLATE DATABASE_DEFAULT NULL,
     [usuario_apertura_id] bigint NOT NULL,
     [usuario_cierre_id] bigint NULL,
     [visita_tecnica_id] bigint NULL,
@@ -2600,7 +2600,7 @@ CREATE TABLE [sanidad].[EpisodioPlantaE3]
     [activo] bit NOT NULL CONSTRAINT [DF_E3_EpisodioActivo] DEFAULT ((1)),
     [eliminado_en] datetime2(0) NULL,
     [eliminado_por_usuario_id] bigint NULL,
-    [motivo_cierre] nvarchar(600) COLLATE Modern_Spanish_CI_AS NULL
+    [motivo_cierre] nvarchar(600) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [sanidad].[PlantaSeguimientoE3]
 (
@@ -2608,9 +2608,9 @@ CREATE TABLE [sanidad].[PlantaSeguimientoE3]
     [planta_id] bigint NOT NULL,
     [episodio_id] bigint NULL,
     [evento_id] bigint NOT NULL,
-    [tipo] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [observacion] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [resultado] nvarchar(600) COLLATE Modern_Spanish_CI_AS NULL,
+    [tipo] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [observacion] nvarchar(1000) COLLATE DATABASE_DEFAULT NOT NULL,
+    [resultado] nvarchar(600) COLLATE DATABASE_DEFAULT NULL,
     [visita_tecnica_id] bigint NULL,
     [fecha_hecho] datetime2(0) NOT NULL,
     [usuario_id] bigint NOT NULL
@@ -2623,17 +2623,17 @@ CREATE TABLE [sanidad].[SeguimientoFitosanitario]
     [fecha_hora] datetime2(0) NOT NULL,
     [plantas_afectadas] int NULL,
     [cantidad_estimada] bit NULL,
-    [severidad] varchar(10) COLLATE Modern_Spanish_CI_AS NULL,
-    [resultado] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [observacion] nvarchar(500) COLLATE Modern_Spanish_CI_AS NULL,
+    [severidad] varchar(10) COLLATE DATABASE_DEFAULT NULL,
+    [resultado] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [observacion] nvarchar(500) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_SeguimientoFitosanitario_Estado] DEFAULT ((1))
 );
 CREATE TABLE [sanidad].[TipoProblemaFitosanitario]
 (
     [tipo_problema_fitosanitario_id] smallint IDENTITY(1,1) NOT NULL,
-    [categoria] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(140) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [categoria] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(140) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_TipoProblemaFitosanitario_Estado] DEFAULT ((1))
 );
 CREATE TABLE [sanidad].[TratamientoAplicacionE4]
@@ -2641,8 +2641,8 @@ CREATE TABLE [sanidad].[TratamientoAplicacionE4]
     [aplicacion_id] bigint IDENTITY(1,1) NOT NULL,
     [episodio_id] bigint NOT NULL,
     [fecha_aplicacion] date NOT NULL,
-    [comentario] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NULL,
-    [resultado] nvarchar(600) COLLATE Modern_Spanish_CI_AS NULL,
+    [comentario] nvarchar(1000) COLLATE DATABASE_DEFAULT NULL,
+    [resultado] nvarchar(600) COLLATE DATABASE_DEFAULT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF_E4_AplicacionFecha] DEFAULT (sysutcdatetime())
 );
@@ -2658,8 +2658,8 @@ CREATE TABLE [sanidad].[TratamientoEdicionE3]
 (
     [tratamiento_edicion_id] bigint IDENTITY(1,1) NOT NULL,
     [tratamiento_id] bigint NOT NULL,
-    [anterior] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NULL,
-    [nuevo] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [anterior] nvarchar(MAX) COLLATE DATABASE_DEFAULT NULL,
+    [nuevo] nvarchar(MAX) COLLATE DATABASE_DEFAULT NOT NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_E3_TratamientoEdicion_Fecha] DEFAULT (sysutcdatetime())
 );
@@ -2670,25 +2670,25 @@ CREATE TABLE [sanidad].[TratamientoFitosanitario]
     [visita_tecnica_id] bigint NULL,
     [responsable_empleado_id] bigint NULL,
     [fecha_hora] datetime2(0) NOT NULL,
-    [tratamiento] nvarchar(300) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [producto] nvarchar(160) COLLATE Modern_Spanish_CI_AS NULL,
+    [tratamiento] nvarchar(300) COLLATE DATABASE_DEFAULT NOT NULL,
+    [producto] nvarchar(160) COLLATE DATABASE_DEFAULT NULL,
     [dosis] decimal(12,4) NULL,
-    [unidad_dosis] varchar(30) COLLATE Modern_Spanish_CI_AS NULL,
-    [observacion] nvarchar(400) COLLATE Modern_Spanish_CI_AS NULL,
+    [unidad_dosis] varchar(30) COLLATE DATABASE_DEFAULT NULL,
+    [observacion] nvarchar(400) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_TratamientoFitosanitario_Estado] DEFAULT ((1))
 );
 CREATE TABLE [sanidad].[TratamientoPlantaE3]
 (
     [tratamiento_id] bigint IDENTITY(1,1) NOT NULL,
     [episodio_id] bigint NOT NULL,
-    [descripcion] nvarchar(600) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [resultado] nvarchar(600) COLLATE Modern_Spanish_CI_AS NULL,
+    [descripcion] nvarchar(600) COLLATE DATABASE_DEFAULT NOT NULL,
+    [resultado] nvarchar(600) COLLATE DATABASE_DEFAULT NULL,
     [fecha_aplicacion] datetime2(0) NOT NULL,
     [visita_tecnica_id] bigint NULL,
     [usuario_id] bigint NOT NULL,
     [fecha_registro] datetime2(0) NOT NULL CONSTRAINT [DF__Tratamien__fecha__3568C3A6] DEFAULT (sysutcdatetime()),
     [gp_tratamiento_id] int NULL,
-    [comentario] nvarchar(1000) COLLATE Modern_Spanish_CI_AS NULL,
+    [comentario] nvarchar(1000) COLLATE DATABASE_DEFAULT NULL,
     [aplicacion_id] bigint NULL,
     [modificado_por_usuario_id] bigint NULL,
     [modificado_en] datetime2(0) NULL
@@ -2699,17 +2699,17 @@ CREATE TABLE [seg].[CodigoUnSoloUso]
     [usuario_id] bigint NOT NULL,
     [usuario_correo_seguridad_id] bigint NULL,
     [dispositivo_usuario_id] bigint NULL,
-    [proposito] varchar(35) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [canal] varchar(15) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_CodigoUnSoloUso_Canal] DEFAULT ('EMAIL'),
+    [proposito] varchar(35) COLLATE DATABASE_DEFAULT NOT NULL,
+    [canal] varchar(15) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_CodigoUnSoloUso_Canal] DEFAULT ('EMAIL'),
     [codigo_hmac] varbinary(64) NOT NULL,
-    [correo_destino] nvarchar(320) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [correo_destino] nvarchar(320) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_creacion] datetime2(0) NOT NULL CONSTRAINT [DF_CodigoUnSoloUso_Creacion] DEFAULT (sysutcdatetime()),
     [fecha_expiracion] datetime2(0) NOT NULL,
     [fecha_uso] datetime2(0) NULL,
     [fecha_invalidacion] datetime2(0) NULL,
     [intentos_fallidos] smallint NOT NULL CONSTRAINT [DF_CodigoUnSoloUso_IntentosFallidos] DEFAULT ((0)),
     [maximo_intentos] smallint NOT NULL,
-    [ip_solicitud] varchar(64) COLLATE Modern_Spanish_CI_AS NULL,
+    [ip_solicitud] varchar(64) COLLATE DATABASE_DEFAULT NULL,
     [grupo_solicitud] uniqueidentifier NOT NULL CONSTRAINT [DF_CodigoUnSoloUso_Grupo] DEFAULT (newid()),
     [estado] bit NOT NULL CONSTRAINT [DF_CodigoUnSoloUso_Estado] DEFAULT ((1))
 );
@@ -2718,26 +2718,26 @@ CREATE TABLE [seg].[DispositivoUsuario]
     [dispositivo_usuario_id] bigint IDENTITY(1,1) NOT NULL,
     [usuario_id] bigint NOT NULL,
     [identificador_logico_hash] varbinary(64) NOT NULL,
-    [navegador] nvarchar(120) COLLATE Modern_Spanish_CI_AS NULL,
-    [sistema_operativo] nvarchar(120) COLLATE Modern_Spanish_CI_AS NULL,
-    [user_agent] nvarchar(600) COLLATE Modern_Spanish_CI_AS NULL,
+    [navegador] nvarchar(120) COLLATE DATABASE_DEFAULT NULL,
+    [sistema_operativo] nvarchar(120) COLLATE DATABASE_DEFAULT NULL,
+    [user_agent] nvarchar(600) COLLATE DATABASE_DEFAULT NULL,
     [fecha_primera_deteccion] datetime2(0) NOT NULL CONSTRAINT [DF_DispositivoUsuario_PrimeraDeteccion] DEFAULT (sysutcdatetime()),
     [fecha_ultima_actividad] datetime2(0) NOT NULL CONSTRAINT [DF_DispositivoUsuario_UltimaActividad] DEFAULT (sysutcdatetime()),
     [es_reconocido] bit NOT NULL CONSTRAINT [DF_DispositivoUsuario_Reconocido] DEFAULT ((0)),
     [fecha_reconocimiento] datetime2(0) NULL,
     [fecha_retiro_reconocimiento] datetime2(0) NULL,
-    [ultima_ip] varchar(64) COLLATE Modern_Spanish_CI_AS NULL,
+    [ultima_ip] varchar(64) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_DispositivoUsuario_Estado] DEFAULT ((1))
 );
 CREATE TABLE [seg].[HistorialPassword]
 (
     [historial_password_id] bigint IDENTITY(1,1) NOT NULL,
     [usuario_id] bigint NOT NULL,
-    [password_hash] varchar(512) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [password_hash] varchar(512) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_desde] datetime2(0) NOT NULL CONSTRAINT [DF_HistorialPassword_FechaDesde] DEFAULT (sysutcdatetime()),
     [fecha_hasta] datetime2(0) NULL,
     [cambiado_por_usuario_id] bigint NULL,
-    [motivo] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_HistorialPassword_Estado] DEFAULT ((1))
 );
 CREATE TABLE [seg].[IntentoAutenticacion]
@@ -2747,30 +2747,30 @@ CREATE TABLE [seg].[IntentoAutenticacion]
     [identificador_ingresado_hash] varbinary(64) NOT NULL,
     [dispositivo_usuario_id] bigint NULL,
     [fecha_hora] datetime2(0) NOT NULL CONSTRAINT [DF_IntentoAutenticacion_Fecha] DEFAULT (sysutcdatetime()),
-    [resultado] varchar(35) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [ip] varchar(64) COLLATE Modern_Spanish_CI_AS NULL,
-    [user_agent] nvarchar(600) COLLATE Modern_Spanish_CI_AS NULL,
+    [resultado] varchar(35) COLLATE DATABASE_DEFAULT NOT NULL,
+    [ip] varchar(64) COLLATE DATABASE_DEFAULT NULL,
+    [user_agent] nvarchar(600) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_IntentoAutenticacion_Estado] DEFAULT ((1))
 );
 CREATE TABLE [seg].[Modulo]
 (
     [modulo_id] int IDENTITY(1,1) NOT NULL,
     [modulo_padre_id] int NULL,
-    [codigo] varchar(60) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(60) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
     [orden] smallint NOT NULL CONSTRAINT [DF_Modulo_Orden] DEFAULT ((0)),
     [estado] bit NOT NULL CONSTRAINT [DF_Modulo_Estado] DEFAULT ((1)),
-    [ruta] varchar(180) COLLATE Modern_Spanish_CI_AS NULL,
-    [icono] varchar(80) COLLATE Modern_Spanish_CI_AS NULL,
+    [ruta] varchar(180) COLLATE DATABASE_DEFAULT NULL,
+    [icono] varchar(80) COLLATE DATABASE_DEFAULT NULL,
     [visible_menu] bit NOT NULL CONSTRAINT [DF_Modulo_VisibleMenu] DEFAULT ((1)),
     [es_grupo] bit NOT NULL CONSTRAINT [DF_Modulo_EsGrupo] DEFAULT ((0))
 );
 CREATE TABLE [seg].[ModuloEspecial]
 (
     [modulo_especial_id] int IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(60) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(120) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [codigo] varchar(60) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_ModuloEspecial_Estado] DEFAULT ((1))
 );
 CREATE TABLE [seg].[ModuloEspecialPermiso]
@@ -2782,34 +2782,34 @@ CREATE TABLE [seg].[NotificacionSeguridad]
 (
     [notificacion_seguridad_id] bigint IDENTITY(1,1) NOT NULL,
     [usuario_id] bigint NOT NULL,
-    [tipo_notificacion] varchar(35) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [correo_destino] nvarchar(320) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [tipo_notificacion] varchar(35) COLLATE DATABASE_DEFAULT NOT NULL,
+    [correo_destino] nvarchar(320) COLLATE DATABASE_DEFAULT NOT NULL,
     [fecha_creacion] datetime2(0) NOT NULL CONSTRAINT [DF_NotificacionSeguridad_Creacion] DEFAULT (sysutcdatetime()),
     [fecha_ultimo_intento] datetime2(0) NULL,
     [fecha_envio] datetime2(0) NULL,
     [cantidad_intentos] smallint NOT NULL CONSTRAINT [DF_NotificacionSeguridad_Intentos] DEFAULT ((0)),
-    [estado_envio] varchar(20) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_NotificacionSeguridad_EstadoEnvio] DEFAULT ('PENDIENTE'),
-    [proveedor_mensaje_id] nvarchar(200) COLLATE Modern_Spanish_CI_AS NULL,
+    [estado_envio] varchar(20) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_NotificacionSeguridad_EstadoEnvio] DEFAULT ('PENDIENTE'),
+    [proveedor_mensaje_id] nvarchar(200) COLLATE DATABASE_DEFAULT NULL,
     [correlacion_id] uniqueidentifier NOT NULL CONSTRAINT [DF_NotificacionSeguridad_Correlacion] DEFAULT (newid()),
-    [metadata] nvarchar(MAX) COLLATE Modern_Spanish_CI_AS NULL,
+    [metadata] nvarchar(MAX) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_NotificacionSeguridad_Estado] DEFAULT ((1))
 );
 CREATE TABLE [seg].[Permiso]
 (
     [permiso_id] bigint IDENTITY(1,1) NOT NULL,
     [modulo_id] int NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(100) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(200) COLLATE Modern_Spanish_CI_AS NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(200) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Permiso_Estado] DEFAULT ((1)),
-    [accion] varchar(20) COLLATE Modern_Spanish_CI_AS NULL,
+    [accion] varchar(20) COLLATE DATABASE_DEFAULT NULL,
     [es_sensible] bit NOT NULL CONSTRAINT [DF_Permiso_EsSensible] DEFAULT ((0)),
     [requiere_motivo] bit NOT NULL CONSTRAINT [DF_Permiso_RequiereMotivo] DEFAULT ((0))
 );
 CREATE TABLE [seg].[PoliticaSeguridad]
 (
     [politica_seguridad_id] smallint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(30) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [codigo] varchar(30) COLLATE DATABASE_DEFAULT NOT NULL,
     [max_intentos_login] smallint NOT NULL,
     [minutos_bloqueo_login] smallint NOT NULL,
     [max_intentos_codigo] smallint NOT NULL,
@@ -2835,15 +2835,15 @@ CREATE TABLE [seg].[RefreshTokenSesion]
     [fecha_expiracion] datetime2(0) NOT NULL,
     [fecha_uso] datetime2(0) NULL,
     [fecha_revocacion] datetime2(0) NULL,
-    [motivo_revocacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo_revocacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_RefreshTokenSesion_Estado] DEFAULT ((1))
 );
 CREATE TABLE [seg].[Rol]
 (
     [rol_id] bigint IDENTITY(1,1) NOT NULL,
-    [codigo] varchar(40) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [nombre] nvarchar(100) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [descripcion] nvarchar(200) COLLATE Modern_Spanish_CI_AS NULL,
+    [codigo] varchar(40) COLLATE DATABASE_DEFAULT NOT NULL,
+    [nombre] nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL,
+    [descripcion] nvarchar(200) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Rol_Estado] DEFAULT ((1)),
     [requiere_segundo_factor] bit NOT NULL CONSTRAINT [DF_Rol_RequiereSegundoFactor] DEFAULT ((0)),
     [es_sistema] bit NOT NULL CONSTRAINT [DF_Rol_EsSistema] DEFAULT ((0))
@@ -2857,7 +2857,7 @@ CREATE TABLE [seg].[RolPermiso]
     [asignado_por_usuario_id] bigint NULL,
     [fecha_retiro] datetime2(0) NULL,
     [retirado_por_usuario_id] bigint NULL,
-    [motivo_retiro] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL
+    [motivo_retiro] nvarchar(300) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [seg].[SesionUsuario]
 (
@@ -2870,12 +2870,12 @@ CREATE TABLE [seg].[SesionUsuario]
     [fecha_ultima_actividad] datetime2(0) NOT NULL CONSTRAINT [DF_SesionUsuario_UltimaActividad] DEFAULT (sysutcdatetime()),
     [fecha_expiracion_renovacion] datetime2(0) NOT NULL,
     [fecha_revocacion] datetime2(0) NULL,
-    [motivo_revocacion] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
-    [ip_creacion] varchar(64) COLLATE Modern_Spanish_CI_AS NULL,
-    [ip_ultima_actividad] varchar(64) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo_revocacion] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
+    [ip_creacion] varchar(64) COLLATE DATABASE_DEFAULT NULL,
+    [ip_ultima_actividad] varchar(64) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_SesionUsuario_Estado] DEFAULT ((1)),
     [uot_contexto_id] bigint NULL,
-    [modo_uot] varchar(12) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_SesionUsuario_ModoUOT] DEFAULT ('ESPECIFICA')
+    [modo_uot] varchar(12) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_SesionUsuario_ModoUOT] DEFAULT ('ESPECIFICA')
 );
 CREATE TABLE [seg].[TokenAccesoRevocado]
 (
@@ -2884,15 +2884,15 @@ CREATE TABLE [seg].[TokenAccesoRevocado]
     [jti_hash] varbinary(64) NOT NULL,
     [fecha_revocacion] datetime2(0) NOT NULL CONSTRAINT [DF_TokenAccesoRevocado_Revocacion] DEFAULT (sysutcdatetime()),
     [fecha_expiracion_token] datetime2(0) NOT NULL,
-    [motivo] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_TokenAccesoRevocado_Estado] DEFAULT ((1))
 );
 CREATE TABLE [seg].[Usuario]
 (
     [usuario_id] bigint IDENTITY(1,1) NOT NULL,
     [persona_id] bigint NOT NULL,
-    [nombre_usuario] varchar(80) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [password_hash] varchar(512) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [nombre_usuario] varchar(80) COLLATE DATABASE_DEFAULT NOT NULL,
+    [password_hash] varchar(512) COLLATE DATABASE_DEFAULT NOT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_Usuario_Estado] DEFAULT ((1)),
     [fecha_creacion] datetime2(0) NOT NULL CONSTRAINT [DF_Usuario_FechaCreacion] DEFAULT (sysutcdatetime()),
     [intentos_fallidos] smallint NOT NULL CONSTRAINT [DF_Usuario_IntentosFallidos] DEFAULT ((0)),
@@ -2903,7 +2903,7 @@ CREATE TABLE [seg].[Usuario]
     [requiere_cambio_password] bit NOT NULL CONSTRAINT [DF_Usuario_RequiereCambioPassword] DEFAULT ((0)),
     [segundo_factor_habilitado] bit NOT NULL CONSTRAINT [DF_Usuario_SegundoFactor] DEFAULT ((0)),
     [token_version] int NOT NULL CONSTRAINT [DF_Usuario_TokenVersion] DEFAULT ((1)),
-    [estado_cuenta] varchar(25) COLLATE Modern_Spanish_CI_AS NOT NULL CONSTRAINT [DF_Usuario_EstadoCuenta] DEFAULT ('PENDIENTE_VALIDACION'),
+    [estado_cuenta] varchar(25) COLLATE DATABASE_DEFAULT NOT NULL CONSTRAINT [DF_Usuario_EstadoCuenta] DEFAULT ('PENDIENTE_VALIDACION'),
     [usuario_clave_desco] AS ((lower(ltrim(rtrim([nombre_usuario])))) collate Latin1_General_100_CI_AS) PERSISTED,
     [omitir_segundo_factor_pruebas] bit NOT NULL CONSTRAINT [DF_Usuario_OmitirSegundoFactorPruebas] DEFAULT ((0))
 );
@@ -2911,15 +2911,15 @@ CREATE TABLE [seg].[UsuarioCorreoSeguridad]
 (
     [usuario_correo_seguridad_id] bigint IDENTITY(1,1) NOT NULL,
     [usuario_id] bigint NOT NULL,
-    [correo] nvarchar(320) COLLATE Modern_Spanish_CI_AS NOT NULL,
-    [correo_normalizado] nvarchar(320) COLLATE Modern_Spanish_CI_AS NOT NULL,
+    [correo] nvarchar(320) COLLATE DATABASE_DEFAULT NOT NULL,
+    [correo_normalizado] nvarchar(320) COLLATE DATABASE_DEFAULT NOT NULL,
     [es_principal] bit NOT NULL CONSTRAINT [DF_UsuarioCorreoSeguridad_Principal] DEFAULT ((1)),
     [es_verificado] bit NOT NULL CONSTRAINT [DF_UsuarioCorreoSeguridad_Verificado] DEFAULT ((0)),
     [fecha_verificacion] datetime2(0) NULL,
     [fecha_desde] datetime2(0) NOT NULL CONSTRAINT [DF_UsuarioCorreoSeguridad_FechaDesde] DEFAULT (sysutcdatetime()),
     [fecha_hasta] datetime2(0) NULL,
     [creado_por_usuario_id] bigint NULL,
-    [motivo_cambio] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo_cambio] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_UsuarioCorreoSeguridad_Estado] DEFAULT ((1)),
     [correo_clave_desco] AS ((lower(ltrim(rtrim([correo])))) collate Latin1_General_100_CI_AS) PERSISTED
 );
@@ -2933,7 +2933,7 @@ CREATE TABLE [seg].[UsuarioRol]
     [estado] bit NOT NULL CONSTRAINT [DF_UsuarioRol_Estado] DEFAULT ((1)),
     [asignado_por_usuario_id] bigint NULL,
     [retirado_por_usuario_id] bigint NULL,
-    [motivo_retiro] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL
+    [motivo_retiro] nvarchar(300) COLLATE DATABASE_DEFAULT NULL
 );
 CREATE TABLE [seg].[UsuarioUOT]
 (
@@ -2952,7 +2952,7 @@ CREATE TABLE [seg].[UsuarioUOTPermiso]
     [usuario_uot_id] bigint NOT NULL,
     [permiso_id] bigint NOT NULL,
     [permitido] bit NOT NULL,
-    [motivo] nvarchar(300) COLLATE Modern_Spanish_CI_AS NULL,
+    [motivo] nvarchar(300) COLLATE DATABASE_DEFAULT NULL,
     [fecha_desde] datetime2(0) NOT NULL CONSTRAINT [DF_UsuarioUOTPermiso_Desde] DEFAULT (sysutcdatetime()),
     [fecha_hasta] datetime2(0) NULL,
     [estado] bit NOT NULL CONSTRAINT [DF_UsuarioUOTPermiso_Estado] DEFAULT ((1)),
@@ -5083,4 +5083,781 @@ ALTER TABLE [seg].[UsuarioRol] WITH CHECK ADD CONSTRAINT [CK_UsuarioRol_Fechas] 
 ALTER TABLE [seg].[UsuarioUOT] WITH CHECK ADD CONSTRAINT [CK_UsuarioUOT_Fechas] CHECK ([fecha_hasta] IS NULL OR [fecha_hasta]>=[fecha_desde]);
 ALTER TABLE [seg].[UsuarioUOTPermiso] WITH CHECK ADD CONSTRAINT [CK_UsuarioUOTPermiso_Fechas] CHECK ([fecha_hasta] IS NULL OR [fecha_hasta]>=[fecha_desde]);
 ALTER TABLE [seg].[UsuarioUOTRol] WITH CHECK ADD CONSTRAINT [CK_UsuarioUOTRol_Fechas] CHECK ([fecha_hasta] IS NULL OR [fecha_hasta]>=[fecha_desde]);
+GO
+
+-- Estructura inicial: CT_comercial.TurnoPlantillaPOS
+-- Catálogo de turnos reutilizables por UOT. Nunca elimina horarios ya asignados.
+IF OBJECT_ID(N'[comercial].[TurnoPlantillaPOS]', N'U') IS NULL
+BEGIN
+    CREATE TABLE comercial.TurnoPlantillaPOS
+    (
+        turno_plantilla_id BIGINT IDENTITY(1,1) NOT NULL,
+        uot_id BIGINT NOT NULL,
+        nombre NVARCHAR(80) NOT NULL,
+        hora_inicio TIME(0) NOT NULL,
+        hora_fin TIME(0) NOT NULL,
+        estado BIT NOT NULL CONSTRAINT DF_TurnoPlantillaPOS_Estado DEFAULT(1),
+        usuario_registro_id BIGINT NOT NULL,
+        fecha_registro DATETIME2(3) NOT NULL CONSTRAINT DF_TurnoPlantillaPOS_Fecha DEFAULT SYSUTCDATETIME(),
+        usuario_actualizacion_id BIGINT NULL,
+        fecha_actualizacion DATETIME2(3) NULL,
+        CONSTRAINT PK_TurnoPlantillaPOS PRIMARY KEY (turno_plantilla_id),
+        CONSTRAINT FK_TurnoPlantillaPOS_UOT FOREIGN KEY (uot_id) REFERENCES org.UOT(uot_id),
+        CONSTRAINT CK_TurnoPlantillaPOS_Horas CHECK (hora_inicio < hora_fin)
+    );
+
+    CREATE UNIQUE INDEX UX_TurnoPlantillaPOS_UOT_Nombre
+        ON comercial.TurnoPlantillaPOS(uot_id, nombre)
+        WHERE estado = 1;
+END;
+GO
+
+-- Estructura inicial: CT_comercial.HorarioAtencionDiaPOS
+-- Excepciones semanales de atención por UOT; los días restantes heredan el horario general.
+IF OBJECT_ID(N'[comercial].[HorarioAtencionDiaPOS]', N'U') IS NULL
+BEGIN
+    CREATE TABLE comercial.HorarioAtencionDiaPOS
+    (
+        uot_id BIGINT NOT NULL,
+        dia_semana TINYINT NOT NULL,
+        hora_inicio TIME(0) NOT NULL,
+        hora_fin TIME(0) NOT NULL,
+        usuario_actualizacion_id BIGINT NOT NULL,
+        fecha_actualizacion DATETIME2(3) NOT NULL CONSTRAINT DF_HorarioAtencionDiaPOS_Fecha DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT PK_HorarioAtencionDiaPOS PRIMARY KEY (uot_id, dia_semana),
+        CONSTRAINT FK_HorarioAtencionDiaPOS_UOT FOREIGN KEY (uot_id) REFERENCES org.UOT(uot_id),
+        CONSTRAINT CK_HorarioAtencionDiaPOS_Dia CHECK (dia_semana BETWEEN 1 AND 7),
+        CONSTRAINT CK_HorarioAtencionDiaPOS_Horas CHECK (hora_inicio < hora_fin)
+    );
+END;
+GO
+
+-- Estructura inicial: CT_comercial.ComprobanteFiscalPendiente
+-- Registro persistente de datos fiscales por venta; sin fingir aceptación tributaria.
+IF OBJECT_ID(N'comercial.ComprobanteFiscalPendiente', N'U') IS NOT NULL
+    DROP TABLE comercial.ComprobanteFiscalPendiente;
+GO
+
+CREATE TABLE comercial.ComprobanteFiscalPendiente
+(
+    venta_id BIGINT NOT NULL,
+    uot_id BIGINT NOT NULL,
+    tipo_documento VARCHAR(10) NULL,
+    serie VARCHAR(10) NULL,
+    numero BIGINT NULL,
+    estado_fiscal VARCHAR(24) NOT NULL CONSTRAINT DF_ComprobanteFiscalPendiente_Estado DEFAULT ('PENDIENTE'),
+    datos_json NVARCHAR(MAX) NULL,
+    documento_json NVARCHAR(MAX) NULL,
+    qr_contenido NVARCHAR(2000) NULL,
+    hash_sunat VARCHAR(200) NULL,
+    cdr_xml NVARCHAR(MAX) NULL,
+    xml_firmado NVARCHAR(MAX) NULL,
+    codigo_respuesta VARCHAR(60) NULL,
+    mensaje_respuesta NVARCHAR(500) NULL,
+    fecha_creacion DATETIME2(0) NOT NULL CONSTRAINT DF_ComprobanteFiscalPendiente_Creacion DEFAULT (SYSUTCDATETIME()),
+    fecha_actualizacion DATETIME2(0) NULL,
+    fecha_envio DATETIME2(0) NULL,
+    fecha_aceptacion DATETIME2(0) NULL,
+    CONSTRAINT PK_ComprobanteFiscalPendiente PRIMARY KEY (venta_id),
+    CONSTRAINT FK_ComprobanteFiscalPendiente_Venta FOREIGN KEY (venta_id) REFERENCES comercial.Venta(venta_id),
+    CONSTRAINT CK_ComprobanteFiscalPendiente_Estado CHECK (estado_fiscal IN
+        ('PENDIENTE','ENVIANDO','ACEPTADO','OBSERVADO','RECHAZADO'))
+);
+GO
+
+-- Estructura inicial: AT_doc.Destinatario_FechaAtencion
+-- Registro independiente de lectura y atención del destinatario.
+IF COL_LENGTH(N'doc.Destinatario',N'fecha_atencion') IS NULL
+BEGIN
+    ALTER TABLE doc.Destinatario ADD fecha_atencion DATETIME2(0) NULL;
+END;
+GO
+
+-- Estructura inicial: AT_doc.Documento_TipoMovimiento
+-- Tipo de mensaje y solicitud expresa de respuesta; datos históricos conservados.
+IF COL_LENGTH(N'doc.Documento',N'tipo_movimiento') IS NULL
+BEGIN
+    ALTER TABLE doc.Documento ADD tipo_movimiento VARCHAR(20) NOT NULL
+        CONSTRAINT DF_DocDocumento_TipoMovimiento DEFAULT ('ENVIO');
+END;
+IF COL_LENGTH(N'doc.Documento',N'requiere_respuesta') IS NULL
+BEGIN
+    ALTER TABLE doc.Documento ADD requiere_respuesta BIT NOT NULL
+        CONSTRAINT DF_DocDocumento_RequiereRespuesta DEFAULT (0);
+END;
+GO
+
+-- Estructura inicial: AT_doc.DocumentoArchivo_Reenvio
+-- Un archivo de un mensaje puede conservarse también en sus reenvíos.
+IF EXISTS (SELECT 1 FROM sys.key_constraints
+    WHERE name=N'UQ_DocDocumentoArchivo_Archivo' AND parent_object_id=OBJECT_ID(N'doc.DocumentoArchivo'))
+BEGIN
+    ALTER TABLE doc.DocumentoArchivo DROP CONSTRAINT UQ_DocDocumentoArchivo_Archivo;
+END;
+GO
+
+-- Estructura inicial: AT_doc.Documento_FechaLimite
+-- Fecha límite opcional; conserva todos los mensajes existentes.
+IF COL_LENGTH(N'doc.Documento',N'fecha_limite') IS NULL
+BEGIN
+    ALTER TABLE doc.Documento ADD fecha_limite DATETIME2(0) NULL;
+END;
+GO
+
+-- Estructura inicial: CT_doc.Borrador
+-- Borradores individuales sin efectos sobre conversaciones ni notificaciones.
+IF OBJECT_ID(N'doc.Borrador',N'U') IS NULL
+BEGIN
+    CREATE TABLE doc.Borrador
+    (
+        borrador_id BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_DocBorrador PRIMARY KEY,
+        usuario_id BIGINT NOT NULL REFERENCES seg.Usuario(usuario_id),
+        hilo_id BIGINT NULL REFERENCES doc.Hilo(hilo_id),
+        contenido NVARCHAR(MAX) NOT NULL,
+        fecha_actualizacion DATETIME2(0) NOT NULL CONSTRAINT DF_DocBorrador_Fecha DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT CK_DocBorrador_Json CHECK (ISJSON(contenido)=1)
+    );
+    CREATE INDEX IX_DocBorrador_Usuario ON doc.Borrador(usuario_id,fecha_actualizacion DESC);
+END;
+GO
+
+-- Estructura inicial: CT_doc.Recordatorio
+-- Se registra cada aviso sin duplicar encargos ni documentos.
+IF OBJECT_ID(N'doc.Recordatorio',N'U') IS NULL
+BEGIN
+    CREATE TABLE doc.Recordatorio
+    (
+        recordatorio_id BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_DocRecordatorio PRIMARY KEY,
+        documento_id BIGINT NOT NULL REFERENCES doc.Documento(documento_id),
+        emisor_usuario_id BIGINT NOT NULL REFERENCES seg.Usuario(usuario_id),
+        destinatario_usuario_id BIGINT NOT NULL REFERENCES seg.Usuario(usuario_id),
+        fecha_envio DATETIME2(0) NOT NULL CONSTRAINT DF_DocRecordatorio_Fecha DEFAULT SYSUTCDATETIME()
+    );
+    CREATE INDEX IX_DocRecordatorio_Limite ON doc.Recordatorio(documento_id,destinatario_usuario_id,fecha_envio DESC);
+END;
+GO
+
+-- Estructura inicial: AT_archivo.Archivo_Categoria
+-- Incluye CORRESPONDENCIA en las categorías válidas; los binarios siguen en almacenamiento local.
+IF OBJECT_ID(N'[archivo].[Archivo]', N'U') IS NOT NULL
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM sys.check_constraints CC WITH (NOLOCK)
+        WHERE CC.parent_object_id = OBJECT_ID(N'[archivo].[Archivo]', N'U')
+          AND CC.name = N'CK_Archivo_Categoria'
+    )
+    BEGIN
+        ALTER TABLE [archivo].[Archivo]
+            DROP CONSTRAINT [CK_Archivo_Categoria];
+    END;
+
+    ALTER TABLE [archivo].[Archivo] WITH CHECK
+        ADD CONSTRAINT [CK_Archivo_Categoria]
+        CHECK (
+            [categoria] IS NULL OR
+            [categoria] IN ('OTRO', 'COMPROBANTE', 'TICKET', 'DOCUMENTO', 'FOTOGRAFIA', 'CORRESPONDENCIA')
+        );
+END;
+GO
+
+-- Estructura inicial: CT_comercial.CajaCierreReporte
+/* Comprobante congelado por turno para consulta y reimpresión fiel. */
+IF OBJECT_ID(N'comercial.CajaCierreReporte', N'U') IS NOT NULL
+BEGIN
+    DROP TABLE comercial.CajaCierreReporte;
+END;
+GO
+
+CREATE TABLE comercial.CajaCierreReporte
+(
+    caja_sesion_id BIGINT NOT NULL,
+    reporte_json NVARCHAR(MAX) NOT NULL,
+    usuario_cierre_id BIGINT NOT NULL,
+    fecha_registro DATETIME2(0) NOT NULL
+        CONSTRAINT DF_CajaCierreReporte_Fecha DEFAULT (SYSUTCDATETIME()),
+    CONSTRAINT PK_CajaCierreReporte PRIMARY KEY (caja_sesion_id),
+    CONSTRAINT FK_CajaCierreReporte_Sesion FOREIGN KEY (caja_sesion_id)
+        REFERENCES comercial.CajaSesion(caja_sesion_id),
+    CONSTRAINT CK_CajaCierreReporte_Json CHECK (ISJSON(reporte_json) = 1)
+);
+GO
+
+-- Estructura inicial: AT_prod.GPActividad_CamposAgricultura
+-- Datos propios de agricultura; crianza mantiene columnas nulas.
+IF OBJECT_ID(N'[prod].[GPActividad]', N'U') IS NULL
+    THROW 51000, N'No se encontró la tabla de actividades.', 1;
+GO
+
+IF COL_LENGTH(N'prod.GPActividad', N'tipo_riego') IS NULL
+BEGIN
+    ALTER TABLE prod.GPActividad ADD tipo_riego VARCHAR(30) NULL;
+END;
+GO
+
+IF COL_LENGTH(N'prod.GPActividad', N'fuente_agua') IS NULL
+BEGIN
+    ALTER TABLE prod.GPActividad ADD fuente_agua NVARCHAR(150) NULL;
+END;
+GO
+
+-- Estructura inicial: CS_prod.SQ_CodigoPredio
+-- Secuencia para códigos PRE- de 12 dígitos.
+-- Solo se crea cuando falta: nunca reiniciar una secuencia existente.
+IF SCHEMA_ID(N'prod') IS NULL
+BEGIN
+    THROW 51660, N'El esquema prod no existe.', 1;
+END;
+
+IF OBJECT_ID(N'prod.SQ_CodigoPredio') IS NOT NULL
+   AND OBJECT_ID(N'prod.SQ_CodigoPredio', N'SO') IS NULL
+BEGIN
+    THROW 51661, N'El nombre de la secuencia está ocupado por otro objeto.', 1;
+END;
+
+IF OBJECT_ID(N'prod.SQ_CodigoPredio', N'SO') IS NULL
+BEGIN
+    DECLARE @nUltimoCodigo BIGINT;
+    DECLARE @nInicio BIGINT;
+    DECLARE @cSql NVARCHAR(MAX);
+
+    -- Conservar los códigos existentes, incluso de registros inactivos.
+    SELECT @nUltimoCodigo = MAX(TRY_CONVERT(BIGINT, SUBSTRING(P.codigo, 5, 12)))
+    FROM prod.Predio AS P
+    WHERE LEN(P.codigo) = 16
+      AND LEFT(P.codigo, 4) = 'PRE-'
+      AND SUBSTRING(P.codigo, 5, 12) NOT LIKE '%[^0-9]%';
+
+    SET @nInicio = ISNULL(@nUltimoCodigo, 0) + 1;
+
+    IF @nInicio > 999999999999
+    BEGIN
+        THROW 51662, N'Se agotó el espacio de códigos de 12 dígitos.', 1;
+    END;
+
+    SET @cSql = N'CREATE SEQUENCE prod.SQ_CodigoPredio AS BIGINT '
+              + N'START WITH ' + CONVERT(NVARCHAR(20), @nInicio)
+              + N' INCREMENT BY 1 MINVALUE 1 MAXVALUE 999999999999 NO CYCLE NO CACHE;';
+
+    EXEC sys.sp_executesql @cSql;
+END;
+GO
+
+-- Estructura inicial: CS_prod.SQ_CodigoParcela
+-- Secuencia para códigos PAR- de 12 dígitos.
+-- Solo se crea cuando falta: nunca reiniciar una secuencia existente.
+IF SCHEMA_ID(N'prod') IS NULL
+BEGIN
+    THROW 51660, N'El esquema prod no existe.', 1;
+END;
+
+IF OBJECT_ID(N'prod.SQ_CodigoParcela') IS NOT NULL
+   AND OBJECT_ID(N'prod.SQ_CodigoParcela', N'SO') IS NULL
+BEGIN
+    THROW 51661, N'El nombre de la secuencia está ocupado por otro objeto.', 1;
+END;
+
+IF OBJECT_ID(N'prod.SQ_CodigoParcela', N'SO') IS NULL
+BEGIN
+    DECLARE @nUltimoCodigo BIGINT;
+    DECLARE @nInicio BIGINT;
+    DECLARE @cSql NVARCHAR(MAX);
+
+    -- Conservar los códigos existentes, incluso de registros inactivos.
+    SELECT @nUltimoCodigo = MAX(TRY_CONVERT(BIGINT, SUBSTRING(P.codigo, 5, 12)))
+    FROM prod.Parcela AS P
+    WHERE LEN(P.codigo) = 16
+      AND LEFT(P.codigo, 4) = 'PAR-'
+      AND SUBSTRING(P.codigo, 5, 12) NOT LIKE '%[^0-9]%';
+
+    SET @nInicio = ISNULL(@nUltimoCodigo, 0) + 1;
+
+    IF @nInicio > 999999999999
+    BEGIN
+        THROW 51662, N'Se agotó el espacio de códigos de 12 dígitos.', 1;
+    END;
+
+    SET @cSql = N'CREATE SEQUENCE prod.SQ_CodigoParcela AS BIGINT '
+              + N'START WITH ' + CONVERT(NVARCHAR(20), @nInicio)
+              + N' INCREMENT BY 1 MINVALUE 1 MAXVALUE 999999999999 NO CYCLE NO CACHE;';
+
+    EXEC sys.sp_executesql @cSql;
+END;
+GO
+
+-- Estructura inicial: CT_prod.ProductorPredioTecnico
+IF OBJECT_ID(N'[prod].[ProductorPredioTecnico]', N'U') IS NOT NULL
+    DROP TABLE [prod].[ProductorPredioTecnico];
+GO
+
+-- Relación interna para parcelas directas; no reemplaza predios históricos.
+CREATE TABLE prod.ProductorPredioTecnico
+(
+    persona_id BIGINT NOT NULL,
+    uot_id BIGINT NOT NULL,
+    predio_id BIGINT NOT NULL,
+    fecha_registro DATETIME2(0) NOT NULL CONSTRAINT DF_GP_ProductorPredioTecnico_Fecha DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_GP_ProductorPredioTecnico PRIMARY KEY (persona_id, uot_id),
+    CONSTRAINT UQ_GP_ProductorPredioTecnico_Predio UNIQUE (predio_id),
+    CONSTRAINT FK_GP_ProductorPredioTecnico_Persona FOREIGN KEY (persona_id) REFERENCES org.Persona(persona_id),
+    CONSTRAINT FK_GP_ProductorPredioTecnico_Uot FOREIGN KEY (uot_id) REFERENCES org.UOT(uot_id),
+    CONSTRAINT FK_GP_ProductorPredioTecnico_Predio FOREIGN KEY (predio_id) REFERENCES prod.Predio(predio_id)
+);
+GO
+
+-- Estructura inicial: CT_prod.GPProductorSolicitud
+IF OBJECT_ID(N'[prod].[GPProductorSolicitud]', N'U') IS NOT NULL
+    DROP TABLE [prod].[GPProductorSolicitud];
+GO
+
+-- Control de reintentos para modificación y retiro del productor.
+CREATE TABLE prod.GPProductorSolicitud
+(
+    solicitud_id UNIQUEIDENTIFIER NOT NULL,
+    accion VARCHAR(16) NOT NULL,
+    persona_id BIGINT NOT NULL,
+    uot_id BIGINT NOT NULL,
+    hash_datos VARBINARY(32) NOT NULL,
+    fecha_registro DATETIME2(0) NOT NULL CONSTRAINT DF_GP_ProductorSolicitud_Fecha DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_GP_ProductorSolicitud PRIMARY KEY (solicitud_id)
+);
+GO
+
+-- Estructura inicial: AT_prod.Parcela_AmpliarFicha
+-- Ampliación conservadora de la ficha de parcela (sin perder registros existentes).
+IF OBJECT_ID(N'[prod].[Parcela]', N'U') IS NOT NULL
+   AND COL_LENGTH('prod.Parcela', 'observacion') IS NULL
+BEGIN
+    ALTER TABLE prod.Parcela ADD observacion NVARCHAR(500) NULL;
+END;
+GO
+
+-- Estructura inicial: AT_prod.GPIncidencia_ResultadoCierreCiclo
+-- Aceptar cierre administrativo por finalización de ciclo, distinto de recuperación.
+IF OBJECT_ID(N'[prod].[GPIncidencia]',N'U') IS NOT NULL
+BEGIN
+    IF OBJECT_ID(N'[prod].[CK_GPIncidencia_Resultado]',N'C') IS NOT NULL
+    BEGIN
+        ALTER TABLE [prod].[GPIncidencia] DROP CONSTRAINT [CK_GPIncidencia_Resultado];
+    END;
+
+    ALTER TABLE [prod].[GPIncidencia] WITH CHECK ADD CONSTRAINT [CK_GPIncidencia_Resultado]
+        CHECK ([resultado] IS NULL OR [resultado] IN
+            ('PERDIDA_TOTAL','PERDIDA_PARCIAL','RECUPERADA','CIERRE_CICLO'));
+END;
+GO
+
+-- Estructura inicial: AT_logistica.BienInventario_PermiteSalidaTecnica
+-- Habilitación de bienes patrimoniales para trabajos de campo.
+IF COL_LENGTH(N'logistica.BienInventario', N'permite_salida_tecnica') IS NULL
+BEGIN
+    ALTER TABLE logistica.BienInventario
+        ADD permite_salida_tecnica BIT NOT NULL
+            CONSTRAINT DF_BienInventario_PermiteSalidaTecnica DEFAULT (0);
+END;
+GO
+
+-- Estructura inicial: AT_logistica.Suministro_ProductoVinculo
+-- Un suministro puede reutilizar la identidad de un producto comercial por UOT.
+IF COL_LENGTH(N'logistica.Suministro', N'producto_id') IS NULL
+BEGIN
+    ALTER TABLE logistica.Suministro ADD producto_id BIGINT NULL;
+END;
+GO
+
+IF NOT EXISTS(SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Suministro_Producto')
+BEGIN
+    ALTER TABLE logistica.Suministro WITH CHECK ADD
+        CONSTRAINT FK_Suministro_Producto FOREIGN KEY(producto_id)
+        REFERENCES logistica.Producto(producto_id);
+END;
+GO
+
+IF NOT EXISTS(SELECT 1 FROM sys.indexes
+              WHERE object_id = OBJECT_ID(N'logistica.Suministro')
+                AND name = 'UX_Suministro_UOT_Producto')
+BEGIN
+    CREATE UNIQUE INDEX UX_Suministro_UOT_Producto
+        ON logistica.Suministro(uot_id,producto_id)
+        WHERE producto_id IS NOT NULL;
+END;
+GO
+
+-- Estructura inicial: CT_logistica.TransferenciaSuministroTecnico
+-- Enlace auditable entre salida comercial, stock técnico y salida E2.
+IF OBJECT_ID(N'logistica.TransferenciaSuministroTecnico', N'U') IS NULL
+BEGIN
+    CREATE TABLE logistica.TransferenciaSuministroTecnico
+    (
+        transferencia_id BIGINT IDENTITY(1,1) NOT NULL
+            CONSTRAINT PK_TransferenciaSuministroTecnico PRIMARY KEY,
+        salida_campo_id BIGINT NOT NULL,
+        uot_id BIGINT NOT NULL,
+        suministro_id BIGINT NOT NULL,
+        producto_id BIGINT NOT NULL,
+        almacen_id BIGINT NOT NULL,
+        movimiento_inventario_id BIGINT NOT NULL,
+        suministro_movimiento_id BIGINT NULL,
+        cantidad DECIMAL(19,3) NOT NULL,
+        usuario_id BIGINT NOT NULL,
+        fecha_hora DATETIME2(0) NOT NULL
+            CONSTRAINT DF_TransferenciaSuministroTecnico_Fecha DEFAULT (SYSUTCDATETIME()),
+        CONSTRAINT CK_TransferenciaSuministroTecnico_Cantidad CHECK(cantidad>0),
+        CONSTRAINT UX_TransferenciaSuministroTecnico_Origen
+            UNIQUE(salida_campo_id,suministro_id,almacen_id)
+    );
+END;
+GO
+
+-- Estructura inicial: CT_logistica.SEQ_CodigoAutomatico
+-- Secuencia compartida de códigos de recursos; no reiniciar numeradores existentes.
+IF OBJECT_ID(N'logistica.SEQ_CodigoAutomatico', N'SO') IS NULL
+BEGIN
+    EXEC(N'CREATE SEQUENCE logistica.SEQ_CodigoAutomatico AS BIGINT START WITH 1 INCREMENT BY 1 MINVALUE 1 NO CYCLE CACHE 50');
+END;
+GO
+
+-- Estructura inicial: CT_campo.SalidaResponsableUOT
+IF OBJECT_ID(N'[campo].[SalidaResponsableUOT]', N'U') IS NOT NULL
+    DROP TABLE [campo].[SalidaResponsableUOT];
+GO
+
+-- Responsables vigentes por UOT; las identidades y los permisos siguen en seg/org.
+CREATE TABLE campo.SalidaResponsableUOT
+(
+    responsable_uot_id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    uot_id BIGINT NOT NULL REFERENCES org.UOT(uot_id),
+    usuario_id BIGINT NOT NULL REFERENCES seg.Usuario(usuario_id),
+    funcion VARCHAR(20) NOT NULL,
+    prioridad SMALLINT NOT NULL CONSTRAINT DF_SalidaResponsable_Prioridad DEFAULT (1),
+    suplente BIT NOT NULL CONSTRAINT DF_SalidaResponsable_Suplente DEFAULT (0),
+    fecha_desde DATETIME2(0) NOT NULL CONSTRAINT DF_SalidaResponsable_Desde DEFAULT SYSUTCDATETIME(),
+    fecha_hasta DATETIME2(0) NULL,
+    estado BIT NOT NULL CONSTRAINT DF_SalidaResponsable_Estado DEFAULT (1),
+    actualizado_por BIGINT NOT NULL REFERENCES seg.Usuario(usuario_id),
+    fecha_actualizacion DATETIME2(0) NOT NULL CONSTRAINT DF_SalidaResponsable_Actualizacion DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT CK_SalidaResponsable_Funcion CHECK (funcion IN ('APROBADOR','ENTREGA','INSPECTOR')),
+    CONSTRAINT CK_SalidaResponsable_Prioridad CHECK (prioridad BETWEEN 1 AND 100),
+    CONSTRAINT CK_SalidaResponsable_Vigencia CHECK (fecha_hasta IS NULL OR fecha_hasta > fecha_desde),
+    CONSTRAINT UQ_SalidaResponsable_Identidad UNIQUE(uot_id, funcion, usuario_id)
+);
+GO
+
+CREATE INDEX IX_SalidaResponsable_Vigente
+    ON campo.SalidaResponsableUOT(uot_id, funcion, estado, suplente, prioridad, fecha_desde);
+GO
+
+-- Estructura inicial: CT_campo.SalidaDocumentoVinculo
+IF OBJECT_ID(N'[campo].[SalidaDocumentoVinculo]', N'U') IS NOT NULL
+    DROP TABLE [campo].[SalidaDocumentoVinculo];
+GO
+
+-- Un expediente E2 general corresponde a un solo hilo documental existente.
+CREATE TABLE campo.SalidaDocumentoVinculo
+(
+    salida_campo_id BIGINT NOT NULL PRIMARY KEY REFERENCES campo.SalidaE2(salida_campo_id),
+    documento_origen_id BIGINT NOT NULL UNIQUE REFERENCES doc.Documento(documento_id),
+    hilo_id BIGINT NOT NULL UNIQUE REFERENCES doc.Hilo(hilo_id),
+    uot_id BIGINT NOT NULL REFERENCES org.UOT(uot_id),
+    clave_idempotencia UNIQUEIDENTIFIER NOT NULL UNIQUE,
+    hash_peticion VARBINARY(32) NOT NULL,
+    fecha_vinculo DATETIME2(0) NOT NULL CONSTRAINT DF_SalidaDocVinculo_Fecha DEFAULT SYSUTCDATETIME()
+);
+GO
+
+-- Estructura inicial: CT_campo.SalidaActuacionPolitica
+IF OBJECT_ID(N'[campo].[SalidaActuacionPolitica]', N'U') IS NOT NULL
+    DROP TABLE campo.SalidaActuacionPolitica;
+GO
+
+-- Matriz configurable por UOT y permiso de escritura; la ausencia exige salida.
+CREATE TABLE campo.SalidaActuacionPolitica
+(
+    uot_id BIGINT NOT NULL REFERENCES org.UOT(uot_id),
+    permiso_id BIGINT NOT NULL REFERENCES seg.Permiso(permiso_id),
+    requiere_salida BIT NOT NULL CONSTRAINT DF_SalidaPolitica_Requiere DEFAULT (1),
+    administrador_exento BIT NOT NULL CONSTRAINT DF_SalidaPolitica_Admin DEFAULT (1),
+    estado BIT NOT NULL CONSTRAINT DF_SalidaPolitica_Estado DEFAULT (1),
+    actualizado_por BIGINT NOT NULL REFERENCES seg.Usuario(usuario_id),
+    fecha_actualizacion DATETIME2(0) NOT NULL CONSTRAINT DF_SalidaPolitica_Fecha DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_SalidaActuacionPolitica PRIMARY KEY (uot_id,permiso_id)
+);
+GO
+
+-- Estructura inicial: CT_campo.SalidaUsoSuministroE2
+IF OBJECT_ID(N'[campo].[SalidaUsoSuministroE2]', N'U') IS NOT NULL
+    DROP TABLE campo.SalidaUsoSuministroE2;
+GO
+
+-- Consumo bajo custodia E2: el almacén se debitó durante la entrega.
+CREATE TABLE campo.SalidaUsoSuministroE2
+(
+    salida_uso_suministro_id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    salida_campo_id BIGINT NOT NULL REFERENCES campo.SalidaE2(salida_campo_id),
+    solicitud_recurso_id BIGINT NOT NULL REFERENCES campo.SalidaRecursoE2(solicitud_recurso_id),
+    recurso_programado_id BIGINT NOT NULL REFERENCES logistica.RecursoProgramado(recurso_programado_id),
+    visita_tecnica_id BIGINT NOT NULL REFERENCES campo.VisitaTecnica(visita_tecnica_id),
+    predio_id BIGINT NOT NULL REFERENCES prod.Predio(predio_id),
+    tratamiento_id BIGINT NOT NULL UNIQUE REFERENCES sanidad.TratamientoFitosanitario(tratamiento_fitosanitario_id),
+    recurso_movimiento_id BIGINT NULL UNIQUE REFERENCES logistica.RecursoMovimiento(recurso_movimiento_id),
+    cantidad DECIMAL(19,3) NOT NULL CHECK (cantidad>0),
+    unidad_medida VARCHAR(20) NOT NULL,
+    lote NVARCHAR(100) NULL,
+    usuario_id BIGINT NOT NULL REFERENCES seg.Usuario(usuario_id),
+    clave_idempotencia UNIQUEIDENTIFIER NOT NULL UNIQUE,
+    fecha_registro DATETIME2(0) NOT NULL CONSTRAINT DF_SalidaUso_Fecha DEFAULT SYSUTCDATETIME()
+);
+GO
+
+-- Estructura inicial: AT_campo.SalidaVisitaE2
+-- Conserva los registros anteriores sin inventar autoría personal.
+IF OBJECT_ID(N'[campo].[SalidaVisitaE2]', N'U') IS NULL
+    THROW 51066, N'La relación de visitas E2 no está disponible.', 1;
+GO
+
+IF COL_LENGTH(N'campo.SalidaVisitaE2', N'usuario_inicio_id') IS NULL
+BEGIN
+    ALTER TABLE campo.SalidaVisitaE2 ADD usuario_inicio_id BIGINT NULL;
+END;
+GO
+
+IF COL_LENGTH(N'campo.SalidaVisitaE2', N'usuario_fin_id') IS NULL
+BEGIN
+    ALTER TABLE campo.SalidaVisitaE2 ADD usuario_fin_id BIGINT NULL;
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name=N'FK_SalidaVisitaE2_UsuarioInicio')
+BEGIN
+    ALTER TABLE campo.SalidaVisitaE2 WITH CHECK
+        ADD CONSTRAINT FK_SalidaVisitaE2_UsuarioInicio
+        FOREIGN KEY (usuario_inicio_id) REFERENCES seg.Usuario(usuario_id);
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name=N'FK_SalidaVisitaE2_UsuarioFin')
+BEGIN
+    ALTER TABLE campo.SalidaVisitaE2 WITH CHECK
+        ADD CONSTRAINT FK_SalidaVisitaE2_UsuarioFin
+        FOREIGN KEY (usuario_fin_id) REFERENCES seg.Usuario(usuario_id);
+END;
+GO
+
+-- Estructura inicial: CT_config.CargaInicial
+-- Control de cargas iniciales no repetibles, independiente de la operación diaria.
+IF OBJECT_ID(N'[config].[CargaInicial]', N'U') IS NULL
+BEGIN
+    CREATE TABLE config.CargaInicial
+    (
+        codigo VARCHAR(80) NOT NULL CONSTRAINT PK_CargaInicial PRIMARY KEY,
+        fecha_utc DATETIME2(0) NOT NULL CONSTRAINT DF_CargaInicial_Fecha DEFAULT SYSUTCDATETIME()
+    );
+END;
+GO
+
+-- Estructura inicial: AT_sanidad.EpisodioPlantaE3_CierrePorMuerte
+-- Resultado terminal distinto de recuperación. Los episodios recuperados previos no cambian.
+ALTER TABLE sanidad.EpisodioPlantaE3 ADD cierre_por_muerte BIT NOT NULL
+ CONSTRAINT DF_E3_EpisodioCierrePorMuerte DEFAULT (0);
+GO
+
+ALTER TABLE sanidad.EpisodioPlantaE3 WITH CHECK ADD CONSTRAINT CK_E3_EpisodioCierrePorMuerte
+ CHECK (cierre_por_muerte=0 OR fin IS NOT NULL);
+GO
+
+-- Estructura inicial: AT_logistica.Suministro_PermiteSalidaTecnica
+-- La habilitación técnica es independiente de las existencias y de la venta.
+IF COL_LENGTH(N'logistica.Suministro', N'permite_salida_tecnica') IS NULL
+BEGIN
+    ALTER TABLE logistica.Suministro ADD permite_salida_tecnica BIT NOT NULL
+        CONSTRAINT DF_Suministro_PermiteSalidaTecnica DEFAULT (1);
+END;
+GO
+
+-- Estructura inicial: AT_logistica.SuministroMovimiento_ArchivoSustento
+-- Documento opcional de un movimiento técnico; conserva el historial previo.
+IF COL_LENGTH(N'logistica.SuministroMovimiento', N'archivo_sustento_id') IS NULL
+BEGIN
+    ALTER TABLE logistica.SuministroMovimiento ADD archivo_sustento_id BIGINT NULL;
+END;
+GO
+
+IF OBJECT_ID(N'logistica.FK_SuministroMovimiento_ArchivoSustento', N'F') IS NULL
+BEGIN
+    ALTER TABLE logistica.SuministroMovimiento WITH CHECK
+        ADD CONSTRAINT FK_SuministroMovimiento_ArchivoSustento
+        FOREIGN KEY (archivo_sustento_id) REFERENCES archivo.Archivo(archivo_id);
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'logistica.SuministroMovimiento') AND name = N'UX_SuministroMovimiento_ArchivoSustento')
+BEGIN
+    CREATE UNIQUE INDEX UX_SuministroMovimiento_ArchivoSustento
+        ON logistica.SuministroMovimiento(archivo_sustento_id)
+        WHERE archivo_sustento_id IS NOT NULL;
+END;
+GO
+
+-- Estructura inicial: AT_logistica.SuministroMovimiento_MotivoSalida
+-- Motivo de salida manual. No modifica los movimientos históricos ni automáticos.
+IF COL_LENGTH(N'logistica.SuministroMovimiento', N'motivo_salida') IS NULL
+BEGIN
+    ALTER TABLE logistica.SuministroMovimiento ADD motivo_salida VARCHAR(30) NULL;
+END;
+GO
+
+IF OBJECT_ID(N'logistica.CK_SuministroMovimiento_MotivoSalida', N'C') IS NULL
+BEGIN
+    ALTER TABLE logistica.SuministroMovimiento WITH CHECK
+        ADD CONSTRAINT CK_SuministroMovimiento_MotivoSalida CHECK (
+            motivo_salida IS NULL OR (tipo_movimiento = 'AJUSTE_SALIDA'
+                AND motivo_salida IN ('CONSUMO_INTERNO','ROBO','PERDIDA','AVERIA','VENCIMIENTO','DETERIORO','OTRO'))
+        );
+END;
+GO
+
+-- Estructura inicial: AT_logistica.ProgramacionProducto_SolicitudUniversal
+-- Agrupa solicitudes nuevas sin modificar los identificadores históricos.
+ALTER TABLE logistica.ProgramacionProducto ADD
+    solicitud_grupo UNIQUEIDENTIFIER NULL,
+    solicitud_hash VARBINARY(32) NULL,
+    tipo_actividad VARCHAR(30) NULL;
+GO
+
+ALTER TABLE logistica.ProgramacionProducto WITH CHECK ADD CONSTRAINT CK_ProgramacionProducto_SolicitudUniversal CHECK (
+    (solicitud_grupo IS NULL AND solicitud_hash IS NULL AND tipo_actividad IS NULL)
+    OR (solicitud_grupo IS NOT NULL AND solicitud_hash IS NOT NULL AND tipo_actividad IS NOT NULL
+        AND tipo_actividad IN ('ADMINISTRATIVA','CAPACITACION','CAMPANIA','FERIA_EVENTO','GESTION_PRODUCTIVA','CONSUMO_INTERNO','OTRA'))
+);
+GO
+
+CREATE UNIQUE INDEX UX_ProgramacionProducto_GrupoProducto ON logistica.ProgramacionProducto(solicitud_grupo,producto_id)
+    WHERE solicitud_grupo IS NOT NULL;
+GO
+
+-- Estructura inicial: AT_campo.SalidaRecursoE2
+-- Conserva la condición declarada por el técnico al recibir los bienes.
+IF COL_LENGTH(N'campo.SalidaRecursoE2', N'observacion_recepcion') IS NULL
+BEGIN
+    ALTER TABLE campo.SalidaRecursoE2 ADD observacion_recepcion NVARCHAR(500) NULL;
+END;
+GO
+
+-- Estructura inicial: AT_campo.SalidaDestinoE2
+-- Preserva al titular autorizado y distingue destinos incorporados durante el trabajo.
+IF COL_LENGTH(N'campo.SalidaDestinoE2',N'titular_autorizado_id') IS NULL
+BEGIN
+    ALTER TABLE campo.SalidaDestinoE2 ADD titular_autorizado_id BIGINT NULL,
+        incorporado_en_campo BIT NOT NULL CONSTRAINT DF_SalidaDestinoE2_Incorporado DEFAULT (0),
+        motivo_incorporacion NVARCHAR(400) NULL;
+END;
+GO
+
+-- Estructura inicial: AT_campo.SalidaRecursoE2
+-- Desglose de la rendición física, independiente del consumo registrado en campo.
+ALTER TABLE campo.SalidaRecursoE2 ADD
+    cantidad_apta_declarada DECIMAL(14,3) NULL,
+    consumo_adicional_declarado DECIMAL(14,3) NULL,
+    cantidad_apta_validada DECIMAL(14,3) NULL,
+    consumo_adicional_validado DECIMAL(14,3) NULL;
+GO
+
+ALTER TABLE campo.SalidaRecursoE2 WITH CHECK ADD CONSTRAINT CK_E2_RendicionDesglose CHECK (
+    ((cantidad_apta_declarada IS NULL AND consumo_adicional_declarado IS NULL) OR
+        (suministro_id IS NOT NULL AND cantidad_devuelta_declarada IS NOT NULL
+         AND cantidad_apta_declarada IS NOT NULL AND consumo_adicional_declarado IS NOT NULL
+         AND cantidad_apta_declarada BETWEEN 0 AND cantidad_devuelta_declarada
+         AND consumo_adicional_declarado BETWEEN 0 AND cantidad_solicitada-cantidad_devuelta_declarada))
+    AND
+    ((cantidad_apta_validada IS NULL AND consumo_adicional_validado IS NULL) OR
+        (suministro_id IS NOT NULL AND cantidad_devuelta_validada IS NOT NULL
+         AND cantidad_apta_validada IS NOT NULL AND consumo_adicional_validado IS NOT NULL
+         AND cantidad_apta_validada BETWEEN 0 AND cantidad_devuelta_validada
+         AND consumo_adicional_validado BETWEEN 0 AND cantidad_solicitada-cantidad_devuelta_validada))
+);
+GO
+
+-- Estructura inicial: AT_logistica.Suministro
+-- Habilita metros en instalaciones que aún conservan la restricción histórica.
+IF OBJECT_ID(N'logistica.CK_Suministro_Unidad',N'C') IS NOT NULL
+BEGIN
+    ALTER TABLE logistica.Suministro DROP CONSTRAINT CK_Suministro_Unidad;
+    ALTER TABLE logistica.Suministro WITH CHECK ADD CONSTRAINT CK_Suministro_Unidad
+        CHECK (unidad_medida IN ('OTRO','CAJA','PAQUETE','PAR','ML','L','G','KG','UND','M'));
+END;
+GO
+
+-- Estructura inicial: CT_prod.PlantaAnalisisIA
+IF OBJECT_ID(N'[prod].[PlantaAnalisisIA]', N'U') IS NOT NULL
+    DROP TABLE [prod].[PlantaAnalisisIA];
+GO
+
+-- Conserva la evaluación revisada y el informe original de IA, sin alterar los episodios clínicos.
+CREATE TABLE [prod].[PlantaAnalisisIA]
+(
+    analisis_id CHAR(32) NOT NULL CONSTRAINT PK_PlantaAnalisisIA PRIMARY KEY,
+    planta_id BIGINT NOT NULL CONSTRAINT FK_PlantaAnalisisIA_Planta REFERENCES prod.PlantaPaltaE3(planta_id),
+    usuario_id BIGINT NOT NULL CONSTRAINT FK_PlantaAnalisisIA_Usuario REFERENCES seg.Usuario(usuario_id),
+    modo VARCHAR(12) NOT NULL CONSTRAINT CK_PlantaAnalisisIA_Modo CHECK (modo IN ('general','hojas','tallos','frutos')),
+    informe NVARCHAR(MAX) NOT NULL CONSTRAINT CK_PlantaAnalisisIA_Informe CHECK (ISJSON(informe) = 1),
+    resultado NVARCHAR(MAX) NOT NULL CONSTRAINT CK_PlantaAnalisisIA_Resultado CHECK (DATALENGTH(resultado) BETWEEN 2 AND 24000),
+    hash_peticion VARBINARY(32) NOT NULL,
+    correlacion_id UNIQUEIDENTIFIER NULL,
+    clave_idempotencia UNIQUEIDENTIFIER NOT NULL,
+    fecha_registro DATETIME2(0) NOT NULL CONSTRAINT DF_PlantaAnalisisIA_Fecha DEFAULT SYSUTCDATETIME(),
+    INDEX IX_PlantaAnalisisIA_Planta_Fecha (planta_id, fecha_registro DESC)
+);
+GO
+
+-- Estructura inicial: AP_prod.ComentarioAnalisisIA
+-- IA ya admite hasta 12000 unidades UTF-16. Conservar el texto revisado íntegro,
+-- incluso en evaluaciones históricas. El PA y DTO manuales mantienen 1500.
+ALTER TABLE prod.PlantaComentarioE3 DROP CONSTRAINT CK_E3_ComentarioNoVacio;
+ALTER TABLE prod.PlantaComentarioE3 ALTER COLUMN comentario NVARCHAR(MAX) COLLATE DATABASE_DEFAULT NOT NULL;
+ALTER TABLE prod.PlantaComentarioE3 WITH CHECK ADD CONSTRAINT CK_E3_ComentarioNoVacio
+    CHECK (LEN(LTRIM(RTRIM(comentario))) > 0 AND DATALENGTH(comentario) <= 24000);
+ALTER TABLE prod.PlantaComentarioE3 ADD analisis_ia_id CHAR(32) NULL;
+GO
+
+ALTER TABLE prod.PlantaComentarioE3 WITH CHECK ADD CONSTRAINT FK_PlantaComentarioE3_AnalisisIA
+    FOREIGN KEY (analisis_ia_id) REFERENCES prod.PlantaAnalisisIA(analisis_id);
+CREATE UNIQUE NONCLUSTERED INDEX UX_PlantaComentarioE3_AnalisisIA
+    ON prod.PlantaComentarioE3(analisis_ia_id) WHERE analisis_ia_id IS NOT NULL;
+GO
+
+-- Proveedor territorial
+-- Catálogo de proveedores por UOT. La identidad permanece en org.Persona/org.Empresa.
+IF OBJECT_ID(N'org.ProveedorUOT', N'U') IS NOT NULL
+BEGIN
+    DROP TABLE org.ProveedorUOT;
+END;
+GO
+
+CREATE TABLE org.ProveedorUOT
+(
+    proveedor_uot_id BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ProveedorUOT PRIMARY KEY,
+    uot_id BIGINT NOT NULL,
+    persona_id BIGINT NULL,
+    empresa_id BIGINT NULL,
+    estado BIT NOT NULL CONSTRAINT DF_ProveedorUOT_Estado DEFAULT (1),
+    usuario_creacion_id BIGINT NOT NULL,
+    fecha_creacion DATETIME2(0) NOT NULL CONSTRAINT DF_ProveedorUOT_Fecha DEFAULT (SYSUTCDATETIME()),
+    usuario_actualizacion_id BIGINT NULL,
+    fecha_actualizacion DATETIME2(0) NULL,
+    CONSTRAINT CK_ProveedorUOT_Identidad CHECK
+        ((CASE WHEN persona_id IS NULL THEN 0 ELSE 1 END) +
+         (CASE WHEN empresa_id IS NULL THEN 0 ELSE 1 END) = 1),
+    CONSTRAINT FK_ProveedorUOT_UOT FOREIGN KEY (uot_id) REFERENCES org.UOT(uot_id),
+    CONSTRAINT FK_ProveedorUOT_Persona FOREIGN KEY (persona_id) REFERENCES org.Persona(persona_id),
+    CONSTRAINT FK_ProveedorUOT_Empresa FOREIGN KEY (empresa_id) REFERENCES org.Empresa(empresa_id),
+    CONSTRAINT FK_ProveedorUOT_Usuario FOREIGN KEY (usuario_creacion_id) REFERENCES seg.Usuario(usuario_id)
+);
+GO
+
+CREATE UNIQUE INDEX UX_ProveedorUOT_Persona
+    ON org.ProveedorUOT(uot_id, persona_id) WHERE persona_id IS NOT NULL;
+GO
+
+CREATE UNIQUE INDEX UX_ProveedorUOT_Empresa
+    ON org.ProveedorUOT(uot_id, empresa_id) WHERE empresa_id IS NOT NULL;
 GO

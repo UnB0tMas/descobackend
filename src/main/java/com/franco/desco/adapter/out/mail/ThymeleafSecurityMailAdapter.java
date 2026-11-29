@@ -23,15 +23,18 @@ public final class ThymeleafSecurityMailAdapter
             "email/security/security-message";
 
     private final JavaMailSender mailSender;
+    private final BrevoHttpClient brevo;
     private final TemplateEngine templateEngine;
     private final MailProperties properties;
 
     public ThymeleafSecurityMailAdapter(
             JavaMailSender mailSender,
+            BrevoHttpClient brevo,
             TemplateEngine templateEngine,
             MailProperties properties
     ) {
         this.mailSender = mailSender;
+        this.brevo = brevo;
         this.templateEngine = templateEngine;
         this.properties = properties;
     }
@@ -292,6 +295,8 @@ public final class ThymeleafSecurityMailAdapter
                         context
                 );
 
+        if (brevo.disabledInProduction()) return;
+        if (brevo.active()) { brevo.send(to, title, null, html); return; }
         try {
             MimeMessage message =
                     mailSender.createMimeMessage();

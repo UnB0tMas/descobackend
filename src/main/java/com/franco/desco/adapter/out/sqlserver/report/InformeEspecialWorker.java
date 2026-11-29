@@ -45,6 +45,7 @@ public class InformeEspecialWorker {
 
     @Scheduled(fixedDelayString="${app.reports.special-poll-ms:8000}", initialDelayString="${app.reports.special-initial-ms:12000}")
     public void process() {
+        if (!storage.enabled()) return; // Conservar PENDIENTE hasta reactivar el almacenamiento.
         Job job;
         try {
             job=jdbc.query("""
@@ -71,9 +72,7 @@ public class InformeEspecialWorker {
                 else writePdf(data,job,temp);
             }
             String ext=job.formato().toLowerCase(Locale.ROOT);
-            Path destination=directory.resolve(job.id()+"."+ext);
-            try{Files.move(temp,destination,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
-            catch(AtomicMoveNotSupportedException e){Files.move(temp,destination,StandardCopyOption.REPLACE_EXISTING);}
+            storage.publishGenerated("reports-special/"+job.id()+"."+ext,temp);
             int updated = jdbc.update("UPDATE reporte.TrabajoEspecial SET estado='LISTO',archivo_clave=?,actualizado_utc=SYSUTCDATETIME(),mensaje=NULL WHERE trabajo_id=? AND estado='PROCESANDO'",
                 "reports-special/"+job.id()+"."+ext,job.id());
             if (updated > 0) events.completed(job.usuarioId(), job.uotId(), job.id(), "ESPECIAL", "LISTO");

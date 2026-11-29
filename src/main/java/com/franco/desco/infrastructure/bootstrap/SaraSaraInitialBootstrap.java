@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.io.ClassPathResource;
@@ -15,8 +16,9 @@ import java.nio.charset.StandardCharsets;
 
 /** Inicialización única de las cuentas operativas de Sara Sara en DESCO_DB (DEV). */
 @Component
+@ConditionalOnExpression("'${app.database.environment:dev}'.equalsIgnoreCase('dev') && ${desco.bootstrap.legacy-dev.enabled:false}")
 @Order(35)
-@ConditionalOnProperty(prefix = "desco.bootstrap.sara", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "desco.bootstrap.sara", name = "enabled", havingValue = "true", matchIfMissing = false)
 public class SaraSaraInitialBootstrap implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(SaraSaraInitialBootstrap.class);
     private static final String KEY = "SARA_SARA_OPERACION_2026_V1";

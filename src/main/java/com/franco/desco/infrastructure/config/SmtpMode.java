@@ -18,10 +18,6 @@ public record SmtpMode(boolean enabled, boolean devAutoVerifyOtp) {
         boolean enabled = readBoolean(environment, "app.smtp.enabled", false);
         boolean requested = readBoolean(environment, "app.smtp.dev-auto-verify-otp", false);
         boolean production = isProductionProfile(environment);
-        boolean explicitDevelopment = Arrays.stream(environment.getActiveProfiles())
-                .anyMatch(p -> "dev".equalsIgnoreCase(p)
-                        || "local".equalsIgnoreCase(p)
-                        || "test".equalsIgnoreCase(p));
         boolean boundToLoopback = isLoopback(environment.getProperty("server.address", ""));
         boolean localDevelopmentDatabase = isLocalDevelopmentDatabase(environment);
 
@@ -35,8 +31,7 @@ public record SmtpMode(boolean enabled, boolean devAutoVerifyOtp) {
             return new SmtpMode(true, false);
         }
 
-        if (requested && (production || !boundToLoopback
-                || (!explicitDevelopment && !automaticLocalVerification))) {
+        if (requested && !automaticLocalVerification) {
             throw new IllegalStateException(
                     "La verificacion interna de OTP exige un entorno local de desarrollo "
                             + "con server.address=127.0.0.1; no se admite en despliegues.");
@@ -49,29 +44,39 @@ public record SmtpMode(boolean enabled, boolean devAutoVerifyOtp) {
                 internal ? "OTP_INTERNO_SOLO_DEV" : "MFA_SIN_CANAL");
         if (!internal) {
             LOG.warn("[AUTH CONFIG] SMTP deshabilitado sin MFA disponible. "
-                    + "La verificacion interna solo funciona con DESCO_DB, DESCO_DB_dev o DESCO_DB_dev2 en SQL Server local "
+                    + "La verificacion interna solo funciona con DESCO_DB, DESCO_DBv2, DESCO_DB_dev o DESCO_DB_dev2 en SQL Server local "
                     + "y server.address=127.0.0.1; no se omitira MFA en servidores publicos.");
         }
         return new SmtpMode(enabled, internal);
     }
 
     public static boolean isProductionProfile(Environment environment) {
-        return Arrays.stream(environment.getActiveProfiles()).anyMatch(p ->
+        return "prod".equalsIgnoreCase(environment.getProperty("app.database.environment", "dev").trim())
+                || Arrays.stream(environment.getActiveProfiles()).anyMatch(p ->
                 "prod".equalsIgnoreCase(p) || "production".equalsIgnoreCase(p)
                         || "staging".equalsIgnoreCase(p) || "preprod".equalsIgnoreCase(p));
     }
 
     public static boolean isLocalDevelopmentDatabase(Environment environment) {
         String jdbc = environment.getProperty("spring.datasource.url", "").trim();
-        if (!LOCAL_SQL_SERVER.matcher(jdbc).find()) return false;
-        return Arrays.stream(jdbc.split(";"))
-                .map(String::trim)
+        if (isProductionProfile(environment) || !LOCAL_SQL_SERVER.matcher(jdbc).find()) return false;
+        String hikariUrl = environment.getProperty("spring.datasource.hikari.jdbc-url", "").trim();
+        if (!hikariUrl.isEmpty() && !jdbc.equals(hikariUrl)) return false;
+        // No aceptar una segunda propiedad de destino que pueda cambiar la conexión real.
+        String[] parts = jdbc.split(";");
+        long databases = Arrays.stream(parts).skip(1).map(String::trim)
+                .filter(value -> value.toLowerCase(Locale.ROOT).startsWith("databasename="))
+                .count();
+        if (databases != 1 || Arrays.stream(parts).skip(1).map(String::trim)
+                .anyMatch(value -> value.matches("(?i)^(serverName|portNumber|instanceName|database|failoverPartner)\\s*=.*"))) return false;
+        return Arrays.stream(parts).skip(1).map(String::trim)
                 .map(value -> value.toLowerCase(Locale.ROOT))
                 .anyMatch(value -> "databasename=desco_db".equals(value)
+                        || "databasename=desco_dbv2".equals(value)
                         || "databasename=desco_db_dev".equals(value) || "databasename=desco_db_dev2".equals(value));
     }
 
-    private static boolean isLoopback(String configuredAddress) {
+    static boolean isLoopback(String configuredAddress) {
         String host = configuredAddress == null ? ""
                 : configuredAddress.trim().toLowerCase(Locale.ROOT);
         return "127.0.0.1".equals(host) || "localhost".equals(host) || "::1".equals(host);

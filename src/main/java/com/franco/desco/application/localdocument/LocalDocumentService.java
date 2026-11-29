@@ -121,6 +121,12 @@ public class LocalDocumentService {
             if("CAMARA".equals(evidence.origen()) && (file.getContentType()==null || !file.getContentType().startsWith("image/"))) return bad("La captura debe ser una imagen.");
             if((evidence.latitud()==null)!=(evidence.longitud()==null) || (evidence.latitud()!=null && (!Double.isFinite(evidence.latitud()) || !Double.isFinite(evidence.longitud()) || Math.abs(evidence.latitud())>90 || Math.abs(evidence.longitud())>180))) return bad("Coordenadas inválidas.");
         }
+        if (!storage.enabled()) {
+            LOG.info("[STORAGE] Carga omitida: Cloudinary deshabilitado.");
+            return AppResult.ok("ARCHIVO_OMITIDO", "Archivo omitido: almacenamiento deshabilitado.",
+                    new LocalDocumentModels.FileInfo(null, uotId, null, file.getOriginalFilename(),
+                            file.getContentType(), 0L, normalizedCategory, description, null, null, null));
+        }
         String key = storage.deterministicKey(
                 uotId,
                 identity.usuarioId(),
@@ -134,6 +140,7 @@ public class LocalDocumentService {
             LocalDocumentModels.FileInfo result;
 
             synchronized (uploadLock(idempotencyKey)) {
+              synchronized (StorageKeyLocks.forKey(key)) {
                 result = transaction.execute(status -> {
                     LocalDocumentModels.FileInfo existing = findByKey(identity.usuarioId(), uotId, key);
                 if (existing != null) return existing;
@@ -177,6 +184,7 @@ public class LocalDocumentService {
                     throw exception;
                 }
                 });
+              }
             }
 
             return AppResult.created("ARCHIVO_LOCAL_REGISTRADO", "Archivo almacenado correctamente.", result);

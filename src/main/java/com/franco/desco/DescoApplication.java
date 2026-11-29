@@ -1,6 +1,7 @@
 package com.franco.desco;
 
 import com.franco.desco.infrastructure.config.SmtpMode;
+import com.franco.desco.infrastructure.config.SecuritySecrets;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
@@ -18,9 +19,12 @@ public class DescoApplication {
 
     public static void main(String[] args) {
         SpringApplication application = new SpringApplication(DescoApplication.class);
+        application.addListeners(new com.franco.desco.infrastructure.config.StartupFailureReporter());
         application.addInitializers(context -> {
+            com.franco.desco.infrastructure.config.ProductionSettings.prepare(context.getEnvironment());
             prepararConexionBaseDatos(context.getEnvironment());
             prepararEntornoLocal(context.getEnvironment());
+            SecuritySecrets.prepare(context.getEnvironment());
         });
         application.run(args);
     }
@@ -28,6 +32,9 @@ public class DescoApplication {
     public static void prepararConexionBaseDatos(ConfigurableEnvironment environment) {
         String ambiente = environment.getProperty("app.database.environment", "dev").trim();
         if ("dev".equalsIgnoreCase(ambiente)) {
+            if (SmtpMode.isProductionProfile(environment)) {
+                throw new IllegalStateException("Un perfil productivo requiere app.database.environment=prod.");
+            }
             return;
         }
         if (!"prod".equalsIgnoreCase(ambiente)) {
@@ -76,7 +83,7 @@ public class DescoApplication {
     }
 
     /**
-     * Instalación local de DESCO (BD DESCO_DB_dev en localhost) sin correo:
+     * Instalación local de DESCO (BD de desarrollo autorizada en localhost) sin correo:
      * el servidor debe escuchar exclusivamente en loopback. No altera
      * propiedades cuando SMTP está habilitado, el perfil es productivo o
      * la base de datos no es la base local de desarrollo conocida.

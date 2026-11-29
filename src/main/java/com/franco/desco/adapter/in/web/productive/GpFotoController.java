@@ -6,7 +6,7 @@ import com.franco.desco.adapter.in.web.common.CorrelationIdFilter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -34,6 +34,11 @@ public class GpFotoController {
     public ResponseEntity<ApiResponse<GpWebTypes.Id>> subir(@RequestParam long uotId,@PathVariable long eventoId,
       @RequestPart("archivo") MultipartFile archivo,@Parameter(hidden=true) JwtAuthenticationToken auth,
       @Parameter(hidden=true) HttpServletRequest request) throws IOException {
+        if (!storage.enabled()) {
+            return ResponseEntity.ok(new ApiResponse<>(true, "GP_FOTO_OMITIDA",
+                    "Fotografía omitida: almacenamiento deshabilitado.", new GpWebTypes.Id(null),
+                    CorrelationIdFilter.correlationId(request), Instant.now()));
+        }
         var guardada=storage.guardar(archivo);
         try {
             long id=repo.registrar(identities.resolve(auth),uotId,eventoId,guardada.nombre(),guardada.mime(),guardada.bytes());
@@ -47,12 +52,12 @@ public class GpFotoController {
     @GetMapping("/{fotoId}")
     @Operation(operationId="gpFotoVer",summary="Consultar fotografía autorizada de una actuación general")
     @PreAuthorize("@permissionGuard.has(authentication,'PREDIOS_VER')")
-    public ResponseEntity<FileSystemResource> ver(@RequestParam long uotId,@PathVariable long fotoId,
+    public ResponseEntity<Resource> ver(@RequestParam long uotId,@PathVariable long fotoId,
       @Parameter(hidden=true) JwtAuthenticationToken auth) {
         var foto=repo.obtener(identities.resolve(auth),uotId,fotoId);
         if (foto==null) return ResponseEntity.notFound().build();
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
            .header("X-Content-Type-Options", "nosniff")
-           .contentType(MediaType.parseMediaType(foto.mime())).body(new FileSystemResource(storage.leer(foto.nombre())));
+           .contentType(MediaType.parseMediaType(foto.mime())).body(storage.leer(foto.nombre()));
     }
 }

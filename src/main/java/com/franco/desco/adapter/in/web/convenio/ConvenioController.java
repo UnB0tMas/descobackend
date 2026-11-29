@@ -78,7 +78,7 @@ public class ConvenioController {
     }
 
     @PutMapping("/modulos/{codigo}/usuarios/{usuarioId}/permisos")
-    @PreAuthorize("@permissionGuard.has(authentication,'USUARIOS_EDITAR')")
+    @PreAuthorize("@permissionGuard.has(authentication,'USUARIOS_EDITAR') or @permissionGuard.has(authentication,'APAPPSS_ACCESOS_ADMINISTRAR')")
     @Operation(operationId = "conveniosAsignarPermisosUsuario", summary = "Asignar permisos CRUD individuales al empleado de esta UOT")
     public ResponseEntity<ApiResponse<Void>> assignPermissions(
             @PathVariable("codigo") String codigo, @PathVariable("usuarioId") Long usuarioId,

@@ -24,17 +24,20 @@ public final class SmtpSecurityMailAdapter
             "email/security/security-message";
 
     private final JavaMailSender mailSender;
+    private final BrevoHttpClient brevo;
     private final MailProperties properties;
     private final JsonMapper jsonMapper;
     private final TemplateEngine templateEngine;
 
     public SmtpSecurityMailAdapter(
             JavaMailSender mailSender,
+            BrevoHttpClient brevo,
             MailProperties properties,
             JsonMapper jsonMapper,
             TemplateEngine templateEngine
     ) {
         this.mailSender = mailSender;
+        this.brevo = brevo;
         this.properties = properties;
         this.jsonMapper = jsonMapper;
         this.templateEngine = templateEngine;
@@ -249,6 +252,8 @@ public final class SmtpSecurityMailAdapter
                 context
         );
 
+        if (brevo.disabledInProduction()) return;
+        if (brevo.active()) { brevo.send(destination, subject, null, html); return; }
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(

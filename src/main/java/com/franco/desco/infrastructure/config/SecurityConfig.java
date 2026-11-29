@@ -21,7 +21,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
-import java.util.Base64;
 import java.util.List;
 
 @Configuration
@@ -38,12 +37,10 @@ public class SecurityConfig {
     SecretKey jwtSecretKey(
             SecurityProperties properties
     ) {
-        byte[] decoded =
-                Base64.getDecoder()
-                        .decode(
-                                properties
-                                        .jwtSecretBase64()
-                        );
+        byte[] decoded = SecuritySecrets.decode(
+                properties.jwtSecretBase64(), "DESCO_JWT_SECRET_BASE64", 64);
+        SecuritySecrets.decode(properties.otpHmacSecretBase64(), "DESCO_OTP_HMAC_SECRET_BASE64", 32);
+        SecuritySecrets.decode(properties.deviceHmacSecretBase64(), "DESCO_DEVICE_HMAC_SECRET_BASE64", 32);
 
         return new SecretKeySpec(
                 decoded,
@@ -141,7 +138,7 @@ public class SecurityConfig {
                                         "/v3/api-docs/**",
                                         "/swagger-ui/**",
                                         "/swagger-ui.html",
-                                        "/actuator/health"
+                                        "/actuator/health", "/actuator/health/readiness", "/actuator/health/liveness"
                                 )
                                 .permitAll()
                                 .anyRequest()

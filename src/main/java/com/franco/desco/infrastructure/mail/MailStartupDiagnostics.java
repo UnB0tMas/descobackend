@@ -36,6 +36,7 @@ public final class MailStartupDiagnostics
 
     @Override
     public void run(ApplicationArguments args) {
+        if (SmtpMode.isProductionProfile(environment)) return; // diagnóstico PROD centralizado
         if (!smtpMode.enabled()) {
             log.info("[MAIL] SMTP deshabilitado por configuración; test de conexión omitido.");
             return;

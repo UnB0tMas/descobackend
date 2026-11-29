@@ -50,13 +50,13 @@ public final class IaProof {
         if (!MessageDigest.isEqual(mac("report", parts[0]), decoder.decode(parts[1])))
             throw new IllegalArgumentException("Comprobante inválido");
         JsonNode claims = json.readTree(new String(decoder.decode(parts[0]), StandardCharsets.UTF_8));
-        if (!"apappss-ia".equals(claims.path("aud").asText()) || claims.path("exp").asLong() <= Instant.now().getEpochSecond())
+        if (!"apappss-ia".equals(claims.path("aud").asString()) || claims.path("exp").asLong() <= Instant.now().getEpochSecond())
             throw new IllegalArgumentException("Comprobante vencido");
         for (var entry : scope(s, id).entrySet()) {
-            if (!entry.getValue().equals(claims.path(entry.getKey()).asText()))
+            if (!entry.getValue().equals(claims.path(entry.getKey()).asString()))
                 throw new IllegalArgumentException("Ámbito incorrecto");
         }
-        if (!claims.path("analisis").asText().matches("[0-9a-f]{32}") || !claims.path("informe").isObject())
+        if (!claims.path("analisis").asString().matches("[0-9a-f]{32}") || !claims.path("informe").isObject())
             throw new IllegalArgumentException("Resultado inválido");
         return claims;
     }

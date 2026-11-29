@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -12,6 +13,7 @@ import java.util.List;
 
 /** DEV: establecer Sara Sara como unidad principal del administrador, sin revocar accesos. */
 @Component
+@ConditionalOnExpression("'${app.database.environment:dev}'.equalsIgnoreCase('dev') && ${desco.bootstrap.legacy-dev.enabled:false}")
 @Order(25)
 public class CorrespondenceAdminUotBootstrap implements ApplicationRunner {
     private static final Logger LOG = LoggerFactory.getLogger(CorrespondenceAdminUotBootstrap.class);
@@ -105,4 +107,3 @@ public class CorrespondenceAdminUotBootstrap implements ApplicationRunner {
         LOG.info("[BOOTSTRAP] Administrador: UOT principal y predeterminada Sara Sara; acceso a General conservado.");
     }
 }
-

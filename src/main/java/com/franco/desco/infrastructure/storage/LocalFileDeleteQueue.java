@@ -22,17 +22,44 @@ public class LocalFileDeleteQueue {
 
     private final LocalBinaryStorage storage;
     private final Path queueDirectory;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
+    private final org.springframework.transaction.support.TransactionTemplate independent;
     private final AtomicBoolean running = new AtomicBoolean(false);
 
-    public LocalFileDeleteQueue(LocalBinaryStorage storage, LocalStorageProperties properties) throws IOException {
+    public LocalFileDeleteQueue(LocalBinaryStorage storage, LocalStorageProperties properties,
+            org.springframework.jdbc.core.JdbcTemplate jdbc,
+            org.springframework.transaction.PlatformTransactionManager manager) throws IOException {
+        this.jdbc=jdbc;
+        this.independent=new org.springframework.transaction.support.TransactionTemplate(manager);
+        this.independent.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.storage = storage;
         Path root = Path.of(properties.root()).toAbsolutePath().normalize();
         this.queueDirectory = root.resolve(".delete-queue").normalize();
-        Files.createDirectories(queueDirectory);
+        if (!storage.remote()) Files.createDirectories(queueDirectory);
     }
 
     public void enqueue(String storageKey) {
         if (storageKey == null || storageKey.isBlank()) return;
+        if (storage.remote()) {
+            Runnable save = () -> independent.executeWithoutResult(status -> jdbc.update("""
+                    MERGE archivo.ColaEliminacionRemota WITH (HOLDLOCK) AS T
+                    USING (SELECT HASHBYTES('SHA2_256',CONVERT(nvarchar(900),?)) AS h, CONVERT(nvarchar(900),?) AS k) S
+                    ON T.clave_hash=S.h
+                    WHEN NOT MATCHED THEN INSERT(clave_hash,clave,siguiente_utc)
+                    VALUES(S.h,S.k,DATEADD(second,60,SYSUTCDATETIME()));
+                    """, storageKey, storageKey));
+            try {
+                if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+                    org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                            new org.springframework.transaction.support.TransactionSynchronization() {
+                                @Override public void afterCompletion(int status) {
+                                    try { save.run(); } catch (RuntimeException ex) { log.error("[STORAGE] No se pudo persistir limpieza remota."); }
+                                }
+                            });
+                } else save.run();
+            } catch (RuntimeException ex) { log.error("[STORAGE] No se pudo persistir limpieza remota."); }
+            return;
+        }
         try {
             Path job = jobPath(storageKey);
             if (!Files.exists(job)) write(job, new Job(storageKey, 0, Instant.now()));
@@ -43,7 +70,14 @@ public class LocalFileDeleteQueue {
 
     @Scheduled(fixedDelayString = "${app.storage.delete-queue-delay-ms:5000}")
     public void process() {
+        if (!storage.enabled()) return; // Mantener las eliminaciones pendientes en SQL.
         if (!running.compareAndSet(false, true)) return;
+        if (storage.remote()) {
+            try { processRemote(); }
+            catch (RuntimeException ex) { log.warn("[STORAGE] Cola remota no disponible."); }
+            finally { running.set(false); }
+            return;
+        }
         try (Stream<Path> stream = Files.list(queueDirectory)) {
             for (Path path : stream
                     .filter(Files::isRegularFile)
@@ -64,6 +98,26 @@ public class LocalFileDeleteQueue {
     public void cleanupTemporaryFiles() {
         int removed = storage.cleanupTemporaryFiles();
         if (removed > 0) log.info("[STORAGE] Temporales retirados={}", removed);
+    }
+
+    private void processRemote() {
+        var jobs = jdbc.query("""
+                SELECT TOP(50) clave,intentos FROM archivo.ColaEliminacionRemota
+                WHERE siguiente_utc<=SYSUTCDATETIME() ORDER BY siguiente_utc
+                """, (rs,n) -> new Job(rs.getString(1),rs.getInt(2),Instant.now()));
+        for (Job job : jobs) synchronized (StorageKeyLocks.forKey(job.storageKey())) {
+            String key=job.storageKey();
+            try {
+                // Un reintento de carga que ya confirmó su registro tiene prioridad.
+                Integer live=jdbc.queryForObject("SELECT COUNT(*) FROM archivo.Archivo WHERE estado=1 AND clave_almacenamiento=?",Integer.class,key);
+                if (live == null || live == 0) storage.delete(key);
+                jdbc.update("DELETE archivo.ColaEliminacionRemota WHERE clave=?",key);
+            } catch (Exception ex) {
+                int seconds=(int)Math.min(MAX_BACKOFF_SECONDS, 1L << Math.min(job.attempts()+1,12));
+                jdbc.update("UPDATE archivo.ColaEliminacionRemota SET intentos=intentos+1,siguiente_utc=DATEADD(second,?,SYSUTCDATETIME()) WHERE clave=?",seconds,key);
+                log.warn("[STORAGE] Eliminación remota pendiente intento={}",job.attempts()+1);
+            }
+        }
     }
 
     private void process(Path path) {

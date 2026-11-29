@@ -236,7 +236,10 @@ public class ConvenioService {
     public AppResult<Void> updateUserPermissions(SessionIdentity identity, String code,
                                                   Long targetUserId, List<String> permissionCodes) {
         Long uotId = selectedUot(identity);
-        if (uotId == null || !authorization.hasPermission(identity, uotId, "USUARIOS_EDITAR"))
+        boolean legacyAdministrator = uotId != null && authorization.hasPermission(identity, uotId, "USUARIOS_EDITAR");
+        boolean delegated = uotId != null && "COMERCIALIZACION_ASOCIATIVA".equals(code)
+                && authorization.hasPermission(identity, uotId, "APAPPSS_ACCESOS_ADMINISTRAR");
+        if (!legacyAdministrator && !delegated)
             return AppResult.error(AppStatus.FORBIDDEN, "SIN_ACCESO", "No puede asignar permisos de usuarios.");
         if (!moduleEnabled(uotId,code))
             return AppResult.error(AppStatus.FORBIDDEN, "MODULO_INACTIVO", "Primero habilite el módulo para un convenio vigente.");
@@ -257,6 +260,14 @@ public class ConvenioService {
                 """,(rs,i)->rs.getString(1),code));
         if (!valid.containsAll(selected))
             return AppResult.error(AppStatus.BAD_REQUEST,"PERMISO_INVALIDO","El permiso no corresponde al módulo.");
+        if (!legacyAdministrator) {
+            if (java.util.Objects.equals(identity.usuarioId(), targetUserId))
+                return AppResult.error(AppStatus.FORBIDDEN,"SIN_ACCESO","No puede modificar sus propios accesos.");
+            for (String permission : selected) {
+                if (!authorization.hasPermission(identity, uotId, permission))
+                    return AppResult.error(AppStatus.FORBIDDEN,"SIN_ACCESO","No puede asignar permisos que no posee.");
+            }
+        }
         List<Long> memberships=jdbc.query(
                 """
                 SELECT TOP(1) UU.usuario_uot_id FROM seg.UsuarioUOT UU
@@ -289,7 +300,7 @@ public class ConvenioService {
                   AND (UP.fecha_hasta IS NULL OR UP.fecha_hasta>SYSUTCDATETIME())
                 """,(rs,i)->rs.getString(1),membershipId,code);
         for (String old : current) {
-            if (!selected.contains(old)) {
+            if (!selected.contains(old) && (legacyAdministrator || authorization.hasPermission(identity, uotId, old))) {
                 jdbc.update(
                         """
                         UPDATE UP SET estado=0,fecha_hasta=SYSUTCDATETIME()

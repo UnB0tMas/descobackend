@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,6 +18,7 @@ import java.util.List;
 
 /** Datos de prueba locales: solo en las dos bases DEV permitidas. */
 @Component
+@ConditionalOnExpression("'${app.database.environment:dev}'.equalsIgnoreCase('dev') && ${desco.bootstrap.legacy-dev.enabled:false}")
 @ConditionalOnProperty(prefix="desco.demo.pos", name="enabled", havingValue="true", matchIfMissing=false)
 @Order(30)
 public class DemoPosAccountsBootstrap implements ApplicationRunner {

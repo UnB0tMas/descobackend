@@ -29,16 +29,35 @@ public class LocalBinaryStorage {
     private final Path root;
     private final Path temporary;
     private final LocalStorageProperties properties;
+    private final CloudinaryBinaryStorage cloud;
+    private final boolean production;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public LocalBinaryStorage(LocalStorageProperties properties, org.springframework.core.env.Environment environment) throws IOException {
+        this(properties, com.franco.desco.infrastructure.config.SmtpMode.isProductionProfile(environment),
+                environment.getProperty("app.cloudinary.enabled", Boolean.class, true) &&
+                com.franco.desco.infrastructure.config.SmtpMode.isProductionProfile(environment)
+                ? new CloudinaryBinaryStorage(environment) : null);
+    }
 
     public LocalBinaryStorage(LocalStorageProperties properties) throws IOException {
+        this(properties, false, null);
+    }
+
+    private LocalBinaryStorage(LocalStorageProperties properties, boolean production, CloudinaryBinaryStorage cloud) throws IOException {
+        this.production = production;
+        this.cloud = cloud;
         this.properties = properties;
         this.root = Path.of(properties.root()).toAbsolutePath().normalize();
         this.temporary = root.resolve(".tmp").normalize();
-        Files.createDirectories(root);
-        Files.createDirectories(temporary);
+        if (enabled()) {
+            Files.createDirectories(root);
+            Files.createDirectories(temporary);
+        }
     }
 
     public StoredFile store(String storageKey, MultipartFile source) throws IOException {
+        requireEnabled();
         if (source == null || source.isEmpty()) throw new IllegalArgumentException("Seleccione un archivo para cargar.");
         if (source.getSize() <= 0 || source.getSize() > properties.maxFileBytes()) {
             throw new IllegalArgumentException("El archivo supera el tamaño permitido.");
@@ -48,6 +67,15 @@ public class LocalBinaryStorage {
         if (!allowedMime(contentType)) throw new IllegalArgumentException("El tipo de archivo no está permitido.");
 
         String originalName = safeOriginalName(source.getOriginalFilename());
+        if (cloud != null) {
+            byte[] bytes;
+            try (InputStream input = source.getInputStream()) {
+                bytes = input.readNBytes(CloudinaryBinaryStorage.MAX_BYTES + 1);
+            }
+            cloud.put(storageKey, bytes);
+            return new StoredFile(storageKey, originalName, contentType, bytes.length,
+                    HexFormat.of().formatHex(sha256().digest(bytes)));
+        }
         Path target = resolve(storageKey);
         Files.createDirectories(target.getParent());
 
@@ -81,7 +109,55 @@ public class LocalBinaryStorage {
         }
     }
 
+    public boolean remote() { return production; }
+
+    /** DEV conserva disco; PROD sin Cloudinary no acepta escrituras persistentes. */
+    public boolean enabled() { return !production || cloud != null; }
+
+    private void requireEnabled() throws IOException {
+        if (!enabled()) throw new IOException("Almacenamiento deshabilitado por configuración.");
+    }
+
+    public void probe() throws IOException {
+        if (!enabled()) return;
+        if (cloud != null) cloud.probe();
+        else if (!Files.isWritable(root)) throw new IOException("Almacenamiento local no disponible.");
+    }
+
+    public void probeStartup() throws IOException {
+        if (!enabled()) return;
+        if (cloud != null) cloud.probeStartup();
+        else probe();
+    }
+
+    /** Publica reportes generados antes de marcar el trabajo LISTO. */
+    public void publishGenerated(String key, Path source) throws IOException {
+        requireEnabled();
+        if (cloud != null) {
+            try (InputStream input = Files.newInputStream(source)) {
+                cloud.put(key, input.readNBytes(CloudinaryBinaryStorage.MAX_BYTES + 1));
+            }
+            return;
+        }
+        Path target = resolve(key);
+        Files.createDirectories(target.getParent());
+        try { Files.move(source, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
+        catch (AtomicMoveNotSupportedException ex) { Files.move(source, target, StandardCopyOption.REPLACE_EXISTING); }
+    }
+
+    public void storePhoto(String key, byte[] bytes) throws IOException {
+        if (cloud == null) throw new IllegalStateException("Operación exclusiva del proveedor remoto.");
+        cloud.put(key, bytes);
+    }
+
     public Resource resource(String storageKey) {
+        if (!enabled()) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.NOT_FOUND, "Almacenamiento deshabilitado.");
+        if (cloud != null) {
+            try { return cloud.read(storageKey); }
+            catch (IOException ex) { throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, "Almacenamiento remoto no disponible."); }
+        }
         Path path = resolve(storageKey);
         if (!Files.isRegularFile(path)) throw new IllegalArgumentException("El archivo físico ya no está disponible.");
         return new FileSystemResource(path);
@@ -89,17 +165,19 @@ public class LocalBinaryStorage {
 
     public void deleteQuietly(String storageKey) {
         try {
-            Files.deleteIfExists(resolve(storageKey));
+            delete(storageKey);
         } catch (IOException ignored) {
             // La cola volverá a intentar la eliminación.
         }
     }
 
     public boolean delete(String storageKey) throws IOException {
-        return Files.deleteIfExists(resolve(storageKey));
+        requireEnabled();
+        return cloud != null ? cloud.delete(storageKey) : Files.deleteIfExists(resolve(storageKey));
     }
 
     public int cleanupTemporaryFiles() {
+        if (!enabled()) return 0;
         Instant limit = Instant.now().minus(properties.temporaryRetention());
         int removed = 0;
         try (Stream<Path> stream = Files.list(temporary)) {

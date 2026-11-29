@@ -57,8 +57,8 @@ public class AtencionSemanalService {
                             throw new IllegalArgumentException();
                         if (numeroDia == dia) filtrados.add(Map.of(
                             "horarioId", item.path("horarioId").asLong(),
-                            "horaInicio", item.path("horaInicio").asText(),
-                            "horaFin", item.path("horaFin").asText()));
+                            "horaInicio", item.path("horaInicio").asString(),
+                            "horaFin", item.path("horaFin").asString()));
                     }
                     vistas.put(dia, json.writeValueAsString(filtrados));
                 }

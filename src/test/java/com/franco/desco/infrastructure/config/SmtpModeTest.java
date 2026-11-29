@@ -15,7 +15,8 @@ class SmtpModeTest {
         MockEnvironment env = new MockEnvironment()
                 .withProperty("app.smtp.enabled", smtp)
                 .withProperty("app.smtp.dev-auto-verify-otp", "true")
-                .withProperty("server.address", "127.0.0.1");
+                .withProperty("server.address", "127.0.0.1")
+                .withProperty("spring.datasource.url", LOCAL_DB);
         env.setActiveProfiles("dev");
         return env;
     }
@@ -39,7 +40,7 @@ class SmtpModeTest {
     @Test void nuevaBaseLocalConservaPoliticaDeOtp() {
         MockEnvironment env = new MockEnvironment()
                 .withProperty("app.smtp.enabled", "false")
-                .withProperty("spring.datasource.url", "jdbc:sqlserver://localhost:1433;databaseName=DESCO_DB;encrypt=true");
+                .withProperty("spring.datasource.url", "jdbc:sqlserver://localhost:1433;databaseName=DESCO_DBv2;encrypt=true");
         DescoApplication.prepararEntornoLocal(env);
         assertThat(env.getProperty("server.address")).isEqualTo("127.0.0.1");
         assertThat(SmtpMode.from(env).devAutoVerifyOtp()).isTrue();

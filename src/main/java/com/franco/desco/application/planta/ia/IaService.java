@@ -38,11 +38,11 @@ public final class IaService {
         try {
             var claims = proof.verify(review.comprobante(), scope, id);
             var report = claims.path("informe");
-            String mode = report.path("modo").asText();
+            String mode = report.path("modo").asString();
             if (!MODES.contains(mode) || report.path("resumen").path("fotogramas_autorizados").asInt() <= 0)
                 return AppResult.error(AppStatus.BAD_REQUEST, "IA_SIN_RESULTADO", "Realice un análisis válido antes de guardar.");
             return ApplicationResults.ok(repository.execute(scope, Map.of("accion", "REGISTRAR",
-                    "analisisId", claims.path("analisis").asText(), "modo", mode,
+                    "analisisId", claims.path("analisis").asString(), "modo", mode,
                     "informe", report, "resultado", review.resultado().trim()), id, metadata), "IA_OK", "IA_ERROR", AppStatus.BAD_REQUEST);
         } catch (IllegalArgumentException ex) {
             LOG.warn(">> IA ERROR FUNCIONAL accion=REGISTRAR detalle={}", ex.getClass().getSimpleName());

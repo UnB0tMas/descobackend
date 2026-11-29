@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,6 +18,7 @@ import java.util.UUID;
 
 /** Inventario de prueba para el POS Sara Sara. No se ejecuta en producción. */
 @Component
+@ConditionalOnExpression("'${app.database.environment:dev}'.equalsIgnoreCase('dev') && ${desco.bootstrap.legacy-dev.enabled:false}")
 @Order(40)
 public class DemoPosInventoryBootstrap implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DemoPosInventoryBootstrap.class);

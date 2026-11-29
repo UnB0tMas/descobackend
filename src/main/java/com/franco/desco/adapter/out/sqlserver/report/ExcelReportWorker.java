@@ -24,16 +24,19 @@ public class ExcelReportWorker {
     private final JdbcTemplate jdbc;
     private final ReportJobEventService events;
     private final Path root;
+    private final com.franco.desco.infrastructure.storage.LocalBinaryStorage binary;
     private static final int MAX_ROWS=100000;
     public ExcelReportWorker(JdbcTemplate jdbc,LocalStorageProperties storage, ReportJobEventService events,
-                             TemporaryReportService temporaryReports) {
+                             TemporaryReportService temporaryReports, com.franco.desco.infrastructure.storage.LocalBinaryStorage binary) {
         this.jdbc=jdbc;this.events=events;this.temporaryReports=temporaryReports;
         this.root=Path.of(storage.root()).toAbsolutePath().normalize();
+        this.binary=binary;
     }
     private record Job(long id,long usuarioId,long uotId,String code,LocalDate from,LocalDate to) {}
 
     @Scheduled(fixedDelayString="${app.reports.excel-poll-ms:6000}",initialDelayString="${app.reports.excel-initial-ms:7000}")
     public void process() {
+        if (!binary.enabled()) return; // Conservar PENDIENTE hasta reactivar el almacenamiento.
         Job job;
         try {
             job=PaTrace.call("reporte.PA_Excel_Trabajo_Reservar", () -> jdbc.query("EXEC reporte.PA_Excel_Trabajo_Reservar",rs ->
@@ -48,9 +51,7 @@ public class ExcelReportWorker {
             Files.createDirectories(directory);
             temp=Files.createTempFile(directory,"report-", ".tmp");
             int rows=generate(job,temp);
-            Path target=directory.resolve(job.id()+".xlsx");
-            try{Files.move(temp,target,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
-            catch(AtomicMoveNotSupportedException e){Files.move(temp,target,StandardCopyOption.REPLACE_EXISTING);}
+            binary.publishGenerated("exports/"+job.id()+".xlsx",temp);
             PaTrace.call("reporte.PA_Excel_Trabajo_Finalizar", () -> jdbc.update("{call reporte.PA_Excel_Trabajo_Finalizar(?,?,?,?,?)}",job.id(),true,
                     "exports/"+job.id()+".xlsx",rows,null));
             events.completed(job.usuarioId(), job.uotId(), job.id(), "EXCEL", "LISTO");

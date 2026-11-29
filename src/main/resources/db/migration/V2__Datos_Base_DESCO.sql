@@ -1,11 +1,7 @@
--- DESCO / Flyway V2: catálogos y seguridad vigentes (snapshot 16-11-2026).
--- Mantiene IDs finales: módulos, permisos, roles, asignaciones, usuarios y constantes.
--- Excluye sesiones, OTP, tokens, auditorías y movimientos operativos.
--- Se carga en BD nueva; se revalidan FKs y CHECK al finalizar.
+-- DESCO V2: catálogos, permisos y estructura organizativa; sin cuentas, hashes ni movimientos de DEV.
 SET NOCOUNT ON;
 GO
 
--- Deshabilitar temporalmente las restricciones de tablas con semillas.
 ALTER TABLE [geo].[Departamento] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [geo].[Provincia] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [geo].[Distrito] NOCHECK CONSTRAINT ALL;
@@ -13,24 +9,17 @@ ALTER TABLE [geo].[CentroPoblado] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [geo].[Ubicacion] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [geo].[ZonaProductiva] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [org].[Empresa] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [org].[Persona] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [org].[Empleado] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [org].[UOT] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [org].[Area] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [org].[Asociacion] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [org].[ConvenioUOTOrganizacion] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [org].[EmpleadoArea] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [org].[EmpleadoUOT] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [config].[CatalogoRecursoValor] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [config].[MensajeUsuario] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [config].[RespuestaBaseDatos] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [config].[RespuestaProcedimiento] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [config].[TipoDocumentoComprador] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [integracion].[IdentidadCampoOrigen] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [logistica].[Almacen] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [logistica].[AlmacenUOT] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [logistica].[Producto] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [logistica].[Suministro] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [logistica].[TipoBien] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [campo].[MotivoSalida] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [campo].[TipoEvaluacion] NOCHECK CONSTRAINT ALL;
@@ -51,14 +40,8 @@ ALTER TABLE [seg].[Permiso] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [seg].[ModuloEspecialPermiso] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [seg].[PoliticaSeguridad] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [seg].[Rol] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [seg].[Usuario] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [org].[ConvenioModuloEspecial] NOCHECK CONSTRAINT ALL;
 ALTER TABLE [seg].[RolPermiso] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [seg].[UsuarioCorreoSeguridad] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [seg].[UsuarioRol] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [seg].[UsuarioUOT] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [seg].[UsuarioUOTPermiso] NOCHECK CONSTRAINT ALL;
-ALTER TABLE [seg].[UsuarioUOTRol] NOCHECK CONSTRAINT ALL;
 GO
 
 -- Datos base: geo.Departamento
@@ -149,7 +132,6 @@ INSERT INTO [geo].[Ubicacion] ([ubicacion_id], [distrito_codigo], [centro_poblad
 INSERT INTO [geo].[Ubicacion] ([ubicacion_id], [distrito_codigo], [centro_poblado_id], [referencia], [posicion], [altitud_m], [estado]) VALUES (11, N'050802', 8, N'Sector agrícola de Colta, zona de parcelas bajo riego comunal', NULL, NULL, 1);
 INSERT INTO [geo].[Ubicacion] ([ubicacion_id], [distrito_codigo], [centro_poblado_id], [referencia], [posicion], [altitud_m], [estado]) VALUES (12, N'050801', 6, N'Centro', NULL, NULL, 1);
 INSERT INTO [geo].[Ubicacion] ([ubicacion_id], [distrito_codigo], [centro_poblado_id], [referencia], [posicion], [altitud_m], [estado]) VALUES (13, N'050801', 6, N'Ugel', NULL, NULL, 1);
-INSERT INTO [geo].[Ubicacion] ([ubicacion_id], [distrito_codigo], [centro_poblado_id], [referencia], [posicion], [altitud_m], [estado]) VALUES (14, N'050802', 8, N'PRUEBA1', NULL, NULL, 1);
 INSERT INTO [geo].[Ubicacion] ([ubicacion_id], [distrito_codigo], [centro_poblado_id], [referencia], [posicion], [altitud_m], [estado]) VALUES (15, N'050801', 6, N'Sector de producción y acopio de Pausa', NULL, NULL, 1);
 INSERT INTO [geo].[Ubicacion] ([ubicacion_id], [distrito_codigo], [centro_poblado_id], [referencia], [posicion], [altitud_m], [estado]) VALUES (16, N'050801', 1, N'Sector de producción frutícola de Ancaypahua', NULL, NULL, 1);
 INSERT INTO [geo].[Ubicacion] ([ubicacion_id], [distrito_codigo], [centro_poblado_id], [referencia], [posicion], [altitud_m], [estado]) VALUES (17, N'050801', 2, N'Sector de producción frutícola de Caraspampa', NULL, NULL, 1);
@@ -199,106 +181,15 @@ GO
 
 -- Datos base: org.Empresa
 SET IDENTITY_INSERT [org].[Empresa] ON;
-INSERT INTO [org].[Empresa] ([empresa_id], [ruc], [razon_social], [nombre_comercial], [telefono], [correo], [ubicacion_id], [fecha_creacion], [estado], [tipo_contribuyente], [estado_sunat], [condicion_sunat]) VALUES (3, N'20999999999', N'DESCO-DEV', N'DESCO Desarrollo', NULL, N'momeri5281@94an.com', 3, '2026-09-05T07:46:00', 1, NULL, NULL, NULL);
-INSERT INTO [org].[Empresa] ([empresa_id], [ruc], [razon_social], [nombre_comercial], [telefono], [correo], [ubicacion_id], [fecha_creacion], [estado], [tipo_contribuyente], [estado_sunat], [condicion_sunat]) VALUES (4, N'20110807156', N'CENTRO DE ESTUDIOS Y PROMOCION DEL DESARROLLO', N'DESCO-UOT Ssara sara', N'9876543211', N'momeri5281@94an.com', 4, '2026-09-08T02:09:51', 1, NULL, N'ACTIVO', N'HABIDO');
-INSERT INTO [org].[Empresa] ([empresa_id], [ruc], [razon_social], [nombre_comercial], [telefono], [correo], [ubicacion_id], [fecha_creacion], [estado], [tipo_contribuyente], [estado_sunat], [condicion_sunat]) VALUES (5, N'20602771394', N'ASOCIACION DE PRODUCTORES AGROINDUSTRIALES EN LA PROVINCIA DE PAUCAR DEL SARA SARA', N'APAPPSS', N'929235488', N'momwri5281@94an.com', 5, '2026-09-08T02:18:39', 1, NULL, N'BAJA DE OFICIO FECHA DE BAJA: 31/08/2023', N'HABIDO');
-INSERT INTO [org].[Empresa] ([empresa_id], [ruc], [razon_social], [nombre_comercial], [telefono], [correo], [ubicacion_id], [fecha_creacion], [estado], [tipo_contribuyente], [estado_sunat], [condicion_sunat]) VALUES (6, N'20100101010', N'PRUEBA1', N'PRUEBA1', N'912931231232131', N'kabog94954@fanasdaszher.com', 14, '2026-09-27T15:19:10', 1, NULL, NULL, NULL);
+INSERT INTO [org].[Empresa] ([empresa_id], [ruc], [razon_social], [nombre_comercial], [telefono], [correo], [ubicacion_id], [fecha_creacion], [estado], [tipo_contribuyente], [estado_sunat], [condicion_sunat]) VALUES (4, N'20110807156', N'CENTRO DE ESTUDIOS Y PROMOCION DEL DESARROLLO', N'DESCO-UOT Ssara sara', NULL, NULL, 4, '2026-09-08T02:09:51', 1, NULL, N'ACTIVO', N'HABIDO');
+INSERT INTO [org].[Empresa] ([empresa_id], [ruc], [razon_social], [nombre_comercial], [telefono], [correo], [ubicacion_id], [fecha_creacion], [estado], [tipo_contribuyente], [estado_sunat], [condicion_sunat]) VALUES (5, N'20602771394', N'ASOCIACION DE PRODUCTORES AGROINDUSTRIALES EN LA PROVINCIA DE PAUCAR DEL SARA SARA', N'APAPPSS', NULL, NULL, 5, '2026-09-08T02:18:39', 1, NULL, N'BAJA DE OFICIO FECHA DE BAJA: 31/08/2023', N'HABIDO');
 SET IDENTITY_INSERT [org].[Empresa] OFF;
 DBCC CHECKIDENT (N'[org].[Empresa]', RESEED, 6) WITH NO_INFOMSGS;
 GO
 
--- Datos base: org.Persona
-SET IDENTITY_INSERT [org].[Persona] ON;
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (1, N'OTRO', N'DEV-ADMIN-2026', N'Administrador', N'DESCO', NULL, NULL, N'tresdynx@gmail.com', NULL, 1, '2026-09-05T07:46:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (2, N'OTRO', N'DEV-TECNICO-2026', N'Tecnico', N'Campo', NULL, NULL, N'francolopezjesus23@gmail.com', NULL, 1, '2026-09-05T07:46:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (3, N'OTRO', N'DEV-COORD-2026', N'Coordinador', N'Comercial', NULL, NULL, N'fitcenterica@gmail.com', NULL, 1, '2026-09-05T07:46:01', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (4, N'DNI', N'77910364', N'NIKOL SHARON LONY', N'NINAPAITAN', N'HUAMANI', NULL, NULL, NULL, 1, '2026-09-06T22:40:54', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (5, N'RUC', N'10809500492', N'JORGE JESUS', N'FRANCO', N'LOPEZ', NULL, NULL, NULL, 1, '2026-09-06T23:27:09', 1, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (6, N'DNI', N'29116554', N'JENNIFER PAOLA', N'LOPEZ', N'GUTIERREZ', N'900000014', N'momeri5281@94an.com', '2008-09-27', 1, '2026-09-07T01:09:26', 2, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (7, N'OTRO', N'43111111', N'Pedro', N'Huamani', N'Huamani', N'983335467', N'mecogeg543@blobapps.com', '2008-09-14', 1, '2026-09-15T01:14:44', 6, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (10, N'DNI', N'74258163', N'María Elena', N'Quispe', N'Huamán', N'986421735', NULL, '1984-05-17', 1, '2026-09-14T20:00:00', 10, N'NATURAL', N'FEMENINO');
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (11, N'DNI', N'46931827', N'José Luis', N'Ccahuana', N'Huamani', N'953728416', NULL, '1978-11-02', 1, '2026-09-14T20:00:00', 11, N'NATURAL', N'MASCULINO');
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (12, N'OTRO', N'SS-COL-2026-001', N'Rosa Amelia', N'Huamaní', N'Quispe', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (13, N'OTRO', N'SS-COL-2026-002', N'José Manuel', N'Pérez', N'Ccahuana', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (14, N'OTRO', N'SS-COL-2026-003', N'Elena Marisol', N'Condori', N'Huayta', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (15, N'OTRO', N'SS-COL-2026-004', N'Víctor Rubén', N'Cáceres', N'Huamaní', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (16, N'OTRO', N'SS-COL-2026-005', N'Ana Cecilia', N'Quispe', N'Palomino', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (17, N'OTRO', N'SS-COL-2026-006', N'Luis Fernando', N'Mamani', N'Flores', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (18, N'OTRO', N'SS-COL-2026-007', N'Carmen Lucía', N'Yucra', N'Huayta', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (19, N'OTRO', N'SS-COL-2026-008', N'Julio César', N'Gutiérrez', N'Huamán', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (20, N'OTRO', N'SS-COL-2026-009', N'Patricia Milagros', N'Rojas', N'Medina', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (21, N'OTRO', N'SS-COL-2026-010', N'Marcos Antonio', N'Palomino', N'Quispe', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (22, N'OTRO', N'DG-COL-2026-001', N'Claudia Beatriz', N'Soto', N'Vargas', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (23, N'OTRO', N'DG-COL-2026-002', N'Raúl Alberto', N'Medina', N'García', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (24, N'OTRO', N'DG-COL-2026-003', N'Natalia Isabel', N'Flores', N'Cárdenas', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (25, N'OTRO', N'DG-COL-2026-004', N'Alberto Daniel', N'Ramos', N'Paredes', NULL, NULL, NULL, 1, '2026-10-13T01:38:00', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (26, N'OTRO', N'SS-PAD-0001', N'María Elena', N'Quispe', N'Huamaní', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 15, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (27, N'OTRO', N'SS-PAD-0002', N'Julián Martín', N'Condori', N'Ccama', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 16, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (28, N'OTRO', N'SS-PAD-0003', N'Rosa Melina', N'Yucra', N'Flores', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 17, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (29, N'OTRO', N'SS-PAD-0004', N'Víctor Hugo', N'Mamani', N'Huayta', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 18, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (30, N'OTRO', N'SS-PAD-0005', N'Ana Rosa', N'Huamaní', N'Pérez', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 19, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (31, N'OTRO', N'SS-PAD-0006', N'Edgar Luis', N'Cáceres', N'Quispe', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 20, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (32, N'OTRO', N'SS-PAD-0007', N'Elena Maribel', N'Palomino', N'Condori', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 21, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (33, N'OTRO', N'SS-PAD-0008', N'Florentino', N'Gutiérrez', N'Huamán', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 22, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (34, N'OTRO', N'SS-PAD-0009', N'Teresa Isabel', N'Huayta', N'Mamani', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 23, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (35, N'OTRO', N'SS-PAD-0010', N'Pedro Pablo', N'Rojas', N'Huamaní', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 24, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (36, N'OTRO', N'SS-PAD-0011', N'Claudia Roxana', N'Medina', N'Palomino', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 25, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (37, N'OTRO', N'SS-PAD-0012', N'Carlos Alberto', N'Quispe', N'Yucra', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 26, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (38, N'OTRO', N'SS-PAD-0013', N'Nancy Elena', N'Ccahuana', N'Soto', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 27, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (39, N'OTRO', N'SS-PAD-0014', N'Héctor Manuel', N'Flores', N'Huamaní', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 28, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (40, N'OTRO', N'SS-PAD-0015', N'Julia Verónica', N'Palomino', N'Quispe', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 29, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (41, N'OTRO', N'SS-PAD-0016', N'Efraín Antonio', N'Mamani', N'Cáceres', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 30, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (42, N'OTRO', N'SS-PAD-0017', N'Carolina Milagros', N'Condori', N'Rojas', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 31, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (43, N'OTRO', N'SS-PAD-0018', N'Simón Pedro', N'Pérez', N'Huamán', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 32, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (44, N'OTRO', N'SS-PAD-0019', N'Vilma Beatriz', N'Yucra', N'Condori', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 33, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (45, N'OTRO', N'SS-PAD-0020', N'Guillermo', N'Quispe', N'Ccahuana', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 34, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (46, N'OTRO', N'SS-PAD-0021', N'Luz Cecilia', N'Huamani', N'Ramos', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 35, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (47, N'OTRO', N'SS-PAD-0022', N'Leonardo', N'Huayta', N'Flores', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 36, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (48, N'OTRO', N'SS-PAD-0023', N'Isabel Rocío', N'Cáceres', N'Medina', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 15, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (49, N'OTRO', N'SS-PAD-0024', N'Alfredo', N'Palomino', N'Condori', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 16, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (50, N'OTRO', N'SS-PAD-0025', N'Nélida', N'Mamani', N'Flores', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 17, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (51, N'OTRO', N'SS-PAD-0026', N'Rubén', N'Soto', N'Huamaní', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 18, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (52, N'OTRO', N'SS-PAD-0027', N'Juana María', N'Yucra', N'Quispe', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 19, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (53, N'OTRO', N'SS-PAD-0028', N'Américo', N'Pérez', N'Huayta', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 20, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (54, N'OTRO', N'SS-PAD-0029', N'Verónica', N'Condori', N'Flores', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 21, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (55, N'OTRO', N'SS-PAD-0030', N'Bernardo', N'Ccahuana', N'Quispe', NULL, NULL, NULL, 1, '2026-10-13T01:38:01', 22, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (57, N'DNI', N'80950111', N'Jorge', N'Franco', N'Lopez', N'222222222222222', N'tresdynxs@gmail.com', '2004-07-23', 1, '2026-11-05T01:12:40', 41, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (58, N'DNI', N'80950112', N'Prueba', N'Prueba', N'Prueba', N'921111111211111', N'tresdynxsxx@gmail.com', '2008-11-04', 1, '2026-11-05T01:28:47', 44, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (59, N'DNI', N'80950041', N'Prueba', N'prueba', N'pruebaa', N'992192122222222', N'tresdynx@fasas.com', '2008-11-08', 1, '2026-11-08T19:17:36', 10037, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (62, N'OTRO', N'DESCO-POS-DEMO-01', N'Valeria', N'Flores', N'Rojas', NULL, NULL, NULL, 1, '2026-11-15T23:26:16', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (63, N'OTRO', N'DESCO-POS-DEMO-02', N'Diego', N'Quispe', N'Cárdenas', NULL, NULL, NULL, 1, '2026-11-15T23:26:18', NULL, N'NATURAL', NULL);
-INSERT INTO [org].[Persona] ([persona_id], [tipo_documento], [numero_documento], [nombres], [apellido_paterno], [apellido_materno], [telefono], [correo], [fecha_nacimiento], [estado], [fecha_creacion], [ubicacion_id], [tipo_persona], [sexo]) VALUES (64, N'OTRO', N'DESCO-POS-DEMO-03', N'Mariana', N'Torres', N'Medina', NULL, NULL, NULL, 1, '2026-11-15T23:26:20', NULL, N'NATURAL', NULL);
-SET IDENTITY_INSERT [org].[Persona] OFF;
-DBCC CHECKIDENT (N'[org].[Persona]', RESEED, 64) WITH NO_INFOMSGS;
-GO
-
--- Datos base: org.Empleado
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (1, 3, N'DEV-ADMIN', '2026-09-05', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (2, 3, N'DEV-TECNICO', '2026-09-05', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (3, 3, N'DEV-COORD', '2026-09-05', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (6, 4, N'EMP_29116554', '2026-09-27', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (12, 4, N'SS-COL-2026-001', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (13, 4, N'SS-COL-2026-002', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (14, 4, N'SS-COL-2026-003', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (15, 4, N'SS-COL-2026-004', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (16, 4, N'SS-COL-2026-005', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (17, 4, N'SS-COL-2026-006', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (18, 4, N'SS-COL-2026-007', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (19, 4, N'SS-COL-2026-008', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (20, 4, N'SS-COL-2026-009', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (21, 4, N'SS-COL-2026-010', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (22, 3, N'DG-COL-2026-001', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (23, 3, N'DG-COL-2026-002', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (24, 3, N'DG-COL-2026-003', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (25, 3, N'DG-COL-2026-004', '2026-07-01', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (62, 4, N'DESCO-POS-DEMO-01', '2026-11-15', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (63, 4, N'DESCO-POS-DEMO-02', '2026-11-15', NULL, 1);
-INSERT INTO [org].[Empleado] ([empleado_id], [empresa_id], [codigo_empleado], [fecha_ingreso], [fecha_cese], [estado]) VALUES (64, 4, N'DESCO-POS-DEMO-03', '2026-11-15', NULL, 1);
-GO
-
 -- Datos base: org.UOT
 SET IDENTITY_INSERT [org].[UOT] ON;
-INSERT INTO [org].[UOT] ([uot_id], [uot_padre_id], [empresa_legacy_id], [ubicacion_id], [codigo], [nombre], [descripcion], [es_raiz], [fecha_inicio], [fecha_fin], [estado], [fecha_creacion]) VALUES (1, NULL, 3, 3, N'UOT_GENERAL', N'UOT General DESCO', N'Unidad raíz creada por migración desde la organización operativa principal.', 1, '2026-09-13', NULL, 1, '2026-09-13T17:45:45');
+INSERT INTO [org].[UOT] ([uot_id], [uot_padre_id], [empresa_legacy_id], [ubicacion_id], [codigo], [nombre], [descripcion], [es_raiz], [fecha_inicio], [fecha_fin], [estado], [fecha_creacion]) VALUES (1, NULL, NULL, 3, N'UOT_GENERAL', N'UOT General DESCO', N'Unidad raíz creada por migración desde la organización operativa principal.', 1, '2026-09-13', NULL, 1, '2026-09-13T17:45:45');
 INSERT INTO [org].[UOT] ([uot_id], [uot_padre_id], [empresa_legacy_id], [ubicacion_id], [codigo], [nombre], [descripcion], [es_raiz], [fecha_inicio], [fecha_fin], [estado], [fecha_creacion]) VALUES (2, 1, 4, 3, N'UOT_LEGACY_4', N'DESCO-UOT Ssara sara', N'UOT migrada desde la relación operativa histórica con org.Empresa.', 0, '2026-09-13', NULL, 1, '2026-09-13T17:45:45');
 SET IDENTITY_INSERT [org].[UOT] OFF;
 DBCC CHECKIDENT (N'[org].[UOT]', RESEED, 2) WITH NO_INFOMSGS;
@@ -321,75 +212,19 @@ INSERT INTO [org].[Area] ([area_id], [empresa_id], [area_padre_id], [codigo], [n
 INSERT INTO [org].[Area] ([area_id], [empresa_id], [area_padre_id], [codigo], [nombre], [estado], [uot_id]) VALUES (13, NULL, 5, N'SS-LOGISTICA', N'Logística y almacenes', 1, 2);
 INSERT INTO [org].[Area] ([area_id], [empresa_id], [area_padre_id], [codigo], [nombre], [estado], [uot_id]) VALUES (14, NULL, 5, N'SS-ORGANIZACION', N'Organización y asociatividad', 1, 2);
 INSERT INTO [org].[Area] ([area_id], [empresa_id], [area_padre_id], [codigo], [nombre], [estado], [uot_id]) VALUES (15, NULL, 5, N'SS-PRODUCCION', N'Producción y seguimiento de cultivos', 1, 2);
-INSERT INTO [org].[Area] ([area_id], [empresa_id], [area_padre_id], [codigo], [nombre], [estado], [uot_id]) VALUES (18, 4, NULL, N'POS_DEMO', N'Punto de venta', 1, 2);
 SET IDENTITY_INSERT [org].[Area] OFF;
 DBCC CHECKIDENT (N'[org].[Area]', RESEED, 18) WITH NO_INFOMSGS;
 GO
 
 -- Datos base: org.Asociacion
-INSERT INTO [org].[Asociacion] ([asociacion_id], [fecha_constitucion], [numero_partida], [estado], [uot_id]) VALUES (4, '2026-09-07', N'123123123213', 1, 1);
-INSERT INTO [org].[Asociacion] ([asociacion_id], [fecha_constitucion], [numero_partida], [estado], [uot_id]) VALUES (5, '2026-09-07', N'123123123213', 1, 1);
-INSERT INTO [org].[Asociacion] ([asociacion_id], [fecha_constitucion], [numero_partida], [estado], [uot_id]) VALUES (6, '2026-09-27', N'1231232323213', 1, 2);
+INSERT INTO [org].[Asociacion] ([asociacion_id], [fecha_constitucion], [numero_partida], [estado], [uot_id]) VALUES (5, NULL, NULL, 1, 2);
 GO
 
 -- Datos base: org.ConvenioUOTOrganizacion
 SET IDENTITY_INSERT [org].[ConvenioUOTOrganizacion] ON;
-INSERT INTO [org].[ConvenioUOTOrganizacion] ([convenio_uot_organizacion_id], [uot_id], [empresa_id], [tipo_vinculo], [numero_convenio], [fecha_inicio], [fecha_fin], [descripcion], [estado], [fecha_creacion]) VALUES (1, 1, 4, N'ASOCIACION', NULL, '2026-09-07', NULL, N'Vínculo migrado desde org.Asociacion.', 1, '2026-09-13T17:45:45');
 INSERT INTO [org].[ConvenioUOTOrganizacion] ([convenio_uot_organizacion_id], [uot_id], [empresa_id], [tipo_vinculo], [numero_convenio], [fecha_inicio], [fecha_fin], [descripcion], [estado], [fecha_creacion]) VALUES (2, 2, 5, N'ASOCIACION', NULL, '2026-09-07', NULL, N'Vínculo legado corregido a UOT Sara Sara (APAPPSS).', 1, '2026-09-13T17:45:45');
-INSERT INTO [org].[ConvenioUOTOrganizacion] ([convenio_uot_organizacion_id], [uot_id], [empresa_id], [tipo_vinculo], [numero_convenio], [fecha_inicio], [fecha_fin], [descripcion], [estado], [fecha_creacion]) VALUES (3, 2, 6, N'ASOCIACION', NULL, '2026-09-27', NULL, N'Contrato directo con la UOT.', 1, '2026-09-27T15:19:10');
 SET IDENTITY_INSERT [org].[ConvenioUOTOrganizacion] OFF;
 DBCC CHECKIDENT (N'[org].[ConvenioUOTOrganizacion]', RESEED, 3) WITH NO_INFOMSGS;
-GO
-
--- Datos base: org.EmpleadoArea
-SET IDENTITY_INSERT [org].[EmpleadoArea] ON;
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (1, 6, 3, N'Gerente', '2026-09-27', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (2, 12, 5, N'Coordinadora territorial', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (3, 13, 11, N'Ingeniero agrónomo', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (4, 14, 11, N'Técnica de campo', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (5, 15, 15, N'Técnico de producción frutícola', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (6, 16, 9, N'Responsable de acopio', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (7, 17, 13, N'Responsable de almacén', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (8, 18, 12, N'Especialista en trazabilidad', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (9, 19, 14, N'Gestor de asociaciones', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (10, 20, 10, N'Asistente administrativa', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (11, 21, 11, N'Técnico de campo', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (12, 22, 4, N'Coordinadora administrativa', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (13, 23, 8, N'Responsable de logística institucional', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (14, 24, 6, N'Asistente de compras', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (15, 25, 7, N'Responsable de comunicaciones', '2026-07-01', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (18, 62, 18, N'Cajero de prueba', '2026-11-15', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (19, 63, 18, N'Cajero de prueba', '2026-11-15', NULL, 1);
-INSERT INTO [org].[EmpleadoArea] ([empleado_area_id], [empleado_id], [area_id], [cargo], [fecha_desde], [fecha_hasta], [estado]) VALUES (20, 64, 18, N'Cajero de prueba', '2026-11-15', NULL, 1);
-SET IDENTITY_INSERT [org].[EmpleadoArea] OFF;
-DBCC CHECKIDENT (N'[org].[EmpleadoArea]', RESEED, 20) WITH NO_INFOMSGS;
-GO
-
--- Datos base: org.EmpleadoUOT
-SET IDENTITY_INSERT [org].[EmpleadoUOT] ON;
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (1, 1, 1, 1, '2026-09-05', NULL, 1, N'DEV-ADMIN', '2026-09-05', NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (2, 2, 1, 1, '2026-09-05', NULL, 1, N'DEV-TECNICO', '2026-09-05', NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (3, 3, 1, 1, '2026-09-05', NULL, 1, N'DEV-COORD', '2026-09-05', NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (4, 6, 2, 1, '2026-09-07', NULL, 1, N'EMP_29116554', '2026-09-27', NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (5, 22, 1, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (6, 23, 1, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (7, 24, 1, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (8, 25, 1, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (9, 12, 2, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (10, 13, 2, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (11, 14, 2, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (12, 15, 2, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (13, 16, 2, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (14, 17, 2, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (15, 18, 2, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (16, 19, 2, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (17, 20, 2, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (18, 21, 2, 1, '2026-07-01', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (21, 62, 2, 1, '2026-11-15', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (22, 63, 2, 1, '2026-11-15', NULL, 1, NULL, NULL, NULL);
-INSERT INTO [org].[EmpleadoUOT] ([empleado_uot_id], [empleado_id], [uot_id], [es_principal], [fecha_desde], [fecha_hasta], [estado], [codigo_empleado], [fecha_ingreso], [fecha_cese]) VALUES (23, 64, 2, 1, '2026-11-15', NULL, 1, NULL, NULL, NULL);
-SET IDENTITY_INSERT [org].[EmpleadoUOT] OFF;
-DBCC CHECKIDENT (N'[org].[EmpleadoUOT]', RESEED, 23) WITH NO_INFOMSGS;
 GO
 
 -- Datos base: config.CatalogoRecursoValor
@@ -3225,26 +3060,6 @@ SET IDENTITY_INSERT [config].[TipoDocumentoComprador] OFF;
 DBCC CHECKIDENT (N'[config].[TipoDocumentoComprador]', RESEED, 5) WITH NO_INFOMSGS;
 GO
 
--- Datos base: integracion.IdentidadCampoOrigen
-SET IDENTITY_INSERT [integracion].[IdentidadCampoOrigen] ON;
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (1, N'PERSONA', 4, N'NOMBRES', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (2, N'PERSONA', 4, N'APELLIDO_PATERNO', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (3, N'PERSONA', 4, N'APELLIDO_MATERNO', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (4, N'PERSONA', 5, N'NOMBRES', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (5, N'PERSONA', 5, N'APELLIDO_PATERNO', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (6, N'PERSONA', 5, N'APELLIDO_MATERNO', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (7, N'PERSONA', 5, N'GEOGRAFIA', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (8, N'PERSONA', 5, N'REFERENCIA', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (9, N'PERSONA', 6, N'NOMBRES', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (10, N'PERSONA', 6, N'APELLIDO_PATERNO', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (11, N'PERSONA', 6, N'APELLIDO_MATERNO', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (12, N'PERSONA', 6, N'GEOGRAFIA', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (13, N'PERSONA', 6, N'CENTRO_POBLADO', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-INSERT INTO [integracion].[IdentidadCampoOrigen] ([identidad_campo_origen_id], [entidad_objetivo], [entidad_id], [campo], [proveedor], [fecha_origen_utc], [estado]) VALUES (14, N'PERSONA', 6, N'REFERENCIA', N'FACTILIZA', '2026-09-27T16:59:26', 1);
-SET IDENTITY_INSERT [integracion].[IdentidadCampoOrigen] OFF;
-DBCC CHECKIDENT (N'[integracion].[IdentidadCampoOrigen]', RESEED, 14) WITH NO_INFOMSGS;
-GO
-
 -- Datos base: logistica.Almacen
 SET IDENTITY_INSERT [logistica].[Almacen] ON;
 INSERT INTO [logistica].[Almacen] ([almacen_id], [uot_propietaria_id], [ubicacion_id], [codigo], [nombre], [descripcion], [estado], [fecha_creacion]) VALUES (1, 1, 13, N'ALM-UOT_GENERAL-0000000015', N'Almacen Pausa', N'Centro', 1, '2026-09-16T01:23:51');
@@ -3261,97 +3076,6 @@ INSERT INTO [logistica].[AlmacenUOT] ([almacen_uot_id], [almacen_id], [uot_id], 
 INSERT INTO [logistica].[AlmacenUOT] ([almacen_uot_id], [almacen_id], [uot_id], [tipo_acceso], [permite_entrada], [permite_salida], [fecha_desde], [fecha_hasta], [estado]) VALUES (3, 3, 2, N'PROPIETARIO', 1, 1, '2026-10-13T01:38:00', NULL, 1);
 SET IDENTITY_INSERT [logistica].[AlmacenUOT] OFF;
 DBCC CHECKIDENT (N'[logistica].[AlmacenUOT]', RESEED, 3) WITH NO_INFOMSGS;
-GO
-
--- Datos base: logistica.Producto
-SET IDENTITY_INSERT [logistica].[Producto] ON;
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (1, N'PRO-UOT_GENERAL-0000000020', N'Yaramila', N'Yaramila de 60 kg', N'KG', N'F-0000023', 0, 0, 1, '2026-09-29T01:50:45', NULL, 0);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (2, N'SS-PAL-HASS-KG', N'Palta Hass fresca seleccionada', N'Presentación comercial para abastecimiento y apoyo técnico agrario: palta hass fresca seleccionada.', N'KG', N'PF-0000010', 0, 0, 1, '2026-10-13T01:38:00', '33BAEFB4-2B9C-4ABF-A937-E5671FDF9161', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (3, N'SS-PAL-FUERTE-KG', N'Palta Fuerte fresca seleccionada', N'Presentación comercial para abastecimiento y apoyo técnico agrario: palta fuerte fresca seleccionada.', N'KG', N'PF-0000010', 0, 0, 1, '2026-10-13T01:38:00', '011E2803-CC59-4479-8DE9-9E28BC7ADCC4', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (4, N'SS-PAL-HASS-CJA10', N'Palta Hass caja de 10 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: palta hass caja de 10 kg.', N'CAJA', N'PF-0000010', 0, 0, 1, '2026-10-13T01:38:00', 'BB46B040-43D3-4198-9258-DC0227529432', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (5, N'SS-PAL-FUERTE-CJA10', N'Palta Fuerte caja de 10 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: palta fuerte caja de 10 kg.', N'CAJA', N'PF-0000010', 0, 0, 1, '2026-10-13T01:38:00', 'D2FDE7E7-1DAC-4F5B-BCC6-9CC30AF1121A', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (6, N'SS-PAL-SEGUNDA-KG', N'Palta de segunda selección', N'Presentación comercial para abastecimiento y apoyo técnico agrario: palta de segunda selección.', N'KG', N'PF-0000010', 0, 0, 1, '2026-10-13T01:38:00', '4952C7A2-C50F-4B48-90E4-E96D1CED6C0E', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (7, N'SS-PAL-HASS-CJA4', N'Palta Hass caja de 4 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: palta hass caja de 4 kg.', N'CAJA', N'PF-0000010', 0, 0, 1, '2026-10-13T01:38:00', '0DD9DD0B-D785-4F53-8B27-CBD342E20319', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (8, N'SS-PAL-HASS-EXPORT', N'Palta Hass para clasificación de exportación', N'Presentación comercial para abastecimiento y apoyo técnico agrario: palta hass para clasificación de exportación.', N'KG', N'PF-0000010', 0, 0, 1, '2026-10-13T01:38:00', '410B8805-D7AB-449A-92F9-C56A1D5A63EF', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (9, N'SS-PAL-HASS-MIXTA', N'Palta Hass calibrada calibre mixto', N'Presentación comercial para abastecimiento y apoyo técnico agrario: palta hass calibrada calibre mixto.', N'KG', N'PF-0000010', 0, 0, 1, '2026-10-13T01:38:00', 'D2A43FE1-0859-409E-A0D7-1E78466CBFF6', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (10, N'DES-COMPOST-S40', N'Compost orgánico saco 40 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: compost orgánico saco 40 kg.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:00', '5E3C61EC-08B9-4B59-9633-D8954A623E0E', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (11, N'DES-HUMUS-S25', N'Humus de lombriz saco 25 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: humus de lombriz saco 25 kg.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:00', '21F2B9D5-CB93-4D85-8F61-05C1523BBA56', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (12, N'DES-BIOL-L', N'Biol orgánico para nutrición de plantas', N'Presentación comercial para abastecimiento y apoyo técnico agrario: biol orgánico para nutrición de plantas.', N'L', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:00', '230DAA6D-C2B2-4BE6-B3FE-77FBAE2304B8', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (13, N'DES-NPK202020-1K', N'Fertilizante soluble NPK 20-20-20 por kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: fertilizante soluble npk 20-20-20 por kg.', N'KG', N'F-0000023', 0, 0, 1, '2026-10-13T01:38:01', 'E71D6F26-4069-4A86-AB3A-FEFC4FB7FDD5', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (14, N'SS-UREA-50KG', N'Urea agrícola saco 50 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: urea agrícola saco 50 kg.', N'UND', N'F-0000023', 0, 0, 1, '2026-10-13T01:38:01', '8B72DCC2-B019-49AD-BC67-FE2AD06438C6', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (15, N'SS-SULF-MG-25KG', N'Sulfato de magnesio saco 25 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: sulfato de magnesio saco 25 kg.', N'UND', N'F-0000023', 0, 0, 1, '2026-10-13T01:38:01', 'E0179FA7-DE00-4D87-92E0-0E5CCDA56590', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (16, N'SS-NITR-CAL-25KG', N'Nitrato de calcio saco 25 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: nitrato de calcio saco 25 kg.', N'UND', N'F-0000023', 0, 0, 1, '2026-10-13T01:38:01', '2C60CAB8-F110-41F9-BA33-BAAC8C236F89', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (17, N'SS-SULF-POT-25KG', N'Sulfato de potasio saco 25 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: sulfato de potasio saco 25 kg.', N'UND', N'F-0000023', 0, 0, 1, '2026-10-13T01:38:01', '369585DE-5E3D-47E1-B81B-A20028A9B930', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (18, N'SS-MICRONUT-KG', N'Mezcla de micronutrientes agrícolas por kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: mezcla de micronutrientes agrícolas por kg.', N'KG', N'F-0000023', 0, 0, 1, '2026-10-13T01:38:01', 'C7EE2ED1-DF58-4229-B670-C79D9BE1BD0B', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (19, N'SS-ENMIENDA-CAL25', N'Enmienda agrícola a base de calcio 25 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: enmienda agrícola a base de calcio 25 kg.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '1D4FE558-7437-4049-A9DB-E68EE656EDE7', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (20, N'SS-TRICHO-250G', N'Inoculante biológico Trichoderma 250 g', N'Presentación comercial para abastecimiento y apoyo técnico agrario: inoculante biológico trichoderma 250 g.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '59F0EE8F-E518-414B-879C-3A13CCD84634', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (21, N'SS-EXTRACT-ALGAS-L', N'Bioestimulante de extracto de algas 1 L', N'Presentación comercial para abastecimiento y apoyo técnico agrario: bioestimulante de extracto de algas 1 l.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'B93ACEBE-74F0-450D-BF3D-FAE22C54A45D', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (22, N'DES-JABA-25', N'Jaba plástica ventilada de 25 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: jaba plástica ventilada de 25 kg.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '61E58BE3-6EF6-4FE7-BC53-D56A5211BB7A', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (23, N'SS-CAJA-CARTON-4', N'Caja de cartón para fruta de 4 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: caja de cartón para fruta de 4 kg.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '1E079A05-DF28-416A-AFAD-5A9DBBBD8C49', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (24, N'SS-CAJA-CARTON-10', N'Caja de cartón para fruta de 10 kg', N'Presentación comercial para abastecimiento y apoyo técnico agrario: caja de cartón para fruta de 10 kg.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '9D16AFC0-E96E-4C57-8043-4E35DFD49FFA', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (25, N'SS-MALLA-FRUTA-100', N'Malla protectora de fruta paquete 100', N'Presentación comercial para abastecimiento y apoyo técnico agrario: malla protectora de fruta paquete 100.', N'PAQUETE', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '691AF3A1-BD71-4F48-B948-A9131EFB9269', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (26, N'SS-ETIQUETA-LOTE', N'Etiquetas de trazabilidad paquete 100', N'Presentación comercial para abastecimiento y apoyo técnico agrario: etiquetas de trazabilidad paquete 100.', N'PAQUETE', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '9CC167D2-20B2-4EE1-A437-29FB453EC349', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (27, N'SS-CINTA-EMB-48', N'Cinta de embalaje 48 mm', N'Presentación comercial para abastecimiento y apoyo técnico agrario: cinta de embalaje 48 mm.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '963A2737-C905-4993-A14D-2FF56CD3ADAA', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (28, N'DES-GUANTE-NITRILO', N'Guantes de trabajo nitrilo par', N'Presentación comercial para abastecimiento y apoyo técnico agrario: guantes de trabajo nitrilo par.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'DDB34E8E-BCB0-4F33-BE43-174BE8251727', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (29, N'DES-GAFAS-CAMPO', N'Lentes de protección de campo', N'Presentación comercial para abastecimiento y apoyo técnico agrario: lentes de protección de campo.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'D73BA279-89C6-44E4-9A83-4A84911D8FE9', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (30, N'SS-MASCARA-FILTRO', N'Protector respiratorio para labores agrícolas', N'Presentación comercial para abastecimiento y apoyo técnico agrario: protector respiratorio para labores agrícolas.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'BF4DC105-9634-4782-9F18-26303F5D49D8', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (31, N'SS-PODADORA-MANO', N'Tijera de poda de mano reforzada', N'Presentación comercial para abastecimiento y apoyo técnico agrario: tijera de poda de mano reforzada.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'CE40623C-1A37-401B-BE54-78A7621C9763', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (32, N'SS-SERRUCHO-PODA', N'Serrucho plegable de poda', N'Presentación comercial para abastecimiento y apoyo técnico agrario: serrucho plegable de poda.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'BBBB9563-7DEA-4526-AA48-F31B778D9113', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (33, N'SS-CINTA-RIEGO100', N'Manguera para riego por goteo 100 m', N'Presentación comercial para abastecimiento y apoyo técnico agrario: manguera para riego por goteo 100 m.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '7AFECFA9-4D45-481A-BCE6-2BCEAFE376EC', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (34, N'SS-VALVULA-RIEGO', N'Válvula de polietileno de 1 pulgada', N'Presentación comercial para abastecimiento y apoyo técnico agrario: válvula de polietileno de 1 pulgada.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '088F69F7-90FE-4023-B874-CF3E54EF7687', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (35, N'SS-FILTRO-RIEGO', N'Filtro de malla para riego', N'Presentación comercial para abastecimiento y apoyo técnico agrario: filtro de malla para riego.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '1E0120B3-4EF7-4A7B-B951-B7932C9EA918', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (36, N'SS-MALLA-SOMBRA', N'Malla sombra 50% rollo', N'Presentación comercial para abastecimiento y apoyo técnico agrario: malla sombra 50% rollo.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'CE42DDAE-E583-45EF-8ADC-1B16B50FA0C5', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (37, N'SS-BOLSA-MUESTREO', N'Bolsas de muestreo de suelo paquete', N'Presentación comercial para abastecimiento y apoyo técnico agrario: bolsas de muestreo de suelo paquete.', N'PAQUETE', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'F9300380-DE42-432D-ADED-2C6A5694F5D0', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (38, N'SS-FRASCO-MUESTRA', N'Frasco para muestreo de agua 1 L', N'Presentación comercial para abastecimiento y apoyo técnico agrario: frasco para muestreo de agua 1 l.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '76DA5E09-286E-4478-BFF2-9862D7E68287', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (39, N'SS-PAPEL-PH', N'Tiras para medición de pH paquete', N'Presentación comercial para abastecimiento y apoyo técnico agrario: tiras para medición de ph paquete.', N'PAQUETE', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '06BF83F2-00CE-4900-A5EC-44008C79C625', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (40, N'SS-TERMOMETRO-CAMPO', N'Termómetro digital de campo', N'Presentación comercial para abastecimiento y apoyo técnico agrario: termómetro digital de campo.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'A2141460-C6FF-4EDF-80F4-61FAB6B01590', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (41, N'SS-CINTA-METRICA', N'Cinta métrica de 30 m', N'Presentación comercial para abastecimiento y apoyo técnico agrario: cinta métrica de 30 m.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'A6223789-62C6-4CE3-943B-24098504BD31', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (42, N'SS-CUERDA-MARCACION', N'Cordel agrícola para demarcación rollo', N'Presentación comercial para abastecimiento y apoyo técnico agrario: cordel agrícola para demarcación rollo.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '28ED5633-4EC0-4987-A393-A4D7B4BE90B5', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (43, N'SS-ATOMIZADOR-2L', N'Pulverizador manual de 2 L', N'Presentación comercial para abastecimiento y apoyo técnico agrario: pulverizador manual de 2 l.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '41F7BED1-4B9F-478A-BD76-4E2A58D577DE', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (44, N'SS-BOLSA-COSECHA', N'Bolsa de cosecha reutilizable reforzada', N'Presentación comercial para abastecimiento y apoyo técnico agrario: bolsa de cosecha reutilizable reforzada.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '85EB9660-32E1-47D9-87FD-4E3AB0462614', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (45, N'DES-CUADERNO-CAMPO', N'Cuaderno de registro de campo', N'Presentación comercial para abastecimiento y apoyo técnico agrario: cuaderno de registro de campo.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'CBC1A830-4070-4E79-A496-5DCAAD42230F', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (46, N'DES-LAPIZ-CARP', N'Lápiz de carpintero para rotulado', N'Presentación comercial para abastecimiento y apoyo técnico agrario: lápiz de carpintero para rotulado.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '2D92A96B-4251-4631-9A05-10BBE4BCB438', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (47, N'DES-MARCADOR-IND', N'Marcador indeleble para rotulado', N'Presentación comercial para abastecimiento y apoyo técnico agrario: marcador indeleble para rotulado.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '29C10375-E351-4D2D-8F4D-172AD93ADF9E', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (48, N'SS-PLANILLA-CULTIVO', N'Formato físico de seguimiento del cultivo paquete', N'Presentación comercial para abastecimiento y apoyo técnico agrario: formato físico de seguimiento del cultivo paquete.', N'PAQUETE', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '764B5ADD-BEC1-434C-9006-29022E7C1C5F', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (49, N'SS-BOTIQUIN-CAMPO', N'Botiquín básico para salidas de campo', N'Presentación comercial para abastecimiento y apoyo técnico agrario: botiquín básico para salidas de campo.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'EDCF434D-B207-4ABF-8617-0C41BA153517', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (50, N'SS-CHALECO-REF', N'Chaleco reflectante para brigadas', N'Presentación comercial para abastecimiento y apoyo técnico agrario: chaleco reflectante para brigadas.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '3123844E-388B-4FF4-A98A-AA6015D753EA', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (51, N'SS-AGUA-POT-20', N'Bidón para agua potable 20 L', N'Presentación comercial para abastecimiento y apoyo técnico agrario: bidón para agua potable 20 l.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '6DB89A13-9F32-4BCE-82DC-5509C51D4405', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (52, N'DG-PAPEL-A4', N'Papel bond A4 resma 500 hojas', N'Producto para abastecimiento institucional: papel bond a4 resma 500 hojas.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '776209F1-33B2-4AB1-9FEE-7591BC347992', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (53, N'DG-FOLDER-MANILA', N'Fólder manila tamaño A4 paquete', N'Producto para abastecimiento institucional: fólder manila tamaño a4 paquete.', N'PAQUETE', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '328B3B52-D7BB-49E8-8E24-94223D71A9EF', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (54, N'DG-ARCHIVADOR', N'Archivador de palanca oficio', N'Producto para abastecimiento institucional: archivador de palanca oficio.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'D6CF283A-73DB-4742-900C-D20FF4DB2D7D', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (55, N'DG-TINTA-IMP', N'Tinta para impresora oficina', N'Producto para abastecimiento institucional: tinta para impresora oficina.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'A7108E1B-025F-4236-A9B8-27AC889DBAF8', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (56, N'DG-CINTA-EMB', N'Cinta de embalaje para documentos', N'Producto para abastecimiento institucional: cinta de embalaje para documentos.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', 'B6AFDF84-F973-4600-83DC-D4A69E4C97E3', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (57, N'DG-CABLE-RED', N'Cable de red Cat6 3 metros', N'Producto para abastecimiento institucional: cable de red cat6 3 metros.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '9E5EC16F-2F06-44C7-BDC4-6D8D24505436', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (58, N'DG-MEMORIA-USB', N'Memoria USB 32 GB', N'Producto para abastecimiento institucional: memoria usb 32 gb.', N'UND', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '310582A5-83A5-49AD-8971-70A8D27898BC', 1);
-INSERT INTO [logistica].[Producto] ([producto_id], [codigo], [nombre], [descripcion], [unidad_medida], [categoria], [requiere_lote], [controla_vencimiento], [estado], [fecha_creacion], [clave_idempotencia], [permite_venta]) VALUES (59, N'DG-BATERIA-AA', N'Pilas alcalinas AA paquete', N'Producto para abastecimiento institucional: pilas alcalinas aa paquete.', N'PAQUETE', N'IA-0000011', 0, 0, 1, '2026-10-13T01:38:01', '95A412DC-A37E-44B8-9294-CFB775BA2069', 1);
-SET IDENTITY_INSERT [logistica].[Producto] OFF;
-DBCC CHECKIDENT (N'[logistica].[Producto]', RESEED, 59) WITH NO_INFOMSGS;
-GO
-
--- Datos base: logistica.Suministro
-SET IDENTITY_INSERT [logistica].[Suministro] ON;
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (1, N'GD-F-0000001', N'Fertilizantes', N'KG', 1, 0.000, 1);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (2, N'DSS-FSN222-0000002', N'Fertilizante soluble NPK 20-20-20', N'KG', 1, 50.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (3, N'DSS-BMA1K-0000003', N'Bolsas para muestreo agrícola de 1 kg', N'PAQUETE', 1, 10.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (4, N'DG-SUM-CINTA', N'Precintos para paquetes de correspondencia', N'UND', 1, 6.000, 1);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (5, N'DG-SUM-FOLDER', N'Bolsas para residuos administrativos', N'PAQUETE', 1, 8.000, 1);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (6, N'DG-SUM-PAPEL', N'Paños para limpieza de equipos informáticos', N'UND', 1, 12.000, 1);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (7, N'DG-SUM-TINTA', N'Limpiador de superficies de oficina', N'UND', 1, 4.000, 1);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (8, N'DG-SUM-USB', N'Pilas de repuesto para sensores y controles', N'UND', 1, 3.000, 1);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (9, N'SS-SUM-BIOL', N'Jabón líquido para lavado de manos en acopio', N'L', 1, 20.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (10, N'SS-SUM-BOLSAS', N'Bolsas resistentes para segregación de residuos', N'PAQUETE', 1, 12.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (11, N'SS-SUM-CAJAS', N'Protectores desechables para mesas de clasificación', N'UND', 1, 60.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (12, N'SS-SUM-CINTA', N'Cordel de mantenimiento del almacén', N'UND', 1, 20.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (13, N'SS-SUM-COMPOST', N'Material de cobertura orgánica para demostración', N'KG', 1, 180.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (14, N'SS-SUM-CUAD', N'Formularios internos de control de limpieza', N'UND', 1, 15.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (15, N'SS-SUM-ETI', N'Precintos numerados para control de lotes', N'PAQUETE', 1, 25.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (16, N'SS-SUM-GUANT', N'Paños de microfibra para aseo de equipos', N'UND', 1, 25.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (17, N'SS-SUM-HUMUS', N'Material vegetal seco para preparación de compost', N'KG', 1, 100.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (18, N'SS-SUM-JABAS', N'Cepillos para limpieza de jabas', N'UND', 1, 30.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (19, N'SS-SUM-PREC', N'Precintos para identificación de muestras', N'PAQUETE', 1, 10.000, 2);
-INSERT INTO [logistica].[Suministro] ([suministro_id], [codigo], [nombre], [unidad_medida], [estado], [stock_minimo], [uot_id]) VALUES (20, N'SS-SUM-ROTUL', N'Escobillas de limpieza de herramientas', N'UND', 1, 15.000, 2);
-SET IDENTITY_INSERT [logistica].[Suministro] OFF;
-DBCC CHECKIDENT (N'[logistica].[Suministro]', RESEED, 20) WITH NO_INFOMSGS;
 GO
 
 -- Datos base: logistica.TipoBien
@@ -4207,24 +3931,8 @@ INSERT INTO [seg].[Rol] ([rol_id], [codigo], [nombre], [descripcion], [estado], 
 INSERT INTO [seg].[Rol] ([rol_id], [codigo], [nombre], [descripcion], [estado], [requiere_segundo_factor], [es_sistema]) VALUES (10, N'OPERADOR_POS', N'Operador de punto de venta', N'Caja, ventas e información de horario propio.', 1, 0, 0);
 INSERT INTO [seg].[Rol] ([rol_id], [codigo], [nombre], [descripcion], [estado], [requiere_segundo_factor], [es_sistema]) VALUES (10010, N'OPERADOR_POS_FLEXIBLE', N'Excepción de horario POS', N'Permite trabajar sin horario, manteniendo caja obligatoria.', 1, 0, 0);
 INSERT INTO [seg].[Rol] ([rol_id], [codigo], [nombre], [descripcion], [estado], [requiere_segundo_factor], [es_sistema]) VALUES (10011, N'OPERADOR_POS_LIBRE', N'Excepción de caja POS', N'Permite trabajar sin horario ni caja asignada.', 1, 0, 0);
-INSERT INTO [seg].[Rol] ([rol_id], [codigo], [nombre], [descripcion], [estado], [requiere_segundo_factor], [es_sistema]) VALUES (10018, N'POS_DEMO_BASE', N'Cajero de prueba con horario', N'Perfil exclusivo de pruebas de caja en Sara Sara.', 1, 0, 0);
-INSERT INTO [seg].[Rol] ([rol_id], [codigo], [nombre], [descripcion], [estado], [requiere_segundo_factor], [es_sistema]) VALUES (10019, N'POS_DEMO_FLEX', N'Cajero de prueba sin horario', N'Perfil exclusivo de pruebas de caja en Sara Sara.', 1, 0, 0);
-INSERT INTO [seg].[Rol] ([rol_id], [codigo], [nombre], [descripcion], [estado], [requiere_segundo_factor], [es_sistema]) VALUES (10020, N'POS_DEMO_LIBRE', N'Cajero de prueba sin horario ni caja', N'Perfil exclusivo de pruebas de caja en Sara Sara.', 1, 0, 0);
 SET IDENTITY_INSERT [seg].[Rol] OFF;
 DBCC CHECKIDENT (N'[seg].[Rol]', RESEED, 10020) WITH NO_INFOMSGS;
-GO
-
--- Datos base: seg.Usuario
-SET IDENTITY_INSERT [seg].[Usuario] ON;
-INSERT INTO [seg].[Usuario] ([usuario_id], [persona_id], [nombre_usuario], [password_hash], [estado], [fecha_creacion], [intentos_fallidos], [fecha_ultimo_intento_fallido], [bloqueado_hasta], [ultimo_acceso_correcto], [fecha_cambio_password], [requiere_cambio_password], [segundo_factor_habilitado], [token_version], [estado_cuenta], [omitir_segundo_factor_pruebas]) VALUES (1, 1, N'admin', N'$argon2id$v=19$m=16384,t=2,p=1$+N/NKN/gPuNdUv4XYV7hUg$0uEoeqdS/0vF9bJIr0SXQr0stAz7wpZdZmjNJlpWIW0', 1, '2026-09-05T07:46:00', 0, NULL, NULL, '2026-11-15T23:13:04', '2026-09-05T23:36:21', 0, 0, 2, N'ACTIVA', 0);
-INSERT INTO [seg].[Usuario] ([usuario_id], [persona_id], [nombre_usuario], [password_hash], [estado], [fecha_creacion], [intentos_fallidos], [fecha_ultimo_intento_fallido], [bloqueado_hasta], [ultimo_acceso_correcto], [fecha_cambio_password], [requiere_cambio_password], [segundo_factor_habilitado], [token_version], [estado_cuenta], [omitir_segundo_factor_pruebas]) VALUES (2, 2, N'tecnico', N'$argon2id$v=19$m=16384,t=2,p=1$oIIEZYearUMx6W5s4+klhQ$XHdAzYTR6qpInHeABWJL+xmvpOhfpW8WCrii7trFjzg', 0, '2026-09-05T07:46:01', 0, NULL, NULL, NULL, '2026-09-05T07:46:01', 0, 0, 2, N'RETIRADA', 0);
-INSERT INTO [seg].[Usuario] ([usuario_id], [persona_id], [nombre_usuario], [password_hash], [estado], [fecha_creacion], [intentos_fallidos], [fecha_ultimo_intento_fallido], [bloqueado_hasta], [ultimo_acceso_correcto], [fecha_cambio_password], [requiere_cambio_password], [segundo_factor_habilitado], [token_version], [estado_cuenta], [omitir_segundo_factor_pruebas]) VALUES (3, 3, N'coordinador', N'$argon2id$v=19$m=16384,t=2,p=1$p/oia3Vsnw/p0HejYYS5Dw$955OvJTU5NfUpnSAoUS+T6e9IhW1v3thvHVs2Fe6B1E', 1, '2026-09-05T07:46:01', 0, NULL, NULL, NULL, '2026-09-05T07:46:01', 0, 0, 1, N'ACTIVA', 0);
-INSERT INTO [seg].[Usuario] ([usuario_id], [persona_id], [nombre_usuario], [password_hash], [estado], [fecha_creacion], [intentos_fallidos], [fecha_ultimo_intento_fallido], [bloqueado_hasta], [ultimo_acceso_correcto], [fecha_cambio_password], [requiere_cambio_password], [segundo_factor_habilitado], [token_version], [estado_cuenta], [omitir_segundo_factor_pruebas]) VALUES (4, 6, N'jennifer.gutierrez6', N'$argon2id$v=19$m=16384,t=2,p=1$DHKe0Ok3dGbJNCmvVJK3hA$pkfp+HsVcxSk5LXT9CY+OYAWTiKGtPoBvDuWpyQRxPQ', 0, '2026-09-08T02:15:58', 0, NULL, NULL, NULL, NULL, 1, 0, 2, N'RETIRADA', 0);
-INSERT INTO [seg].[Usuario] ([usuario_id], [persona_id], [nombre_usuario], [password_hash], [estado], [fecha_creacion], [intentos_fallidos], [fecha_ultimo_intento_fallido], [bloqueado_hasta], [ultimo_acceso_correcto], [fecha_cambio_password], [requiere_cambio_password], [segundo_factor_habilitado], [token_version], [estado_cuenta], [omitir_segundo_factor_pruebas]) VALUES (7, 62, N'pos_sarasara_01', N'$argon2id$v=19$m=16384,t=2,p=1$ozJ+mDDnznHhhnoFN1PXFQ$Rvg+jb8oozK1W9vW2S4Ul+Ul1aGqn+Tp6U5EkFYB0cc', 1, '2026-11-15T23:26:18', 0, NULL, NULL, NULL, '2026-11-15T23:26:18', 0, 0, 1, N'ACTIVA', 1);
-INSERT INTO [seg].[Usuario] ([usuario_id], [persona_id], [nombre_usuario], [password_hash], [estado], [fecha_creacion], [intentos_fallidos], [fecha_ultimo_intento_fallido], [bloqueado_hasta], [ultimo_acceso_correcto], [fecha_cambio_password], [requiere_cambio_password], [segundo_factor_habilitado], [token_version], [estado_cuenta], [omitir_segundo_factor_pruebas]) VALUES (8, 63, N'pos_sarasara_02', N'$argon2id$v=19$m=16384,t=2,p=1$pffcIrTrw+PkZ2il8YjS4g$YZc4iUZ+owhv/ORssWZdGI47GJi1a9qVUXuA01HI5n0', 1, '2026-11-15T23:26:19', 0, NULL, NULL, NULL, '2026-11-15T23:26:19', 0, 0, 1, N'ACTIVA', 1);
-INSERT INTO [seg].[Usuario] ([usuario_id], [persona_id], [nombre_usuario], [password_hash], [estado], [fecha_creacion], [intentos_fallidos], [fecha_ultimo_intento_fallido], [bloqueado_hasta], [ultimo_acceso_correcto], [fecha_cambio_password], [requiere_cambio_password], [segundo_factor_habilitado], [token_version], [estado_cuenta], [omitir_segundo_factor_pruebas]) VALUES (9, 64, N'pos_sarasara_03', N'$argon2id$v=19$m=16384,t=2,p=1$SQftgUV/jMb7iZd9PYFQlA$9/Jlwkrm34z4aatD5Zn6iLR6EeyQRAyoaQWfy4N1P9g', 1, '2026-11-15T23:26:21', 0, NULL, NULL, NULL, '2026-11-15T23:26:21', 0, 0, 1, N'ACTIVA', 1);
-SET IDENTITY_INSERT [seg].[Usuario] OFF;
-DBCC CHECKIDENT (N'[seg].[Usuario]', RESEED, 9) WITH NO_INFOMSGS;
 GO
 
 -- Datos base: org.ConvenioModuloEspecial
@@ -4236,311 +3944,311 @@ GO
 
 -- Datos base: seg.RolPermiso
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 3, 1, '2026-09-05T07:45:38', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 4, 1, '2026-09-05T07:45:38', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 5, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 6, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 7, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 8, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 9, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 10, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 11, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 12, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 13, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 14, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 15, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 16, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 17, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 18, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 19, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 20, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 21, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 22, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 23, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 24, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 25, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 26, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 27, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 28, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 29, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 30, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 31, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 32, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 33, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 34, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 35, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 36, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 37, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 38, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 39, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 40, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 41, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 42, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 43, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 44, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 45, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 46, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 47, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 48, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 49, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 50, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 51, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 52, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 53, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 54, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 55, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 56, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 57, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 58, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 59, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 60, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 61, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 62, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 63, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 64, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 65, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 66, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 67, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 68, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 69, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 70, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 71, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 72, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 73, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 74, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 75, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 76, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 77, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 78, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 79, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 80, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 81, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 82, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 83, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 84, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 85, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 86, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 87, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 88, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 89, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 90, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 91, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 92, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 93, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 94, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 95, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 96, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 97, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 98, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 99, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 100, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 101, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 102, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 103, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 104, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 105, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 106, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 107, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 108, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 109, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 110, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 111, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 112, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 113, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 114, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 115, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 116, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 117, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 118, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 119, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 120, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 121, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 122, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 123, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 124, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 125, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 126, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 127, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 128, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 129, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 130, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 131, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 132, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 133, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 134, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 135, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 136, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 137, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 138, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 139, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 140, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 141, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 142, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 143, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 144, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 145, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 146, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 147, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 148, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 149, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 150, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 151, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 152, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 153, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 154, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 155, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 156, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 157, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 158, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 159, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 160, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 161, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 162, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 163, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 164, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 165, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 166, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 167, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 168, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 169, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 170, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 171, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 172, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 173, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 174, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 175, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 176, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 177, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 178, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 179, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 180, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 181, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 182, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 183, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 184, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 185, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 186, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 187, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 188, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 189, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 190, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 191, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 192, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 193, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 194, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 195, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 196, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 197, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 198, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 199, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 200, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 201, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 202, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 203, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 204, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 205, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 206, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 207, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 208, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 209, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 210, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 211, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 212, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 213, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 214, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 215, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 216, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 217, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 218, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 219, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 220, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 221, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 222, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 223, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 224, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 225, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 226, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 227, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 228, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 229, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 230, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 231, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 232, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 233, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 234, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 235, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 236, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 237, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 238, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 239, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 240, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 241, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 242, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 243, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 244, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 245, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 246, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 247, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 248, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 249, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 250, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 251, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 252, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 253, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 254, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 255, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 256, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 257, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 258, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 259, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 260, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 261, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 262, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 263, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 264, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 265, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 266, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 267, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 268, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 269, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 270, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 271, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 272, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 273, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 274, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 275, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 276, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 277, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 278, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 279, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 280, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 281, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 282, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 283, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 284, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 285, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 286, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 287, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 288, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 289, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 290, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 291, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 292, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 293, 1, '2026-09-07T01:07:10', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 294, 1, '2026-09-08T02:24:24', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 300, 1, '2026-09-13T17:54:40', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 301, 1, '2026-09-13T17:54:40', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 302, 1, '2026-09-13T17:54:40', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 303, 1, '2026-09-13T17:54:40', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 304, 1, '2026-09-13T17:54:40', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 305, 1, '2026-09-13T17:54:40', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 306, 1, '2026-09-13T17:54:40', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 4, 1, '2026-09-05T07:45:38', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 5, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 6, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 7, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 8, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 9, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 10, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 11, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 12, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 13, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 14, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 15, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 16, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 17, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 18, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 19, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 20, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 21, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 22, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 23, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 24, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 25, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 26, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 27, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 28, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 29, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 30, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 31, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 32, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 33, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 34, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 35, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 36, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 37, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 38, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 39, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 40, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 41, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 42, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 43, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 44, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 45, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 46, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 47, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 48, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 49, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 50, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 51, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 52, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 53, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 54, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 55, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 56, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 57, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 58, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 59, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 60, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 61, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 62, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 63, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 64, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 65, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 66, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 67, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 68, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 69, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 70, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 71, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 72, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 73, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 74, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 75, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 76, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 77, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 78, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 79, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 80, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 81, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 82, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 83, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 84, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 85, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 86, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 87, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 88, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 89, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 90, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 91, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 92, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 93, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 94, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 95, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 96, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 97, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 98, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 99, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 100, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 101, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 102, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 103, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 104, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 105, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 106, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 107, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 108, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 109, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 110, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 111, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 112, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 113, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 114, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 115, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 116, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 117, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 118, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 119, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 120, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 121, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 122, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 123, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 124, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 125, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 126, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 127, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 128, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 129, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 130, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 131, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 132, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 133, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 134, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 135, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 136, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 137, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 138, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 139, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 140, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 141, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 142, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 143, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 144, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 145, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 146, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 147, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 148, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 149, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 150, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 151, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 152, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 153, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 154, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 155, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 156, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 157, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 158, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 159, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 160, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 161, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 162, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 163, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 164, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 165, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 166, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 167, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 168, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 169, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 170, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 171, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 172, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 173, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 174, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 175, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 176, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 177, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 178, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 179, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 180, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 181, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 182, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 183, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 184, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 185, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 186, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 187, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 188, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 189, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 190, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 191, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 192, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 193, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 194, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 195, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 196, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 197, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 198, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 199, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 200, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 201, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 202, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 203, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 204, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 205, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 206, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 207, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 208, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 209, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 210, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 211, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 212, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 213, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 214, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 215, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 216, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 217, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 218, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 219, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 220, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 221, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 222, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 223, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 224, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 225, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 226, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 227, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 228, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 229, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 230, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 231, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 232, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 233, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 234, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 235, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 236, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 237, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 238, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 239, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 240, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 241, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 242, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 243, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 244, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 245, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 246, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 247, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 248, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 249, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 250, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 251, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 252, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 253, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 254, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 255, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 256, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 257, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 258, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 259, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 260, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 261, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 262, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 263, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 264, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 265, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 266, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 267, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 268, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 269, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 270, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 271, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 272, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 273, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 274, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 275, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 276, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 277, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 278, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 279, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 280, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 281, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 282, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 283, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 284, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 285, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 286, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 287, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 288, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 289, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 290, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 291, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 292, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 293, 1, '2026-09-07T01:07:10', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 294, 1, '2026-09-08T02:24:24', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 300, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 301, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 302, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 303, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 304, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 305, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 306, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 307, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 308, 1, '2026-09-13T17:54:40', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 309, 1, '2026-09-13T17:54:40', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 310, 1, '2026-09-13T17:54:40', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 308, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 309, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 310, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 311, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 312, 1, '2026-09-13T17:54:40', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 313, 1, '2026-09-13T17:54:40', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 312, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 313, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 314, 1, '2026-10-12T04:15:15', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 315, 1, '2026-10-12T04:15:15', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 316, 1, '2026-10-12T04:15:15', NULL, NULL, NULL, NULL);
@@ -4548,9 +4256,9 @@ INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignac
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 318, 1, '2026-10-12T04:15:15', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 319, 1, '2026-10-12T04:15:15', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 320, 1, '2026-09-14T00:01:05', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 321, 1, '2026-09-15T00:32:02', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 322, 1, '2026-09-15T00:32:02', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 323, 1, '2026-09-15T00:32:02', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 321, 1, '2026-09-15T00:32:02', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 322, 1, '2026-09-15T00:32:02', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 323, 1, '2026-09-15T00:32:02', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 324, 1, '2026-09-29T01:59:30', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 325, 1, '2026-09-29T02:44:37', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 326, 1, '2026-10-06T01:28:58', NULL, NULL, NULL, NULL);
@@ -4613,46 +4321,46 @@ INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignac
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 20374, 1, '2026-11-15T00:02:19', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 30341, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 30342, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 17, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 20, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 22, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 53, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 54, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 56, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 58, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 71, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 72, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 74, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 76, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 98, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 99, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 101, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 103, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 128, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 130, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 206, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 207, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 209, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 211, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 215, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 216, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 218, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 220, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 224, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 225, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 227, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 229, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 245, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 247, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 263, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 265, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 269, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 270, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 272, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 274, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 288, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 290, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 292, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 17, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 20, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 22, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 53, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 54, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 56, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 58, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 71, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 72, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 74, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 76, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 98, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 99, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 101, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 103, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 128, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 130, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 206, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 207, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 209, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 211, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 215, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 216, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 218, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 220, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 224, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 225, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 227, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 229, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 245, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 247, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 263, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 265, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 269, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 270, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 272, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 274, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 288, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 290, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 292, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 294, 1, '2026-09-08T02:24:24', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 304, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 20351, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
@@ -4662,79 +4370,73 @@ INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignac
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 20355, 1, '2026-11-14T19:59:56', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 20361, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 3, 1, '2026-09-29T01:59:30', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 8, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 11, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 12, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 13, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 17, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 20, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 21, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 22, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 34, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 35, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 36, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 38, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 39, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 40, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 65, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 67, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 88, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 89, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 90, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 92, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 93, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 94, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 110, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 112, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 115, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 116, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 117, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 119, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 120, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 121, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 128, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 130, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 143, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 146, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 147, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 148, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 155, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 157, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 160, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 161, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 162, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 164, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 165, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 166, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 188, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 191, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 192, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 193, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 197, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 198, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 200, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 201, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 202, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 209, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 211, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 218, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 220, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 227, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 229, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 245, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 247, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 8, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 11, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 12, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 13, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 17, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 20, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 21, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 22, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 34, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 35, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 36, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 38, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 39, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 40, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 65, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 67, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 88, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 89, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 90, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 92, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 93, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 94, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 110, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 112, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 115, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 116, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 117, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 119, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 120, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 121, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 128, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 130, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 143, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 146, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 147, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 148, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 155, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 157, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 160, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 161, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 162, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 164, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 165, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 166, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 188, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 191, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 192, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 193, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 197, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 198, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 200, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 201, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 202, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 209, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 211, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 218, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 220, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 227, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 229, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 245, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 247, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 294, 1, '2026-09-08T02:24:24', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 304, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 307, 1, '2026-09-29T01:59:30', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 311, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 313, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 314, 0, '2026-09-13T17:54:40', NULL, '2026-09-29T02:44:37', NULL, N'Venta directa centralizada en POS; permiso técnico restringido.');
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 315, 0, '2026-09-13T17:54:40', NULL, '2026-09-29T02:44:37', NULL, N'Venta directa centralizada en POS; permiso técnico restringido.');
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 316, 0, '2026-09-13T17:54:40', NULL, '2026-09-29T02:44:37', NULL, N'Venta directa centralizada en POS; permiso técnico restringido.');
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 317, 0, '2026-09-13T17:54:40', NULL, '2026-09-29T02:44:37', NULL, N'Venta directa centralizada en POS; permiso técnico restringido.');
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 318, 0, '2026-09-13T17:54:40', NULL, '2026-09-29T02:44:37', NULL, N'Venta directa centralizada en POS; permiso técnico restringido.');
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 319, 0, '2026-09-13T17:54:40', NULL, '2026-09-29T02:44:37', NULL, N'Venta directa centralizada en POS; permiso técnico restringido.');
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 323, 1, '2026-09-15T00:32:02', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 323, 1, '2026-09-15T00:32:02', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 324, 1, '2026-09-29T01:59:30', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 20351, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 20352, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
@@ -4742,66 +4444,66 @@ INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignac
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 20354, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 20355, 1, '2026-11-14T19:59:56', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 20361, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 28, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 29, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 31, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 37, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 38, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 40, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 64, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 65, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 67, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 73, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 74, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 76, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 91, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 92, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 94, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 109, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 110, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 112, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 118, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 119, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 121, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 127, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 128, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 130, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 145, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 146, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 148, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 154, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 155, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 157, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 163, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 164, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 166, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 181, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 182, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 184, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 199, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 200, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 202, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 208, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 209, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 211, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 217, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 218, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 220, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 226, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 227, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 229, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 244, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 245, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 247, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 262, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 263, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 265, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 271, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 272, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 274, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 289, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 290, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 292, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 28, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 29, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 31, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 37, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 38, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 40, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 64, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 65, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 67, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 73, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 74, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 76, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 91, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 92, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 94, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 109, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 110, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 112, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 118, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 119, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 121, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 127, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 128, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 130, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 145, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 146, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 148, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 154, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 155, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 157, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 163, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 164, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 166, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 181, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 182, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 184, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 199, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 200, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 202, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 208, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 209, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 211, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 217, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 218, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 220, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 226, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 227, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 229, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 244, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 245, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 247, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 262, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 263, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 265, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 271, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 272, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 274, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 289, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 290, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 292, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 294, 1, '2026-09-08T02:24:24', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 304, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 305, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
@@ -4811,59 +4513,59 @@ INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignac
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 20354, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 20355, 1, '2026-11-14T19:59:56', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 20361, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 17, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 20, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 21, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 22, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 53, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 54, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 56, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 58, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 70, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 71, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 72, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 74, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 76, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 98, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 99, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 101, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 103, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 128, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 130, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 206, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 207, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 209, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 210, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 211, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 214, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 215, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 216, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 218, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 219, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 220, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 224, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 225, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 227, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 228, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 229, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 245, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 247, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 259, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 260, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 261, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 263, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 264, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 265, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 268, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 269, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 270, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 272, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 274, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 286, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 288, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 290, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 291, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 292, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 17, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 20, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 21, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 22, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 53, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 54, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 56, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 58, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 70, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 71, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 72, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 74, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 76, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 98, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 99, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 101, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 103, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 128, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 130, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 206, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 207, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 209, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 210, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 211, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 214, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 215, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 216, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 218, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 219, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 220, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 224, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 225, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 227, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 228, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 229, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 245, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 247, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 259, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 260, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 261, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 263, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 264, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 265, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 268, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 269, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 270, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 272, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 274, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 286, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 288, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 290, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 291, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 292, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 294, 1, '2026-09-08T02:24:24', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 304, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 20351, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
@@ -4873,59 +4575,58 @@ INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignac
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 20355, 1, '2026-11-14T19:59:56', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 20361, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 3, 1, '2026-09-29T01:59:30', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 29, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 31, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 34, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 38, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 40, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 65, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 67, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 74, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 76, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 92, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 94, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 105, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 110, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 112, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 115, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 119, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 121, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 128, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 130, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 146, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 148, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 150, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 155, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 157, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 160, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 164, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 166, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 182, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 184, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 200, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 202, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 209, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 211, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 218, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 220, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 227, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 229, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 245, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 247, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 263, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 265, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 272, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 274, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 290, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 292, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 29, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 31, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 34, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 38, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 40, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 65, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 67, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 74, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 76, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 92, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 94, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 105, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 110, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 112, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 115, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 119, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 121, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 128, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 130, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 146, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 148, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 150, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 155, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 157, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 160, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 164, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 166, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 182, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 184, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 200, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 202, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 209, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 211, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 218, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 220, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 227, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 229, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 245, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 247, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 263, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 265, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 272, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 274, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 290, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 292, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 294, 1, '2026-09-08T02:24:24', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 304, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 305, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 307, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 310, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 311, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 314, 0, '2026-09-13T17:54:40', NULL, '2026-09-29T02:44:37', NULL, N'Venta directa centralizada en POS; permiso técnico restringido.');
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 323, 1, '2026-09-15T00:32:02', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 323, 1, '2026-09-15T00:32:02', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 324, 1, '2026-09-29T01:59:30', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 20351, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 20352, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
@@ -4934,45 +4635,40 @@ INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignac
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 20355, 1, '2026-11-14T19:59:56', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 20361, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 3, 1, '2026-09-29T01:59:30', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 17, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 20, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 22, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 38, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 40, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 89, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 90, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 92, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 94, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 116, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 117, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 119, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 121, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 128, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 130, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 143, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 146, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 148, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 164, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 166, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 188, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 191, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 193, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 218, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 220, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 227, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 229, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 245, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 247, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 17, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 20, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 22, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 38, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 40, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 89, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 90, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 92, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 94, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 116, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 117, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 119, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 121, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 128, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 130, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 143, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 146, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 148, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 164, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 166, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 188, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 191, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 193, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 218, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 220, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 227, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 229, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 245, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 247, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 294, 1, '2026-09-08T02:24:24', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 304, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 307, 1, '2026-09-29T01:59:30', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 311, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 314, 0, '2026-09-13T17:54:40', NULL, '2026-09-29T02:44:37', NULL, N'Venta directa centralizada en POS; permiso técnico restringido.');
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 315, 0, '2026-09-13T17:54:40', NULL, '2026-09-29T02:44:37', NULL, N'Venta directa centralizada en POS; permiso técnico restringido.');
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 316, 0, '2026-09-13T17:54:40', NULL, '2026-09-29T02:44:37', NULL, N'Venta directa centralizada en POS; permiso técnico restringido.');
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 317, 0, '2026-09-13T17:54:40', NULL, '2026-09-29T02:44:37', NULL, N'Venta directa centralizada en POS; permiso técnico restringido.');
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 319, 0, '2026-09-13T17:54:40', NULL, '2026-09-29T02:44:37', NULL, N'Venta directa centralizada en POS; permiso técnico restringido.');
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 323, 1, '2026-09-15T00:32:02', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 323, 1, '2026-09-15T00:32:02', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 324, 1, '2026-09-29T01:59:30', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 20351, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 20352, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
@@ -4980,46 +4676,46 @@ INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignac
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 20354, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 20355, 1, '2026-11-14T19:59:56', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (7, 20361, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 11, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 13, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 17, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 20, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 21, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 22, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 38, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 40, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 61, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 62, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 65, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 66, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 67, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 92, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 94, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 105, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 107, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 108, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 110, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 111, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 112, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 128, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 130, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 150, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 152, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 153, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 155, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 156, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 157, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 164, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 166, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 178, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 179, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 182, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 183, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 184, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 227, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 229, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 245, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 247, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 11, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 13, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 17, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 20, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 21, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 22, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 38, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 40, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 61, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 62, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 65, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 66, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 67, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 92, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 94, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 105, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 107, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 108, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 110, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 111, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 112, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 128, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 130, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 150, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 152, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 153, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 155, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 156, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 157, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 164, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 166, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 178, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 179, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 182, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 183, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 184, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 227, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 229, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 245, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 247, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 294, 1, '2026-09-08T02:24:24', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 304, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 20351, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
@@ -5028,25 +4724,25 @@ INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignac
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 20354, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 20355, 1, '2026-11-14T19:59:56', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (8, 20361, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 17, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 20, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 22, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 128, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 130, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 134, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 135, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 137, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 139, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 164, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 166, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 233, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 234, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 236, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 238, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 245, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 247, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 263, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 265, 1, '2026-09-06T00:17:11', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 17, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 20, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 22, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 128, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 130, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 134, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 135, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 137, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 139, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 164, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 166, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 233, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 234, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 236, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 238, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 245, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 247, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 263, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 265, 1, '2026-09-06T00:17:11', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 294, 1, '2026-09-08T02:24:24', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 304, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 307, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
@@ -5056,9 +4752,9 @@ INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignac
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 311, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 312, 1, '2026-09-13T17:54:40', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 313, 1, '2026-09-29T01:59:30', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 321, 1, '2026-09-15T00:32:02', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 321, 1, '2026-09-15T00:32:02', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 322, 1, '2026-09-29T01:59:30', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 323, 1, '2026-09-15T00:32:02', 1, NULL, NULL, NULL);
+INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 323, 1, '2026-09-15T00:32:02', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 324, 1, '2026-09-29T01:59:30', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 326, 1, '2026-10-06T01:28:58', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (9, 327, 1, '2026-10-06T01:28:58', NULL, NULL, NULL, NULL);
@@ -5094,244 +4790,8 @@ INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignac
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10011, 20361, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10011, 30341, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
 INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10011, 30342, 1, '2026-11-15T22:54:46', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10018, 325, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10018, 20341, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10018, 20343, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10018, 20345, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10018, 20348, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10018, 20349, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10018, 20350, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10018, 20358, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10018, 20359, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10018, 20360, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10018, 20370, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10018, 20374, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10019, 325, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10019, 20341, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10019, 20343, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10019, 20345, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10019, 20348, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10019, 20349, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10019, 20350, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10019, 20370, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10019, 30341, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10020, 325, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10020, 20341, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10020, 20343, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10020, 20345, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10020, 20348, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10020, 20349, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10020, 20350, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10020, 20370, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10020, 30341, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
-INSERT INTO [seg].[RolPermiso] ([rol_id], [permiso_id], [estado], [fecha_asignacion], [asignado_por_usuario_id], [fecha_retiro], [retirado_por_usuario_id], [motivo_retiro]) VALUES (10020, 30342, 1, '2026-11-15T23:26:16', NULL, NULL, NULL, NULL);
 GO
 
--- Datos base: seg.UsuarioCorreoSeguridad
-SET IDENTITY_INSERT [seg].[UsuarioCorreoSeguridad] ON;
-INSERT INTO [seg].[UsuarioCorreoSeguridad] ([usuario_correo_seguridad_id], [usuario_id], [correo], [correo_normalizado], [es_principal], [es_verificado], [fecha_verificacion], [fecha_desde], [fecha_hasta], [creado_por_usuario_id], [motivo_cambio], [estado]) VALUES (1, 1, N'tresdynx@gmail.com', N'tresdynx@gmail.com', 1, 1, '2026-09-05T07:46:00', '2026-09-05T07:46:00', NULL, 1, N'Correo de prueba verificado por bootstrap de desarrollo.', 1);
-INSERT INTO [seg].[UsuarioCorreoSeguridad] ([usuario_correo_seguridad_id], [usuario_id], [correo], [correo_normalizado], [es_principal], [es_verificado], [fecha_verificacion], [fecha_desde], [fecha_hasta], [creado_por_usuario_id], [motivo_cambio], [estado]) VALUES (2, 2, N'francolopezjesus23@gmail.com', N'francolopezjesus23@gmail.com', 1, 1, '2026-09-05T07:46:01', '2026-09-05T07:46:01', '2026-09-13T22:52:39', 1, N'Cuenta de prueba retirada.', 0);
-INSERT INTO [seg].[UsuarioCorreoSeguridad] ([usuario_correo_seguridad_id], [usuario_id], [correo], [correo_normalizado], [es_principal], [es_verificado], [fecha_verificacion], [fecha_desde], [fecha_hasta], [creado_por_usuario_id], [motivo_cambio], [estado]) VALUES (3, 3, N'fitcenterica@gmail.com', N'fitcenterica@gmail.com', 1, 1, '2026-09-05T07:46:01', '2026-09-05T07:46:01', NULL, 1, N'Correo de prueba verificado por bootstrap de desarrollo.', 1);
-INSERT INTO [seg].[UsuarioCorreoSeguridad] ([usuario_correo_seguridad_id], [usuario_id], [correo], [correo_normalizado], [es_principal], [es_verificado], [fecha_verificacion], [fecha_desde], [fecha_hasta], [creado_por_usuario_id], [motivo_cambio], [estado]) VALUES (4, 4, N'momeri5281@94an.com', N'momeri5281@94an.com', 1, 0, NULL, '2026-09-08T02:15:58', '2026-09-13T22:52:39', 1, N'Cuenta de prueba retirada.', 0);
-INSERT INTO [seg].[UsuarioCorreoSeguridad] ([usuario_correo_seguridad_id], [usuario_id], [correo], [correo_normalizado], [es_principal], [es_verificado], [fecha_verificacion], [fecha_desde], [fecha_hasta], [creado_por_usuario_id], [motivo_cambio], [estado]) VALUES (7, 7, N'pos_sarasara_01@demo.invalid', N'pos_sarasara_01@demo.invalid', 1, 1, '2026-11-15T23:26:18', '2026-11-15T23:26:18', NULL, NULL, NULL, 1);
-INSERT INTO [seg].[UsuarioCorreoSeguridad] ([usuario_correo_seguridad_id], [usuario_id], [correo], [correo_normalizado], [es_principal], [es_verificado], [fecha_verificacion], [fecha_desde], [fecha_hasta], [creado_por_usuario_id], [motivo_cambio], [estado]) VALUES (8, 8, N'pos_sarasara_02@demo.invalid', N'pos_sarasara_02@demo.invalid', 1, 1, '2026-11-15T23:26:19', '2026-11-15T23:26:19', NULL, NULL, NULL, 1);
-INSERT INTO [seg].[UsuarioCorreoSeguridad] ([usuario_correo_seguridad_id], [usuario_id], [correo], [correo_normalizado], [es_principal], [es_verificado], [fecha_verificacion], [fecha_desde], [fecha_hasta], [creado_por_usuario_id], [motivo_cambio], [estado]) VALUES (9, 9, N'pos_sarasara_03@demo.invalid', N'pos_sarasara_03@demo.invalid', 1, 1, '2026-11-15T23:26:21', '2026-11-15T23:26:21', NULL, NULL, NULL, 1);
-SET IDENTITY_INSERT [seg].[UsuarioCorreoSeguridad] OFF;
-DBCC CHECKIDENT (N'[seg].[UsuarioCorreoSeguridad]', RESEED, 9) WITH NO_INFOMSGS;
-GO
-
--- Datos base: seg.UsuarioRol
-SET IDENTITY_INSERT [seg].[UsuarioRol] ON;
-INSERT INTO [seg].[UsuarioRol] ([usuario_rol_id], [usuario_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id], [retirado_por_usuario_id], [motivo_retiro]) VALUES (1, 1, 1, '2026-09-05T07:46:00', NULL, 1, 1, NULL, NULL);
-INSERT INTO [seg].[UsuarioRol] ([usuario_rol_id], [usuario_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id], [retirado_por_usuario_id], [motivo_retiro]) VALUES (2, 2, 2, '2026-09-05T07:46:01', '2026-09-13T22:52:39', 0, 1, NULL, N'Cuenta de prueba retirada.');
-INSERT INTO [seg].[UsuarioRol] ([usuario_rol_id], [usuario_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id], [retirado_por_usuario_id], [motivo_retiro]) VALUES (3, 3, 3, '2026-09-05T07:46:01', NULL, 1, 1, NULL, NULL);
-INSERT INTO [seg].[UsuarioRol] ([usuario_rol_id], [usuario_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id], [retirado_por_usuario_id], [motivo_retiro]) VALUES (4, 2, 5, '2026-09-08T00:52:02', '2026-09-13T22:52:39', 0, 1, NULL, N'Cuenta de prueba retirada.');
-INSERT INTO [seg].[UsuarioRol] ([usuario_rol_id], [usuario_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id], [retirado_por_usuario_id], [motivo_retiro]) VALUES (5, 4, 7, '2026-09-08T02:15:58', '2026-09-13T22:52:39', 0, 1, NULL, N'Cuenta de prueba retirada.');
-INSERT INTO [seg].[UsuarioRol] ([usuario_rol_id], [usuario_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id], [retirado_por_usuario_id], [motivo_retiro]) VALUES (6, 4, 9, '2026-09-08T02:15:58', '2026-09-13T22:52:39', 0, 1, NULL, N'Cuenta de prueba retirada.');
-SET IDENTITY_INSERT [seg].[UsuarioRol] OFF;
-DBCC CHECKIDENT (N'[seg].[UsuarioRol]', RESEED, 6) WITH NO_INFOMSGS;
-GO
-
--- Datos base: seg.UsuarioUOT
-SET IDENTITY_INSERT [seg].[UsuarioUOT] ON;
-INSERT INTO [seg].[UsuarioUOT] ([usuario_uot_id], [usuario_id], [uot_id], [es_predeterminada], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (1, 1, 1, 1, '2026-09-13T17:45:45', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOT] ([usuario_uot_id], [usuario_id], [uot_id], [es_predeterminada], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (2, 2, 1, 0, '2026-09-13T17:45:45', '2026-09-13T22:52:39', 0, NULL);
-INSERT INTO [seg].[UsuarioUOT] ([usuario_uot_id], [usuario_id], [uot_id], [es_predeterminada], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (3, 3, 1, 1, '2026-09-13T17:45:45', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOT] ([usuario_uot_id], [usuario_id], [uot_id], [es_predeterminada], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (4, 4, 2, 0, '2026-09-13T17:45:45', '2026-09-13T22:52:39', 0, NULL);
-INSERT INTO [seg].[UsuarioUOT] ([usuario_uot_id], [usuario_id], [uot_id], [es_predeterminada], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (5, 1, 2, 0, '2026-09-13T17:45:46', NULL, 1, 1);
-INSERT INTO [seg].[UsuarioUOT] ([usuario_uot_id], [usuario_id], [uot_id], [es_predeterminada], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (8, 7, 2, 1, '2026-11-15T23:26:16', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOT] ([usuario_uot_id], [usuario_id], [uot_id], [es_predeterminada], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (9, 8, 2, 1, '2026-11-15T23:26:19', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOT] ([usuario_uot_id], [usuario_id], [uot_id], [es_predeterminada], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (10, 9, 2, 1, '2026-11-15T23:26:19', NULL, 1, NULL);
-SET IDENTITY_INSERT [seg].[UsuarioUOT] OFF;
-DBCC CHECKIDENT (N'[seg].[UsuarioUOT]', RESEED, 10) WITH NO_INFOMSGS;
-GO
-
--- Datos base: seg.UsuarioUOTPermiso
-SET IDENTITY_INSERT [seg].[UsuarioUOTPermiso] ON;
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (1, 1, 328, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (2, 5, 328, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (3, 5, 329, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (4, 1, 329, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (5, 1, 330, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (6, 5, 330, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (7, 5, 331, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (8, 1, 331, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (9, 1, 332, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (10, 5, 332, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (11, 5, 333, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (12, 1, 333, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (13, 1, 334, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (14, 5, 334, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (15, 5, 10347, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (16, 1, 10347, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (17, 1, 10348, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (18, 5, 10348, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (19, 5, 10349, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (20, 1, 10349, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T00:50:00', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (21, 5, 5, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (22, 5, 6, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (23, 5, 7, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (24, 5, 8, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (25, 5, 9, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (26, 5, 10, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (27, 5, 11, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (28, 5, 12, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (29, 5, 13, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (30, 5, 32, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (31, 5, 33, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (32, 5, 34, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (33, 5, 35, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (34, 5, 36, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (35, 5, 37, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (36, 5, 38, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (37, 5, 39, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (38, 5, 40, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (39, 5, 59, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (40, 5, 60, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (41, 5, 61, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (42, 5, 62, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (43, 5, 63, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (44, 5, 64, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (45, 5, 65, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (46, 5, 66, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (47, 5, 67, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (48, 5, 86, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (49, 5, 87, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (50, 5, 88, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (51, 5, 89, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (52, 5, 90, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (53, 5, 91, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (54, 5, 92, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (55, 5, 93, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (56, 5, 94, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (57, 5, 104, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (58, 5, 105, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (59, 5, 106, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (60, 5, 107, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (61, 5, 108, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (62, 5, 109, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (63, 5, 110, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (64, 5, 111, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (65, 5, 112, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (66, 5, 113, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (67, 5, 114, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (68, 5, 115, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (69, 5, 116, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (70, 5, 117, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (71, 5, 118, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (72, 5, 119, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (73, 5, 120, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (74, 5, 121, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (75, 5, 140, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (76, 5, 141, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (77, 5, 142, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (78, 5, 143, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (79, 5, 144, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (80, 5, 145, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (81, 5, 146, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (82, 5, 147, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (83, 5, 148, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (84, 5, 149, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (85, 5, 150, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (86, 5, 151, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (87, 5, 152, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (88, 5, 153, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (89, 5, 154, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (90, 5, 155, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (91, 5, 156, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (92, 5, 157, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (93, 5, 158, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (94, 5, 159, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (95, 5, 160, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (96, 5, 161, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (97, 5, 162, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (98, 5, 163, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (99, 5, 164, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (100, 5, 165, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (101, 5, 166, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (102, 5, 176, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (103, 5, 177, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (104, 5, 178, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (105, 5, 179, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (106, 5, 180, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (107, 5, 181, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (108, 5, 182, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (109, 5, 183, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (110, 5, 184, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (111, 5, 185, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (112, 5, 186, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (113, 5, 187, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (114, 5, 188, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (115, 5, 189, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (116, 5, 190, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (117, 5, 191, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (118, 5, 192, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (119, 5, 193, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (120, 5, 194, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (121, 5, 195, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (122, 5, 196, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (123, 5, 197, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (124, 5, 198, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (125, 5, 199, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (126, 5, 200, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (127, 5, 201, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (128, 5, 202, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (129, 5, 224, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (130, 5, 225, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (131, 5, 228, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (132, 5, 337, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (133, 5, 338, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (134, 5, 10337, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (135, 5, 10338, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (136, 5, 10339, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (137, 5, 10340, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (138, 5, 10341, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (139, 5, 10342, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (140, 5, 10343, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-11T01:10:43', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (10002, 5, 20338, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-14T00:05:29', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (10003, 5, 20339, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-14T00:05:29', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTPermiso] ([usuario_uot_permiso_id], [usuario_uot_id], [permiso_id], [permitido], [motivo], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (10004, 5, 20340, 1, N'Acceso APAPPSS del rol ADMINISTRADOR', '2026-11-14T00:05:29', NULL, 1, NULL);
-SET IDENTITY_INSERT [seg].[UsuarioUOTPermiso] OFF;
-DBCC CHECKIDENT (N'[seg].[UsuarioUOTPermiso]', RESEED, 10004) WITH NO_INFOMSGS;
-GO
-
--- Datos base: seg.UsuarioUOTRol
-SET IDENTITY_INSERT [seg].[UsuarioUOTRol] ON;
-INSERT INTO [seg].[UsuarioUOTRol] ([usuario_uot_rol_id], [usuario_uot_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (1, 1, 1, '2026-09-13T17:45:46', NULL, 1, 1);
-INSERT INTO [seg].[UsuarioUOTRol] ([usuario_uot_rol_id], [usuario_uot_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (2, 2, 2, '2026-09-13T17:45:46', '2026-09-13T22:52:39', 0, 1);
-INSERT INTO [seg].[UsuarioUOTRol] ([usuario_uot_rol_id], [usuario_uot_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (3, 2, 5, '2026-09-13T17:45:46', '2026-09-13T22:52:39', 0, 1);
-INSERT INTO [seg].[UsuarioUOTRol] ([usuario_uot_rol_id], [usuario_uot_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (4, 3, 3, '2026-09-13T17:45:46', NULL, 1, 1);
-INSERT INTO [seg].[UsuarioUOTRol] ([usuario_uot_rol_id], [usuario_uot_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (5, 4, 7, '2026-09-13T17:45:46', '2026-09-13T22:52:39', 0, 1);
-INSERT INTO [seg].[UsuarioUOTRol] ([usuario_uot_rol_id], [usuario_uot_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (6, 4, 9, '2026-09-13T17:45:46', '2026-09-13T22:52:39', 0, 1);
-INSERT INTO [seg].[UsuarioUOTRol] ([usuario_uot_rol_id], [usuario_uot_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (7, 5, 1, '2026-09-13T17:45:46', NULL, 1, 1);
-INSERT INTO [seg].[UsuarioUOTRol] ([usuario_uot_rol_id], [usuario_uot_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (10, 8, 10018, '2026-11-15T23:26:16', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTRol] ([usuario_uot_rol_id], [usuario_uot_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (11, 9, 10019, '2026-11-15T23:26:17', NULL, 1, NULL);
-INSERT INTO [seg].[UsuarioUOTRol] ([usuario_uot_rol_id], [usuario_uot_id], [rol_id], [fecha_desde], [fecha_hasta], [estado], [asignado_por_usuario_id]) VALUES (12, 10, 10020, '2026-11-15T23:26:19', NULL, 1, NULL);
-SET IDENTITY_INSERT [seg].[UsuarioUOTRol] OFF;
-DBCC CHECKIDENT (N'[seg].[UsuarioUOTRol]', RESEED, 12) WITH NO_INFOMSGS;
-GO
-
--- Rehabilitar y verificar íntegramente las restricciones (no dejar CONSTRAINT sin confianza).
 ALTER TABLE [geo].[Departamento] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [geo].[Provincia] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [geo].[Distrito] WITH CHECK CHECK CONSTRAINT ALL;
@@ -5339,24 +4799,17 @@ ALTER TABLE [geo].[CentroPoblado] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [geo].[Ubicacion] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [geo].[ZonaProductiva] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [org].[Empresa] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [org].[Persona] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [org].[Empleado] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [org].[UOT] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [org].[Area] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [org].[Asociacion] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [org].[ConvenioUOTOrganizacion] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [org].[EmpleadoArea] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [org].[EmpleadoUOT] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [config].[CatalogoRecursoValor] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [config].[MensajeUsuario] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [config].[RespuestaBaseDatos] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [config].[RespuestaProcedimiento] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [config].[TipoDocumentoComprador] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [integracion].[IdentidadCampoOrigen] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [logistica].[Almacen] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [logistica].[AlmacenUOT] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [logistica].[Producto] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [logistica].[Suministro] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [logistica].[TipoBien] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [campo].[MotivoSalida] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [campo].[TipoEvaluacion] WITH CHECK CHECK CONSTRAINT ALL;
@@ -5377,16 +4830,10 @@ ALTER TABLE [seg].[Permiso] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [seg].[ModuloEspecialPermiso] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [seg].[PoliticaSeguridad] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [seg].[Rol] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [seg].[Usuario] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [org].[ConvenioModuloEspecial] WITH CHECK CHECK CONSTRAINT ALL;
 ALTER TABLE [seg].[RolPermiso] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [seg].[UsuarioCorreoSeguridad] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [seg].[UsuarioRol] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [seg].[UsuarioUOT] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [seg].[UsuarioUOTPermiso] WITH CHECK CHECK CONSTRAINT ALL;
-ALTER TABLE [seg].[UsuarioUOTRol] WITH CHECK CHECK CONSTRAINT ALL;
 GO
--- Catálogo documental vigente (V672).
+
 INSERT doc.TipoDocumento(codigo,nombre,descripcion)
 SELECT C.codigo,C.nombre,C.descripcion FROM (VALUES
  ('SOLICITUD',N'Solicitud',N'Petición administrativa dirigida al personal'),
@@ -5397,4 +4844,620 @@ SELECT C.codigo,C.nombre,C.descripcion FROM (VALUES
  ('CARTA',N'Carta',N'Comunicación escrita'),
  ('OTRO',N'Otro',N'Documento no clasificado')) C(codigo,nombre,descripcion)
 WHERE NOT EXISTS(SELECT 1 FROM doc.TipoDocumento T WHERE T.codigo=C.codigo);
+GO
+
+-- Catálogo consolidado: AT_prod.EspeciePecuaria_CatalogoInicial.sql
+-- Incorporar especies comunes sin duplicar registros existentes.
+IF OBJECT_ID(N'prod.EspeciePecuaria', N'U') IS NULL
+BEGIN
+    THROW 51000, N'No existe el catálogo de especies.', 1;
+END;
+GO
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+DECLARE @Especies TABLE (
+    codigo VARCHAR(30) NOT NULL PRIMARY KEY,
+    nombre NVARCHAR(90) NOT NULL,
+    descripcion NVARCHAR(500) NOT NULL
+);
+
+INSERT INTO @Especies (codigo, nombre, descripcion)
+VALUES
+        ('BOVINO', N'Bovino', N'Ganado vacuno'),
+        ('OVINO', N'Ovino', N'Ganado ovino'),
+        ('CAPRINO', N'Caprino', N'Ganado caprino'),
+        ('PORCINO', N'Porcino', N'Ganado porcino'),
+        ('CUY', N'Cuy', N'Crianza de cuyes'),
+        ('ALPACA', N'Alpaca', N'Camélido sudamericano'),
+        ('LLAMA', N'Llama', N'Camélido sudamericano'),
+        ('GALLINA', N'Gallina', N'Aves de corral'),
+        ('EQUINO', N'Equino', N'Ganado equino'),
+        ('CONEJO', N'Conejo', N'Crianza de conejos');
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    INSERT INTO prod.EspeciePecuaria (codigo, nombre, descripcion)
+    SELECT S.codigo, S.nombre, S.descripcion
+    FROM @Especies S
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM prod.EspeciePecuaria E WITH (UPDLOCK, HOLDLOCK)
+        WHERE E.codigo = S.codigo OR E.nombre = S.nombre
+    );
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0
+    BEGIN
+        ROLLBACK TRANSACTION;
+    END;
+    THROW;
+END CATCH;
+GO
+
+-- Catálogo consolidado: AT_prod.GPProblema_BootstrapSanitario.sql
+-- Bootstrap de catálogos productivos. Solo añade entradas ausentes; no modifica históricos.
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+IF OBJECT_ID(N'prod.GPProblema', N'U') IS NULL
+   OR OBJECT_ID(N'prod.Cultivo', N'U') IS NULL
+   OR OBJECT_ID(N'prod.EspeciePecuaria', N'U') IS NULL
+BEGIN
+    THROW 51000, N'No están disponibles los catálogos productivos.', 1;
+END;
+GO
+
+DECLARE @Enfermedades TABLE (
+    ambito VARCHAR(10) NOT NULL,
+    codigo VARCHAR(30) NOT NULL,
+    nombre NVARCHAR(160) NOT NULL,
+    PRIMARY KEY (ambito, codigo, nombre)
+);
+
+INSERT INTO @Enfermedades (ambito, codigo, nombre)
+VALUES
+    (N'CULTIVO',N'PALTA',N'Pudrición radicular (Phytophthora)'),
+    (N'CULTIVO',N'PALTA',N'Antracnosis de palta'),
+    (N'CULTIVO',N'PAPA',N'Tizón tardío de papa'),
+    (N'CULTIVO',N'PAPA',N'Rhizoctoniasis de papa'),
+    (N'CULTIVO',N'MAIZ',N'Roya común del maíz'),
+    (N'CULTIVO',N'MAIZ',N'Tizón foliar del maíz'),
+    (N'CULTIVO',N'ALFALFA',N'Antracnosis de alfalfa'),
+    (N'CULTIVO',N'ALFALFA',N'Mildiu de alfalfa'),
+    (N'CULTIVO',N'ARVEJA',N'Oídio de arveja'),
+    (N'CULTIVO',N'ARVEJA',N'Fusariosis de arveja'),
+    (N'CULTIVO',N'CAFE',N'Roya del café'),
+    (N'CULTIVO',N'CAFE',N'Ojo de gallo del café'),
+    (N'CULTIVO',N'CEBADA',N'Roya de cebada'),
+    (N'CULTIVO',N'CEBADA',N'Mancha reticulada de cebada'),
+    (N'CULTIVO',N'DURAZNO',N'Abolladura del duraznero'),
+    (N'CULTIVO',N'DURAZNO',N'Podredumbre parda del durazno'),
+    (N'CULTIVO',N'FRIJOL',N'Antracnosis de frijol'),
+    (N'CULTIVO',N'FRIJOL',N'Roya del frijol'),
+    (N'CULTIVO',N'HABA',N'Mancha chocolate del haba'),
+    (N'CULTIVO',N'HABA',N'Roya del haba'),
+    (N'CULTIVO',N'QUINUA',N'Mildiu de quinua'),
+    (N'CULTIVO',N'QUINUA',N'Mancha foliar de quinua'),
+    (N'CULTIVO',N'TRIGO',N'Roya amarilla del trigo'),
+    (N'CULTIVO',N'TRIGO',N'Septoriosis del trigo'),
+    (N'CULTIVO',N'UVA',N'Oídio de la vid'),
+    (N'CULTIVO',N'UVA',N'Mildiu de la vid'),
+    (N'CRIANZA',N'BOVINO',N'Mastitis bovina'),
+    (N'CRIANZA',N'BOVINO',N'Parasitismo gastrointestinal bovino'),
+    (N'CRIANZA',N'OVINO',N'Parasitismo gastrointestinal ovino'),
+    (N'CRIANZA',N'OVINO',N'Pododermatitis ovina'),
+    (N'CRIANZA',N'CAPRINO',N'Neumonía caprina'),
+    (N'CRIANZA',N'CAPRINO',N'Parasitismo gastrointestinal caprino'),
+    (N'CRIANZA',N'PORCINO',N'Sarna porcina'),
+    (N'CRIANZA',N'PORCINO',N'Diarrea posdestete porcina'),
+    (N'CRIANZA',N'CUY',N'Salmonelosis del cuy'),
+    (N'CRIANZA',N'CUY',N'Ectoparasitosis del cuy'),
+    (N'CRIANZA',N'ALPACA',N'Sarna en alpacas'),
+    (N'CRIANZA',N'ALPACA',N'Parasitismo gastrointestinal en alpacas'),
+    (N'CRIANZA',N'LLAMA',N'Sarna en llamas'),
+    (N'CRIANZA',N'LLAMA',N'Parasitismo gastrointestinal en llamas'),
+    (N'CRIANZA',N'GALLINA',N'Coccidiosis aviar'),
+    (N'CRIANZA',N'GALLINA',N'Coriza infecciosa aviar'),
+    (N'CRIANZA',N'EQUINO',N'Parasitismo gastrointestinal equino'),
+    (N'CRIANZA',N'EQUINO',N'Dermatofitosis equina'),
+    (N'CRIANZA',N'CONEJO',N'Coccidiosis del conejo'),
+    (N'CRIANZA',N'CONEJO',N'Sarna del conejo');
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    INSERT INTO prod.GPProblema (cultivo_id, especie_pecuaria_id, nombre)
+    SELECT C.cultivo_id, NULL, S.nombre
+    FROM @Enfermedades S
+    INNER JOIN prod.Cultivo C ON C.codigo = S.codigo AND C.estado = 1
+    WHERE S.ambito = 'CULTIVO'
+      AND NOT EXISTS (
+          SELECT 1 FROM prod.GPProblema P WITH (UPDLOCK, HOLDLOCK)
+          WHERE P.cultivo_id = C.cultivo_id AND P.especie_pecuaria_id IS NULL AND P.nombre = S.nombre
+      );
+
+    INSERT INTO prod.GPProblema (cultivo_id, especie_pecuaria_id, nombre)
+    SELECT NULL, E.especie_pecuaria_id, S.nombre
+    FROM @Enfermedades S
+    INNER JOIN prod.EspeciePecuaria E ON E.codigo = S.codigo AND E.estado = 1
+    WHERE S.ambito = 'CRIANZA'
+      AND NOT EXISTS (
+          SELECT 1 FROM prod.GPProblema P WITH (UPDLOCK, HOLDLOCK)
+          WHERE P.cultivo_id IS NULL AND P.especie_pecuaria_id = E.especie_pecuaria_id AND P.nombre = S.nombre
+      );
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0
+    BEGIN
+        ROLLBACK TRANSACTION;
+    END;
+    THROW;
+END CATCH;
+GO
+
+-- Catálogo consolidado: AT_prod.GPTratamiento_BootstrapSanitario.sql
+-- Bootstrap de catálogos productivos. Solo añade entradas ausentes; no modifica históricos.
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+IF OBJECT_ID(N'prod.GPTratamiento', N'U') IS NULL
+BEGIN
+    THROW 51000, N'No está disponible el catálogo de tratamientos.', 1;
+END;
+GO
+
+DECLARE @Tratamientos TABLE (
+    nombre NVARCHAR(160) NOT NULL PRIMARY KEY,
+    descripcion NVARCHAR(1000) NOT NULL
+);
+
+INSERT INTO @Tratamientos (nombre, descripcion)
+VALUES
+    (N'Evaluación y manejo · Pudrición radicular (Phytophthora) (PALTA)', N'Evaluar raíces y drenaje; ajustar riego y retirar material comprometido según evaluación agronómica.'),
+    (N'Control y seguimiento · Pudrición radicular (Phytophthora) (PALTA)', N'Inspeccionar raíces y humedad del suelo; registrar respuesta a las correcciones aplicadas.'),
+    (N'Evaluación y manejo · Antracnosis de palta (PALTA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Antracnosis de palta (PALTA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Tizón tardío de papa (PAPA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Tizón tardío de papa (PAPA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Rhizoctoniasis de papa (PAPA)', N'Verificar síntomas y condición del suelo; evaluar rotación, drenaje y manejo de residuos con asesoría agronómica.'),
+    (N'Control y seguimiento · Rhizoctoniasis de papa (PAPA)', N'Revisar evolución del foco y efectividad del manejo de suelo y riego.'),
+    (N'Evaluación y manejo · Roya común del maíz (MAIZ)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Roya común del maíz (MAIZ)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Tizón foliar del maíz (MAIZ)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Tizón foliar del maíz (MAIZ)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Antracnosis de alfalfa (ALFALFA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Antracnosis de alfalfa (ALFALFA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Mildiu de alfalfa (ALFALFA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Mildiu de alfalfa (ALFALFA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Oídio de arveja (ARVEJA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Oídio de arveja (ARVEJA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Fusariosis de arveja (ARVEJA)', N'Verificar síntomas y condición del suelo; evaluar rotación, drenaje y manejo de residuos con asesoría agronómica.'),
+    (N'Control y seguimiento · Fusariosis de arveja (ARVEJA)', N'Revisar evolución del foco y efectividad del manejo de suelo y riego.'),
+    (N'Evaluación y manejo · Roya del café (CAFE)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Roya del café (CAFE)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Ojo de gallo del café (CAFE)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Ojo de gallo del café (CAFE)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Roya de cebada (CEBADA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Roya de cebada (CEBADA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Mancha reticulada de cebada (CEBADA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Mancha reticulada de cebada (CEBADA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Abolladura del duraznero (DURAZNO)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Abolladura del duraznero (DURAZNO)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Podredumbre parda del durazno (DURAZNO)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Podredumbre parda del durazno (DURAZNO)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Antracnosis de frijol (FRIJOL)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Antracnosis de frijol (FRIJOL)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Roya del frijol (FRIJOL)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Roya del frijol (FRIJOL)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Mancha chocolate del haba (HABA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Mancha chocolate del haba (HABA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Roya del haba (HABA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Roya del haba (HABA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Mildiu de quinua (QUINUA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Mildiu de quinua (QUINUA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Mancha foliar de quinua (QUINUA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Mancha foliar de quinua (QUINUA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Roya amarilla del trigo (TRIGO)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Roya amarilla del trigo (TRIGO)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Septoriosis del trigo (TRIGO)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Septoriosis del trigo (TRIGO)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Oídio de la vid (UVA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Oídio de la vid (UVA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Mildiu de la vid (UVA)', N'Verificar diagnóstico, sanear tejidos cuando corresponda y evaluar controles autorizados con un especialista.'),
+    (N'Control y seguimiento · Mildiu de la vid (UVA)', N'Monitorear avance de síntomas, condiciones de humedad y respuesta al manejo integrado.'),
+    (N'Evaluación y manejo · Mastitis bovina (BOVINO)', N'Realizar evaluación veterinaria, medidas higiénicas y manejo individual según diagnóstico profesional.'),
+    (N'Control y seguimiento · Mastitis bovina (BOVINO)', N'Control veterinario y registro de evolución, estado clínico y medidas adoptadas.'),
+    (N'Evaluación y manejo · Parasitismo gastrointestinal bovino (BOVINO)', N'Solicitar diagnóstico veterinario y establecer control parasitario según evaluación profesional.'),
+    (N'Control y seguimiento · Parasitismo gastrointestinal bovino (BOVINO)', N'Reevaluar animales, corrales y riesgo de reinfestación con orientación veterinaria.'),
+    (N'Evaluación y manejo · Parasitismo gastrointestinal ovino (OVINO)', N'Solicitar diagnóstico veterinario y establecer control parasitario según evaluación profesional.'),
+    (N'Control y seguimiento · Parasitismo gastrointestinal ovino (OVINO)', N'Reevaluar animales, corrales y riesgo de reinfestación con orientación veterinaria.'),
+    (N'Evaluación y manejo · Pododermatitis ovina (OVINO)', N'Separar animales afectados y solicitar atención veterinaria; mejorar higiene y sequedad de superficies.'),
+    (N'Control y seguimiento · Pododermatitis ovina (OVINO)', N'Supervisar recuperación de pezuñas, locomoción y condiciones del alojamiento.'),
+    (N'Evaluación y manejo · Neumonía caprina (CAPRINO)', N'Aislar animales sintomáticos, mejorar ventilación y solicitar diagnóstico veterinario.'),
+    (N'Control y seguimiento · Neumonía caprina (CAPRINO)', N'Registrar evolución respiratoria y revisar bioseguridad bajo supervisión veterinaria.'),
+    (N'Evaluación y manejo · Parasitismo gastrointestinal caprino (CAPRINO)', N'Solicitar diagnóstico veterinario y establecer control parasitario según evaluación profesional.'),
+    (N'Control y seguimiento · Parasitismo gastrointestinal caprino (CAPRINO)', N'Reevaluar animales, corrales y riesgo de reinfestación con orientación veterinaria.'),
+    (N'Evaluación y manejo · Sarna porcina (PORCINO)', N'Verificar diagnóstico, separar animales afectados y evaluar control autorizado con un veterinario.'),
+    (N'Control y seguimiento · Sarna porcina (PORCINO)', N'Comprobar respuesta al manejo, limpieza del ambiente y signos de reinfestación.'),
+    (N'Evaluación y manejo · Diarrea posdestete porcina (PORCINO)', N'Aislar animales afectados; revisar agua y alimento y solicitar valoración veterinaria.'),
+    (N'Control y seguimiento · Diarrea posdestete porcina (PORCINO)', N'Verificar hidratación, evolución y medidas sanitarias con un veterinario.'),
+    (N'Evaluación y manejo · Salmonelosis del cuy (CUY)', N'Aislar de inmediato animales sospechosos; aplicar bioseguridad y solicitar evaluación veterinaria.'),
+    (N'Control y seguimiento · Salmonelosis del cuy (CUY)', N'Registrar evolución del brote y revisar medidas de bioseguridad con veterinario.'),
+    (N'Evaluación y manejo · Ectoparasitosis del cuy (CUY)', N'Verificar diagnóstico, separar animales afectados y evaluar control autorizado con un veterinario.'),
+    (N'Control y seguimiento · Ectoparasitosis del cuy (CUY)', N'Comprobar respuesta al manejo, limpieza del ambiente y signos de reinfestación.'),
+    (N'Evaluación y manejo · Sarna en alpacas (ALPACA)', N'Verificar diagnóstico, separar animales afectados y evaluar control autorizado con un veterinario.'),
+    (N'Control y seguimiento · Sarna en alpacas (ALPACA)', N'Comprobar respuesta al manejo, limpieza del ambiente y signos de reinfestación.'),
+    (N'Evaluación y manejo · Parasitismo gastrointestinal en alpacas (ALPACA)', N'Solicitar diagnóstico veterinario y establecer control parasitario según evaluación profesional.'),
+    (N'Control y seguimiento · Parasitismo gastrointestinal en alpacas (ALPACA)', N'Reevaluar animales, corrales y riesgo de reinfestación con orientación veterinaria.'),
+    (N'Evaluación y manejo · Sarna en llamas (LLAMA)', N'Verificar diagnóstico, separar animales afectados y evaluar control autorizado con un veterinario.'),
+    (N'Control y seguimiento · Sarna en llamas (LLAMA)', N'Comprobar respuesta al manejo, limpieza del ambiente y signos de reinfestación.'),
+    (N'Evaluación y manejo · Parasitismo gastrointestinal en llamas (LLAMA)', N'Solicitar diagnóstico veterinario y establecer control parasitario según evaluación profesional.'),
+    (N'Control y seguimiento · Parasitismo gastrointestinal en llamas (LLAMA)', N'Reevaluar animales, corrales y riesgo de reinfestación con orientación veterinaria.'),
+    (N'Evaluación y manejo · Coccidiosis aviar (GALLINA)', N'Aislar animales afectados; revisar agua y alimento y solicitar valoración veterinaria.'),
+    (N'Control y seguimiento · Coccidiosis aviar (GALLINA)', N'Verificar hidratación, evolución y medidas sanitarias con un veterinario.'),
+    (N'Evaluación y manejo · Coriza infecciosa aviar (GALLINA)', N'Aislar animales sintomáticos, mejorar ventilación y solicitar diagnóstico veterinario.'),
+    (N'Control y seguimiento · Coriza infecciosa aviar (GALLINA)', N'Registrar evolución respiratoria y revisar bioseguridad bajo supervisión veterinaria.'),
+    (N'Evaluación y manejo · Parasitismo gastrointestinal equino (EQUINO)', N'Solicitar diagnóstico veterinario y establecer control parasitario según evaluación profesional.'),
+    (N'Control y seguimiento · Parasitismo gastrointestinal equino (EQUINO)', N'Reevaluar animales, corrales y riesgo de reinfestación con orientación veterinaria.'),
+    (N'Evaluación y manejo · Dermatofitosis equina (EQUINO)', N'Verificar diagnóstico, separar animales afectados y evaluar control autorizado con un veterinario.'),
+    (N'Control y seguimiento · Dermatofitosis equina (EQUINO)', N'Comprobar respuesta al manejo, limpieza del ambiente y signos de reinfestación.'),
+    (N'Evaluación y manejo · Coccidiosis del conejo (CONEJO)', N'Aislar animales afectados; revisar agua y alimento y solicitar valoración veterinaria.'),
+    (N'Control y seguimiento · Coccidiosis del conejo (CONEJO)', N'Verificar hidratación, evolución y medidas sanitarias con un veterinario.'),
+    (N'Evaluación y manejo · Sarna del conejo (CONEJO)', N'Verificar diagnóstico, separar animales afectados y evaluar control autorizado con un veterinario.'),
+    (N'Control y seguimiento · Sarna del conejo (CONEJO)', N'Comprobar respuesta al manejo, limpieza del ambiente y signos de reinfestación.');
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    INSERT INTO prod.GPTratamiento (nombre, descripcion)
+    SELECT S.nombre, S.descripcion
+    FROM @Tratamientos S
+    WHERE NOT EXISTS (
+        SELECT 1 FROM prod.GPTratamiento T WITH (UPDLOCK, HOLDLOCK)
+        WHERE T.nombre = S.nombre
+    );
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0
+    BEGIN
+        ROLLBACK TRANSACTION;
+    END;
+    THROW;
+END CATCH;
+GO
+
+-- Catálogo consolidado: AT_prod.GPProblemaTratamiento_BootstrapSanitario.sql
+-- Bootstrap de catálogos productivos. Solo añade entradas ausentes; no modifica históricos.
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+IF OBJECT_ID(N'prod.GPProblemaTratamiento', N'U') IS NULL
+BEGIN
+    THROW 51000, N'No está disponible la relación de tratamientos.', 1;
+END;
+GO
+
+DECLARE @Vinculos TABLE (
+    ambito VARCHAR(10) NOT NULL,
+    codigo VARCHAR(30) NOT NULL,
+    problema NVARCHAR(160) NOT NULL,
+    tratamiento NVARCHAR(160) NOT NULL,
+    PRIMARY KEY (ambito, codigo, problema, tratamiento)
+);
+
+INSERT INTO @Vinculos (ambito, codigo, problema, tratamiento)
+VALUES
+    (N'CULTIVO', N'PALTA', N'Pudrición radicular (Phytophthora)', N'Evaluación y manejo · Pudrición radicular (Phytophthora) (PALTA)'),
+    (N'CULTIVO', N'PALTA', N'Pudrición radicular (Phytophthora)', N'Control y seguimiento · Pudrición radicular (Phytophthora) (PALTA)'),
+    (N'CULTIVO', N'PALTA', N'Antracnosis de palta', N'Evaluación y manejo · Antracnosis de palta (PALTA)'),
+    (N'CULTIVO', N'PALTA', N'Antracnosis de palta', N'Control y seguimiento · Antracnosis de palta (PALTA)'),
+    (N'CULTIVO', N'PAPA', N'Tizón tardío de papa', N'Evaluación y manejo · Tizón tardío de papa (PAPA)'),
+    (N'CULTIVO', N'PAPA', N'Tizón tardío de papa', N'Control y seguimiento · Tizón tardío de papa (PAPA)'),
+    (N'CULTIVO', N'PAPA', N'Rhizoctoniasis de papa', N'Evaluación y manejo · Rhizoctoniasis de papa (PAPA)'),
+    (N'CULTIVO', N'PAPA', N'Rhizoctoniasis de papa', N'Control y seguimiento · Rhizoctoniasis de papa (PAPA)'),
+    (N'CULTIVO', N'MAIZ', N'Roya común del maíz', N'Evaluación y manejo · Roya común del maíz (MAIZ)'),
+    (N'CULTIVO', N'MAIZ', N'Roya común del maíz', N'Control y seguimiento · Roya común del maíz (MAIZ)'),
+    (N'CULTIVO', N'MAIZ', N'Tizón foliar del maíz', N'Evaluación y manejo · Tizón foliar del maíz (MAIZ)'),
+    (N'CULTIVO', N'MAIZ', N'Tizón foliar del maíz', N'Control y seguimiento · Tizón foliar del maíz (MAIZ)'),
+    (N'CULTIVO', N'ALFALFA', N'Antracnosis de alfalfa', N'Evaluación y manejo · Antracnosis de alfalfa (ALFALFA)'),
+    (N'CULTIVO', N'ALFALFA', N'Antracnosis de alfalfa', N'Control y seguimiento · Antracnosis de alfalfa (ALFALFA)'),
+    (N'CULTIVO', N'ALFALFA', N'Mildiu de alfalfa', N'Evaluación y manejo · Mildiu de alfalfa (ALFALFA)'),
+    (N'CULTIVO', N'ALFALFA', N'Mildiu de alfalfa', N'Control y seguimiento · Mildiu de alfalfa (ALFALFA)'),
+    (N'CULTIVO', N'ARVEJA', N'Oídio de arveja', N'Evaluación y manejo · Oídio de arveja (ARVEJA)'),
+    (N'CULTIVO', N'ARVEJA', N'Oídio de arveja', N'Control y seguimiento · Oídio de arveja (ARVEJA)'),
+    (N'CULTIVO', N'ARVEJA', N'Fusariosis de arveja', N'Evaluación y manejo · Fusariosis de arveja (ARVEJA)'),
+    (N'CULTIVO', N'ARVEJA', N'Fusariosis de arveja', N'Control y seguimiento · Fusariosis de arveja (ARVEJA)'),
+    (N'CULTIVO', N'CAFE', N'Roya del café', N'Evaluación y manejo · Roya del café (CAFE)'),
+    (N'CULTIVO', N'CAFE', N'Roya del café', N'Control y seguimiento · Roya del café (CAFE)'),
+    (N'CULTIVO', N'CAFE', N'Ojo de gallo del café', N'Evaluación y manejo · Ojo de gallo del café (CAFE)'),
+    (N'CULTIVO', N'CAFE', N'Ojo de gallo del café', N'Control y seguimiento · Ojo de gallo del café (CAFE)'),
+    (N'CULTIVO', N'CEBADA', N'Roya de cebada', N'Evaluación y manejo · Roya de cebada (CEBADA)'),
+    (N'CULTIVO', N'CEBADA', N'Roya de cebada', N'Control y seguimiento · Roya de cebada (CEBADA)'),
+    (N'CULTIVO', N'CEBADA', N'Mancha reticulada de cebada', N'Evaluación y manejo · Mancha reticulada de cebada (CEBADA)'),
+    (N'CULTIVO', N'CEBADA', N'Mancha reticulada de cebada', N'Control y seguimiento · Mancha reticulada de cebada (CEBADA)'),
+    (N'CULTIVO', N'DURAZNO', N'Abolladura del duraznero', N'Evaluación y manejo · Abolladura del duraznero (DURAZNO)'),
+    (N'CULTIVO', N'DURAZNO', N'Abolladura del duraznero', N'Control y seguimiento · Abolladura del duraznero (DURAZNO)'),
+    (N'CULTIVO', N'DURAZNO', N'Podredumbre parda del durazno', N'Evaluación y manejo · Podredumbre parda del durazno (DURAZNO)'),
+    (N'CULTIVO', N'DURAZNO', N'Podredumbre parda del durazno', N'Control y seguimiento · Podredumbre parda del durazno (DURAZNO)'),
+    (N'CULTIVO', N'FRIJOL', N'Antracnosis de frijol', N'Evaluación y manejo · Antracnosis de frijol (FRIJOL)'),
+    (N'CULTIVO', N'FRIJOL', N'Antracnosis de frijol', N'Control y seguimiento · Antracnosis de frijol (FRIJOL)'),
+    (N'CULTIVO', N'FRIJOL', N'Roya del frijol', N'Evaluación y manejo · Roya del frijol (FRIJOL)'),
+    (N'CULTIVO', N'FRIJOL', N'Roya del frijol', N'Control y seguimiento · Roya del frijol (FRIJOL)'),
+    (N'CULTIVO', N'HABA', N'Mancha chocolate del haba', N'Evaluación y manejo · Mancha chocolate del haba (HABA)'),
+    (N'CULTIVO', N'HABA', N'Mancha chocolate del haba', N'Control y seguimiento · Mancha chocolate del haba (HABA)'),
+    (N'CULTIVO', N'HABA', N'Roya del haba', N'Evaluación y manejo · Roya del haba (HABA)'),
+    (N'CULTIVO', N'HABA', N'Roya del haba', N'Control y seguimiento · Roya del haba (HABA)'),
+    (N'CULTIVO', N'QUINUA', N'Mildiu de quinua', N'Evaluación y manejo · Mildiu de quinua (QUINUA)'),
+    (N'CULTIVO', N'QUINUA', N'Mildiu de quinua', N'Control y seguimiento · Mildiu de quinua (QUINUA)'),
+    (N'CULTIVO', N'QUINUA', N'Mancha foliar de quinua', N'Evaluación y manejo · Mancha foliar de quinua (QUINUA)'),
+    (N'CULTIVO', N'QUINUA', N'Mancha foliar de quinua', N'Control y seguimiento · Mancha foliar de quinua (QUINUA)'),
+    (N'CULTIVO', N'TRIGO', N'Roya amarilla del trigo', N'Evaluación y manejo · Roya amarilla del trigo (TRIGO)'),
+    (N'CULTIVO', N'TRIGO', N'Roya amarilla del trigo', N'Control y seguimiento · Roya amarilla del trigo (TRIGO)'),
+    (N'CULTIVO', N'TRIGO', N'Septoriosis del trigo', N'Evaluación y manejo · Septoriosis del trigo (TRIGO)'),
+    (N'CULTIVO', N'TRIGO', N'Septoriosis del trigo', N'Control y seguimiento · Septoriosis del trigo (TRIGO)'),
+    (N'CULTIVO', N'UVA', N'Oídio de la vid', N'Evaluación y manejo · Oídio de la vid (UVA)'),
+    (N'CULTIVO', N'UVA', N'Oídio de la vid', N'Control y seguimiento · Oídio de la vid (UVA)'),
+    (N'CULTIVO', N'UVA', N'Mildiu de la vid', N'Evaluación y manejo · Mildiu de la vid (UVA)'),
+    (N'CULTIVO', N'UVA', N'Mildiu de la vid', N'Control y seguimiento · Mildiu de la vid (UVA)'),
+    (N'CRIANZA', N'BOVINO', N'Mastitis bovina', N'Evaluación y manejo · Mastitis bovina (BOVINO)'),
+    (N'CRIANZA', N'BOVINO', N'Mastitis bovina', N'Control y seguimiento · Mastitis bovina (BOVINO)'),
+    (N'CRIANZA', N'BOVINO', N'Parasitismo gastrointestinal bovino', N'Evaluación y manejo · Parasitismo gastrointestinal bovino (BOVINO)'),
+    (N'CRIANZA', N'BOVINO', N'Parasitismo gastrointestinal bovino', N'Control y seguimiento · Parasitismo gastrointestinal bovino (BOVINO)'),
+    (N'CRIANZA', N'OVINO', N'Parasitismo gastrointestinal ovino', N'Evaluación y manejo · Parasitismo gastrointestinal ovino (OVINO)'),
+    (N'CRIANZA', N'OVINO', N'Parasitismo gastrointestinal ovino', N'Control y seguimiento · Parasitismo gastrointestinal ovino (OVINO)'),
+    (N'CRIANZA', N'OVINO', N'Pododermatitis ovina', N'Evaluación y manejo · Pododermatitis ovina (OVINO)'),
+    (N'CRIANZA', N'OVINO', N'Pododermatitis ovina', N'Control y seguimiento · Pododermatitis ovina (OVINO)'),
+    (N'CRIANZA', N'CAPRINO', N'Neumonía caprina', N'Evaluación y manejo · Neumonía caprina (CAPRINO)'),
+    (N'CRIANZA', N'CAPRINO', N'Neumonía caprina', N'Control y seguimiento · Neumonía caprina (CAPRINO)'),
+    (N'CRIANZA', N'CAPRINO', N'Parasitismo gastrointestinal caprino', N'Evaluación y manejo · Parasitismo gastrointestinal caprino (CAPRINO)'),
+    (N'CRIANZA', N'CAPRINO', N'Parasitismo gastrointestinal caprino', N'Control y seguimiento · Parasitismo gastrointestinal caprino (CAPRINO)'),
+    (N'CRIANZA', N'PORCINO', N'Sarna porcina', N'Evaluación y manejo · Sarna porcina (PORCINO)'),
+    (N'CRIANZA', N'PORCINO', N'Sarna porcina', N'Control y seguimiento · Sarna porcina (PORCINO)'),
+    (N'CRIANZA', N'PORCINO', N'Diarrea posdestete porcina', N'Evaluación y manejo · Diarrea posdestete porcina (PORCINO)'),
+    (N'CRIANZA', N'PORCINO', N'Diarrea posdestete porcina', N'Control y seguimiento · Diarrea posdestete porcina (PORCINO)'),
+    (N'CRIANZA', N'CUY', N'Salmonelosis del cuy', N'Evaluación y manejo · Salmonelosis del cuy (CUY)'),
+    (N'CRIANZA', N'CUY', N'Salmonelosis del cuy', N'Control y seguimiento · Salmonelosis del cuy (CUY)'),
+    (N'CRIANZA', N'CUY', N'Ectoparasitosis del cuy', N'Evaluación y manejo · Ectoparasitosis del cuy (CUY)'),
+    (N'CRIANZA', N'CUY', N'Ectoparasitosis del cuy', N'Control y seguimiento · Ectoparasitosis del cuy (CUY)'),
+    (N'CRIANZA', N'ALPACA', N'Sarna en alpacas', N'Evaluación y manejo · Sarna en alpacas (ALPACA)'),
+    (N'CRIANZA', N'ALPACA', N'Sarna en alpacas', N'Control y seguimiento · Sarna en alpacas (ALPACA)'),
+    (N'CRIANZA', N'ALPACA', N'Parasitismo gastrointestinal en alpacas', N'Evaluación y manejo · Parasitismo gastrointestinal en alpacas (ALPACA)'),
+    (N'CRIANZA', N'ALPACA', N'Parasitismo gastrointestinal en alpacas', N'Control y seguimiento · Parasitismo gastrointestinal en alpacas (ALPACA)'),
+    (N'CRIANZA', N'LLAMA', N'Sarna en llamas', N'Evaluación y manejo · Sarna en llamas (LLAMA)'),
+    (N'CRIANZA', N'LLAMA', N'Sarna en llamas', N'Control y seguimiento · Sarna en llamas (LLAMA)'),
+    (N'CRIANZA', N'LLAMA', N'Parasitismo gastrointestinal en llamas', N'Evaluación y manejo · Parasitismo gastrointestinal en llamas (LLAMA)'),
+    (N'CRIANZA', N'LLAMA', N'Parasitismo gastrointestinal en llamas', N'Control y seguimiento · Parasitismo gastrointestinal en llamas (LLAMA)'),
+    (N'CRIANZA', N'GALLINA', N'Coccidiosis aviar', N'Evaluación y manejo · Coccidiosis aviar (GALLINA)'),
+    (N'CRIANZA', N'GALLINA', N'Coccidiosis aviar', N'Control y seguimiento · Coccidiosis aviar (GALLINA)'),
+    (N'CRIANZA', N'GALLINA', N'Coriza infecciosa aviar', N'Evaluación y manejo · Coriza infecciosa aviar (GALLINA)'),
+    (N'CRIANZA', N'GALLINA', N'Coriza infecciosa aviar', N'Control y seguimiento · Coriza infecciosa aviar (GALLINA)'),
+    (N'CRIANZA', N'EQUINO', N'Parasitismo gastrointestinal equino', N'Evaluación y manejo · Parasitismo gastrointestinal equino (EQUINO)'),
+    (N'CRIANZA', N'EQUINO', N'Parasitismo gastrointestinal equino', N'Control y seguimiento · Parasitismo gastrointestinal equino (EQUINO)'),
+    (N'CRIANZA', N'EQUINO', N'Dermatofitosis equina', N'Evaluación y manejo · Dermatofitosis equina (EQUINO)'),
+    (N'CRIANZA', N'EQUINO', N'Dermatofitosis equina', N'Control y seguimiento · Dermatofitosis equina (EQUINO)'),
+    (N'CRIANZA', N'CONEJO', N'Coccidiosis del conejo', N'Evaluación y manejo · Coccidiosis del conejo (CONEJO)'),
+    (N'CRIANZA', N'CONEJO', N'Coccidiosis del conejo', N'Control y seguimiento · Coccidiosis del conejo (CONEJO)'),
+    (N'CRIANZA', N'CONEJO', N'Sarna del conejo', N'Evaluación y manejo · Sarna del conejo (CONEJO)'),
+    (N'CRIANZA', N'CONEJO', N'Sarna del conejo', N'Control y seguimiento · Sarna del conejo (CONEJO)');
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    INSERT INTO prod.GPProblemaTratamiento (problema_id, tratamiento_id)
+    SELECT P.problema_id, T.tratamiento_id
+    FROM @Vinculos S
+    INNER JOIN prod.GPProblema P ON P.nombre = S.problema AND P.estado = 1
+    INNER JOIN prod.GPTratamiento T ON T.nombre = S.tratamiento AND T.estado = 1
+    LEFT JOIN prod.Cultivo C ON C.cultivo_id = P.cultivo_id AND C.codigo = S.codigo
+    LEFT JOIN prod.EspeciePecuaria E ON E.especie_pecuaria_id = P.especie_pecuaria_id AND E.codigo = S.codigo
+    WHERE ((S.ambito = 'CULTIVO' AND C.cultivo_id IS NOT NULL)
+        OR (S.ambito = 'CRIANZA' AND E.especie_pecuaria_id IS NOT NULL))
+      AND NOT EXISTS (
+          SELECT 1 FROM prod.GPProblemaTratamiento R WITH (UPDLOCK, HOLDLOCK)
+          WHERE R.problema_id = P.problema_id AND R.tratamiento_id = T.tratamiento_id
+      )
+      AND NOT EXISTS (
+          SELECT 1 FROM prod.GPProblemaTratamiento R WITH (UPDLOCK, HOLDLOCK)
+          WHERE R.tratamiento_id = T.tratamiento_id AND R.problema_id <> P.problema_id
+      );
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0
+    BEGIN
+        ROLLBACK TRANSACTION;
+    END;
+    THROW;
+END CATCH;
+GO
+
+-- Catálogo consolidado: AT_config.DashboardElemento_PerfilesInicio.sql
+-- Inicio: catálogo de indicadores y gráficos reales, extensible por rol.
+SET NOCOUNT ON;
+DECLARE @Catalogo TABLE (
+    codigo VARCHAR(80) PRIMARY KEY,
+    tipo VARCHAR(12), titulo NVARCHAR(180), subtitulo NVARCHAR(300),
+    permiso_codigo VARCHAR(80), unidad NVARCHAR(30), tipo_grafico VARCHAR(20),
+    permite_fechas BIT, ancho TINYINT, orden SMALLINT
+);
+INSERT INTO @Catalogo (codigo,tipo,titulo,subtitulo,permiso_codigo,unidad,tipo_grafico,permite_fechas,ancho,orden)
+VALUES
+        (N'KPI_PRODUCTORES_ACTIVOS', N'KPI', N'Productores activos', NULL, N'PRODUCTORES_LISTAR', NULL, NULL, 0, 1, 10),
+        (N'KPI_SALIDAS_PROGRAMADAS', N'KPI', N'Salidas programadas', NULL, N'SALIDAS_LISTAR', NULL, NULL, 0, 1, 20),
+        (N'KPI_SANIDAD_ABIERTA', N'KPI', N'Casos por atender', NULL, N'SANIDAD_LISTAR', NULL, NULL, 0, 1, 30),
+        (N'GRAF_VISITAS_ESTADO', N'GRAFICO', N'Visitas técnicas', N'Distribución de visitas', N'VISITAS_LISTAR', NULL, N'DONUT', 1, 1, 40),
+        (N'GRAF_CAMPANIAS_ESTADO', N'GRAFICO', N'Campañas comerciales', N'Seguimiento de campañas', N'CAMPANIAS_LISTAR', NULL, N'COLUMN', 1, 1, 50),
+        (N'KPI_CENSOS_PERIODO', N'KPI', N'Censos realizados', NULL, N'CENSOS_LISTAR', NULL, NULL, 1, 1, 10),
+        (N'GRAF_PRODUCCION_MENSUAL', N'GRAFICO', N'Producción mensual', N'Producción confirmada', N'PRODUCCION_LISTAR', N'kg', N'AREA', 1, 1, 50),
+        (N'KPI_POS_VENTAS_PERIODO', N'KPI', N'Mis ventas', NULL, N'CAJAS_LISTAR', NULL, NULL, 1, 1, 10),
+        (N'KPI_POS_MONTO_PERIODO', N'KPI', N'Monto de mis ventas', NULL, N'CAJAS_LISTAR', N'PEN', NULL, 1, 1, 20),
+        (N'KPI_POS_CAJA_ABIERTA', N'KPI', N'Mis cajas abiertas', NULL, N'CAJAS_LISTAR', NULL, NULL, 0, 1, 30),
+        (N'GRAF_POS_VENTAS_DIAS', N'GRAFICO', N'Ventas por día', N'Ventas confirmadas propias', N'CAJAS_LISTAR', N'PEN', N'AREA', 1, 1, 40),
+        (N'GRAF_POS_ESTADOS', N'GRAFICO', N'Estado de ventas', N'Ventas propias del periodo', N'CAJAS_LISTAR', NULL, N'DONUT', 1, 1, 50);
+
+INSERT INTO config.DashboardElemento
+    (codigo,tipo,titulo,subtitulo,permiso_id,unidad,tipo_grafico,permite_fechas,ancho,orden,estado)
+SELECT C.codigo,C.tipo,C.titulo,C.subtitulo,P.permiso_id,C.unidad,C.tipo_grafico,
+       C.permite_fechas,C.ancho,C.orden,1
+FROM @Catalogo C
+INNER JOIN seg.Permiso P WITH (NOLOCK) ON P.codigo=C.permiso_codigo AND P.estado=1
+WHERE NOT EXISTS (
+    SELECT 1 FROM config.DashboardElemento E WITH (NOLOCK) WHERE E.codigo=C.codigo
+);
+GO
+
+-- Catálogo consolidado: AT_config.DashboardRolElemento_PerfilesInicio.sql
+-- Inicio: configuración por rol; no se sobrescriben personalizaciones existentes.
+SET NOCOUNT ON;
+DECLARE @RolElemento TABLE (rol_codigo VARCHAR(80), elemento_codigo VARCHAR(80), orden SMALLINT);
+INSERT INTO @RolElemento (rol_codigo,elemento_codigo,orden)
+VALUES
+    ('ADMINISTRADOR','KPI_PRODUCTORES_ACTIVOS',10),
+    ('ADMINISTRADOR','KPI_SALIDAS_PROGRAMADAS',20),
+    ('ADMINISTRADOR','KPI_SANIDAD_ABIERTA',30),
+    ('ADMINISTRADOR','GRAF_VISITAS_ESTADO',40),
+    ('ADMINISTRADOR','GRAF_CAMPANIAS_ESTADO',50),
+    ('TECNICO_CAMPO','KPI_CENSOS_PERIODO',10),
+    ('TECNICO_CAMPO','KPI_SALIDAS_PROGRAMADAS',20),
+    ('TECNICO_CAMPO','KPI_SANIDAD_ABIERTA',30),
+    ('TECNICO_CAMPO','GRAF_VISITAS_ESTADO',40),
+    ('TECNICO_CAMPO','GRAF_PRODUCCION_MENSUAL',50),
+    ('COORDINADOR_TECNICO','KPI_CENSOS_PERIODO',10),
+    ('COORDINADOR_TECNICO','KPI_SALIDAS_PROGRAMADAS',20),
+    ('COORDINADOR_TECNICO','KPI_SANIDAD_ABIERTA',30),
+    ('COORDINADOR_TECNICO','GRAF_VISITAS_ESTADO',40),
+    ('COORDINADOR_TECNICO','GRAF_PRODUCCION_MENSUAL',50),
+    ('OPERADOR_POS','KPI_POS_VENTAS_PERIODO',10),
+    ('OPERADOR_POS','KPI_POS_MONTO_PERIODO',20),
+    ('OPERADOR_POS','KPI_POS_CAJA_ABIERTA',30),
+    ('OPERADOR_POS','GRAF_POS_VENTAS_DIAS',40),
+    ('OPERADOR_POS','GRAF_POS_ESTADOS',50),
+    ('POS_DEMO_BASE','KPI_POS_VENTAS_PERIODO',10),
+    ('POS_DEMO_BASE','KPI_POS_MONTO_PERIODO',20),
+    ('POS_DEMO_BASE','KPI_POS_CAJA_ABIERTA',30),
+    ('POS_DEMO_BASE','GRAF_POS_VENTAS_DIAS',40),
+    ('POS_DEMO_BASE','GRAF_POS_ESTADOS',50),
+    ('POS_DEMO_FLEX','KPI_POS_VENTAS_PERIODO',10),
+    ('POS_DEMO_FLEX','KPI_POS_MONTO_PERIODO',20),
+    ('POS_DEMO_FLEX','KPI_POS_CAJA_ABIERTA',30),
+    ('POS_DEMO_FLEX','GRAF_POS_VENTAS_DIAS',40),
+    ('POS_DEMO_FLEX','GRAF_POS_ESTADOS',50),
+    ('POS_DEMO_LIBRE','KPI_POS_VENTAS_PERIODO',10),
+    ('POS_DEMO_LIBRE','KPI_POS_MONTO_PERIODO',20),
+    ('POS_DEMO_LIBRE','KPI_POS_CAJA_ABIERTA',30),
+    ('POS_DEMO_LIBRE','GRAF_POS_VENTAS_DIAS',40),
+    ('POS_DEMO_LIBRE','GRAF_POS_ESTADOS',50);
+
+INSERT INTO config.DashboardRolElemento (rol_id,dashboard_elemento_id,visible,orden)
+SELECT R.rol_id,E.dashboard_elemento_id,1,M.orden
+FROM @RolElemento M
+INNER JOIN seg.Rol R WITH (NOLOCK) ON R.codigo=M.rol_codigo AND R.estado=1
+INNER JOIN config.DashboardElemento E WITH (NOLOCK) ON E.codigo=M.elemento_codigo AND E.estado=1
+WHERE NOT EXISTS (
+    SELECT 1 FROM config.DashboardRolElemento X WITH (NOLOCK)
+    WHERE X.rol_id=R.rol_id AND X.dashboard_elemento_id=E.dashboard_elemento_id
+);
+GO
+
+-- Catálogo consolidado: AT_seg.RolPermiso_InicioCaja.sql
+-- Inicio: habilitar consulta de datos propios al personal de caja.
+SET NOCOUNT ON;
+UPDATE RP
+SET estado=1,fecha_asignacion=SYSUTCDATETIME(),fecha_retiro=NULL,
+    retirado_por_usuario_id=NULL,motivo_retiro=NULL
+FROM seg.RolPermiso RP
+INNER JOIN seg.Rol R WITH (NOLOCK) ON R.rol_id=RP.rol_id
+INNER JOIN seg.Permiso P WITH (NOLOCK) ON P.permiso_id=RP.permiso_id
+WHERE R.codigo IN ('OPERADOR_POS','POS_DEMO_BASE','POS_DEMO_FLEX','POS_DEMO_LIBRE')
+  AND P.codigo='INICIO_LISTAR' AND R.estado=1 AND P.estado=1 AND RP.estado=0;
+
+INSERT INTO seg.RolPermiso (rol_id,permiso_id,estado,fecha_asignacion,asignado_por_usuario_id)
+SELECT R.rol_id,P.permiso_id,1,SYSUTCDATETIME(),NULL
+FROM seg.Rol R WITH (NOLOCK)
+INNER JOIN seg.Permiso P WITH (NOLOCK) ON P.codigo='INICIO_LISTAR' AND P.estado=1
+WHERE R.codigo IN ('OPERADOR_POS','POS_DEMO_BASE','POS_DEMO_FLEX','POS_DEMO_LIBRE')
+  AND R.estado=1
+  AND NOT EXISTS (
+      SELECT 1 FROM seg.RolPermiso RP WITH (NOLOCK)
+      WHERE RP.rol_id=R.rol_id AND RP.permiso_id=P.permiso_id
+  );
+GO
+
+-- Catálogo consolidado: AT_doc.TipoDocumento_SalidaTecnica.sql
+-- Tipo especial en el catálogo documental existente; no se crean mensajes paralelos.
+IF NOT EXISTS (SELECT 1 FROM doc.TipoDocumento WHERE codigo='SOLICITUD_SALIDA_TECNICA')
+BEGIN
+    INSERT INTO doc.TipoDocumento(codigo, nombre, descripcion, estado)
+    VALUES ('SOLICITUD_SALIDA_TECNICA', N'Solicitud de salida técnica',
+            N'Expediente operativo E2 vinculado a correspondencia interna', 1);
+END;
+GO
+
+-- Catálogo consolidado: AT_campo.MotivoSalida_CatalogoInicial.sql
+-- Motivos adicionales de salida, independientes de usuarios y UOT.
+INSERT INTO campo.MotivoSalida (codigo, nombre, estado)
+SELECT X.codigo, X.nombre, 1
+FROM (VALUES
+    ('MONITOREO_RIEGO', N'Monitoreo de riego'),
+    ('MUESTREO_SUELO', N'Muestreo de suelo'),
+    ('CAPACITACION_CAMPO', N'Capacitación a productores'),
+    ('SEGUIMIENTO_COSECHA', N'Seguimiento de cosecha')
+) X(codigo, nombre)
+WHERE NOT EXISTS (
+    SELECT 1 FROM campo.MotivoSalida M WITH (UPDLOCK, HOLDLOCK)
+    WHERE M.codigo = X.codigo OR M.nombre = X.nombre
+);
+GO
+
+-- Catálogo consolidado: AT_config.CatalogoRecursoValor.sql
+-- Incorpora el metro al catálogo compartido sin cambiar unidades existentes.
+IF NOT EXISTS (SELECT 1 FROM config.CatalogoRecursoValor WHERE catalogo='UNIDAD_MEDIDA' AND codigo='M')
+BEGIN
+    INSERT config.CatalogoRecursoValor(catalogo,codigo,nombre,descripcion,estado)
+    VALUES('UNIDAD_MEDIDA','M',N'Metro',N'Unidad de longitud.',1);
+END;
+GO
+
+-- Concesión territorial exclusiva del módulo APAPPSS, sin administración global de usuarios.
+INSERT seg.Permiso(modulo_id,codigo,nombre,descripcion,estado,accion,es_sensible,requiere_motivo)
+SELECT modulo_id,'APAPPSS_ACCESOS_ADMINISTRAR',N'Gestionar accesos APAPPSS',N'Gestiona los permisos individuales del convenio en su UOT.',1,NULL,1,0
+FROM seg.Modulo WHERE codigo='ORGANIZACIONES' AND estado=1;
+GO
+
+-- Perfiles de arranque; se mantienen los demás roles funcionales sin crear cuentas de prueba.
+INSERT seg.Rol(codigo,nombre,descripcion,estado,requiere_segundo_factor,es_sistema)
+VALUES ('SUPERVISOR_VENTAS',N'Supervisor de ventas',N'Gestiona caja, ventas y personal comercial.',1,0,0),
+       ('SUPERVISOR_GESTION_TECNICA',N'Supervisor de gestión técnica',N'Gestiona el ámbito técnico y aprueba salidas.',1,0,0),
+       ('SUPERVISOR_ALMACEN',N'Supervisor de almacén',N'Gestiona recursos, existencias y kardex.',1,0,0);
+GO
+
+-- Los permisos de administración de roles globales no se conceden a supervisores.
+INSERT seg.RolPermiso(rol_id,permiso_id,estado,fecha_asignacion)
+SELECT R.rol_id,P.permiso_id,1,SYSUTCDATETIME()
+FROM seg.Rol R CROSS JOIN seg.Permiso P
+JOIN seg.Modulo M ON M.modulo_id=P.modulo_id AND M.estado=1
+LEFT JOIN seg.Modulo G ON G.modulo_id=M.modulo_padre_id
+WHERE R.estado=1 AND P.estado=1 AND (
+ (R.codigo='ADMINISTRADOR') OR
+ (R.codigo='SUPERVISOR_VENTAS' AND (M.codigo IN ('POS','VENTAS','CAJAS_POS','HISTORIAL_POS','PERSONAL_COMERCIAL','INICIO') OR P.codigo IN ('EMPLEADOS_LISTAR','EMPLEADOS_VER','EMPLEADOS_CREAR','EMPLEADOS_EDITAR','REFERENCIAS_LISTAR','ARCHIVOS_CREAR','ARCHIVOS_VER','ARCHIVOS_LISTAR')) AND P.codigo NOT IN ('POS_SIN_HORARIO','POS_SIN_CAJA','VENTAS_ENTREGA_TECNICA')) OR
+ (R.codigo='SUPERVISOR_GESTION_TECNICA' AND (G.codigo='GRP_TECNICA' OR M.codigo IN ('GRP_TECNICA','INICIO','EMPLEADOS','DOCS') OR P.codigo IN ('USUARIOS_LISTAR','USUARIOS_VER','ORGANIZACIONES_LISTAR','APAPPSS_ACCESOS_ADMINISTRAR','ARCHIVOS_CREAR','ARCHIVOS_VER','ARCHIVOS_LISTAR','RECURSOS_LISTAR','RECURSOS_VER','PRODUCTOS_LISTAR','PRODUCTOS_VER','REFERENCIAS_LISTAR') OR P.codigo LIKE 'APAPPSS_PREDIOS_%' OR P.codigo LIKE 'APAPPSS_PLANTAS_%' OR P.codigo IN ('APAPPSS_SOCIOS_LISTAR','APAPPSS_SOCIOS_VER'))) OR
+ (R.codigo='SUPERVISOR_ALMACEN' AND (G.codigo='GRP_RECURSOS' OR M.codigo IN ('GRP_RECURSOS','INICIO') OR P.codigo IN ('ARCHIVOS_CREAR','ARCHIVOS_VER','ARCHIVOS_LISTAR','SALIDAS_LISTAR','SALIDAS_VER','REFERENCIAS_LISTAR')))
+) AND NOT EXISTS(SELECT 1 FROM seg.RolPermiso RP WHERE RP.rol_id=R.rol_id AND RP.permiso_id=P.permiso_id);
+GO
+
+-- Perfiles de dashboard compatibles con los permisos de cada supervisor.
+INSERT config.DashboardRolElemento(rol_id,dashboard_elemento_id,visible,orden)
+SELECT R.rol_id,D.dashboard_elemento_id,1,D.orden
+FROM seg.Rol R
+JOIN seg.RolPermiso RP ON RP.rol_id=R.rol_id AND RP.estado=1
+JOIN config.DashboardElemento D ON D.permiso_id=RP.permiso_id AND D.estado=1
+WHERE R.codigo IN ('SUPERVISOR_VENTAS','SUPERVISOR_GESTION_TECNICA','SUPERVISOR_ALMACEN')
+ AND NOT EXISTS (SELECT 1 FROM config.DashboardRolElemento X WHERE X.rol_id=R.rol_id AND X.dashboard_elemento_id=D.dashboard_elemento_id);
 GO

@@ -2,21 +2,17 @@ package com.franco.desco.infrastructure.bootstrap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Sincroniza los permisos del rol administrador de sistema al iniciar DESCO.
+ * Sincroniza los permisos del rol administrador de sistema durante la instalación inicial de DESCO.
  * La autorización por UOT y los módulos de convenios inactivos se siguen
  * validando en seg.FN_Usuario_TienePermisoUOT.
  */
 @Component
-@Order(20)
-public class AdministratorAccessBootstrap implements ApplicationRunner {
+public class AdministratorAccessBootstrap {
 
     private static final Logger log =
             LoggerFactory.getLogger(AdministratorAccessBootstrap.class);
@@ -29,9 +25,8 @@ public class AdministratorAccessBootstrap implements ApplicationRunner {
         this.jdbc = jdbc;
     }
 
-    @Override
     @Transactional
-    public void run(ApplicationArguments args) {
+    public void synchronize() {
         Integer roles = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM [seg].[Rol] WHERE [codigo]=? AND [estado]=1",
                 Integer.class,
@@ -262,7 +257,7 @@ public class AdministratorAccessBootstrap implements ApplicationRunner {
                   AND P.estado=1
                 """, Integer.class, ADMIN_ROLE);
         if (pagosSocios == null || pagosSocios != 3) {
-            throw new IllegalStateException("Faltan permisos APAPPSS_PAGOS para ADMINISTRADOR. Verificar V668.");
+            throw new IllegalStateException("Faltan permisos APAPPSS_PAGOS para ADMINISTRADOR. Verificar datos base.");
         }
         log.info(
                 "[BOOTSTRAP] ADMINISTRADOR: rol nuevos={}, rol restaurados={}, UOT nuevas={}, roles UOT nuevos={}, permisos UOT nuevos={}, permisos UOT restaurados={}, APAPPSS nuevos={}, pagos socios={}",

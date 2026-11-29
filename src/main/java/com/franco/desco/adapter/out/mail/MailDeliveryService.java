@@ -13,13 +13,16 @@ import java.util.UUID;
 public class MailDeliveryService {
 
     private final JavaMailSender mailSender;
+    private final BrevoHttpClient brevo;
     private final MailProperties properties;
 
     public MailDeliveryService(
             JavaMailSender mailSender,
+            BrevoHttpClient brevo,
             MailProperties properties
     ) {
         this.mailSender = mailSender;
+        this.brevo = brevo;
         this.properties = properties;
     }
 
@@ -33,6 +36,9 @@ public class MailDeliveryService {
                     "El correo de destino es obligatorio."
             );
         }
+
+        if (brevo.disabledInProduction()) return "OMITIDO";
+        if (brevo.active()) return brevo.send(destination, email.subject(), email.plainText(), email.html());
 
         try {
             MimeMessage message =

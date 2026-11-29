@@ -1,0 +1,11 @@
+target/
+.git/
+.idea/
+.vscode/
+storage/
+data/
+.desco_backups/
+.reemplazar_backups*/
+*.log
+*.md
+.env*
