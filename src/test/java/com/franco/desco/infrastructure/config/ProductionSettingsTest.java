@@ -37,7 +37,8 @@ class ProductionSettingsTest {
         var env = new MockEnvironment().withProperty("app.database.environment", "prod")
                 .withProperty("IA_SHARED_SECRET_B64", "ignored")
                 .withProperty("app.prod.ia-secret-base64", "test-only")
-                .withProperty("app.prod.frontend-url", "http://localhost:4200");
+                .withProperty("app.prod.frontend-url", "https://www.rest-v1.win")
+                .withProperty("app.prod.cors-origins", "https://www.rest-v1.win");
         ProductionSettings.prepare(env);
         assertThat(env.getProperty("app.ia.connection.mode")).isEqualTo("external");
         assertThat(env.getProperty("app.ia.connection.secret-base64")).isEqualTo("test-only");
@@ -88,5 +89,42 @@ class ProductionSettingsTest {
         ProductionSettings.prepare(prod);
         assertThat(prod.getProperty("DESCO_BOOTSTRAP_PASSWORD")).isEqualTo("test-value");
         assertThat(prod.getProperty("DESCO_BOOTSTRAP_EMAIL_ADMIN")).isEqualTo("admin@example.com");
+    }
+
+    @Test void selectorRechazaPerfilContradictorio() {
+        var env = new MockEnvironment().withProperty("app.database.environment", "prod");
+        env.setActiveProfiles("dev");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> ProductionSettings.prepare(env))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("contradice");
+        env.setProperty("app.database.environment", "dev");
+        env.setActiveProfiles("prod");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> ProductionSettings.prepare(env))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("environment=prod");
+    }
+
+    @Test void selectorRechazaValorDesconocido() {
+        var env = new MockEnvironment().withProperty("app.database.environment", "otro");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> ProductionSettings.prepare(env))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("dev o prod");
+    }
+
+    @Test void prodRespetaUrlsConfiguradas() {
+        var env = new MockEnvironment().withProperty("app.database.environment", "prod")
+                .withProperty("app.prod.frontend-url", "https://desco.example.com")
+                .withProperty("app.prod.cors-origins", "https://desco.example.com,https://www.example.com");
+        env.setActiveProfiles("prod");
+        ProductionSettings.prepare(env);
+        assertThat(env.getProperty("app.frontend.base-url")).isEqualTo("https://desco.example.com");
+        assertThat(env.getProperty("app.cors.allowed-origins")).isEqualTo("https://desco.example.com,https://www.example.com");
+    }
+
+    @Test void propertiesUsaUnSoloSelector() throws Exception {
+        var props = new java.util.Properties();
+        try (var stream = getClass().getResourceAsStream("/application.properties")) {
+            assertThat(stream).isNotNull();
+            props.load(new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8));
+        }
+        assertThat(props.getProperty("spring.profiles.active")).isEqualTo("${app.database.environment}");
+        assertThat(props.getProperty("app.database.environment")).isIn("dev", "prod");
     }
 }

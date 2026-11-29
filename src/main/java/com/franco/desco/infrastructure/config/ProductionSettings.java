@@ -10,9 +10,21 @@ public final class ProductionSettings {
     private ProductionSettings() {}
 
     public static void prepare(ConfigurableEnvironment env) {
+        String ambiente = env.getProperty("app.database.environment", "dev").trim();
+        if (!"dev".equals(ambiente) && !"prod".equals(ambiente)) {
+            throw new IllegalStateException("app.database.environment debe ser dev o prod.");
+        }
+        // Spring resuelve el perfil desde el selector. Rechazar overrides contradictorios
+        // de IntelliJ, argumentos o propiedades externas antes de abrir la conexión JDBC.
+        boolean perfilDev = java.util.Arrays.stream(env.getActiveProfiles())
+                .anyMatch("dev"::equalsIgnoreCase);
+        if ("prod".equals(ambiente) && perfilDev) {
+            throw new IllegalStateException("El perfil dev contradice app.database.environment=prod; quite el override de spring.profiles.active.");
+        }
         if (!SmtpMode.isProductionProfile(env)) return;
-        if (!"prod".equalsIgnoreCase(env.getProperty("app.database.environment", "dev")))
-            throw new IllegalStateException("PROD requiere app.database.environment=prod");
+        if (!"prod".equals(ambiente)) {
+            throw new IllegalStateException("El perfil productivo requiere app.database.environment=prod; quite el override de spring.profiles.active.");
+        }
         boolean localTest = env.getProperty("app.prod.local-test", Boolean.class, false);
         if (localTest && (!localTestDatabase(env) || env.getProperty("RENDER", Boolean.class, false))) {
             throw new IllegalStateException("La simulación PROD exige SQL Server local y no se admite en Render.");
@@ -52,10 +64,12 @@ public final class ProductionSettings {
         // Correo/Cloudinary pueden fallar sin que Render reinicie el proceso.
         p.put("management.endpoint.health.group.readiness.include", "readinessState,db");
         p.put("management.endpoint.health.group.integrations.include", "descoIntegrations");
-        // El dominio público de Angular es fijo en PROD. La simulación local conserva localhost.
-        String frontend = localTest ? "http://localhost:4200" : "https://www.rest-v1.win";
+        // Las URLs PROD se configuran en application.properties; la simulación conserva localhost.
+        String frontend = localTest ? "http://localhost:4200"
+                : env.getProperty("app.prod.frontend-url", "https://www.rest-v1.win").strip();
         p.put("app.frontend.base-url", frontend);
-        p.put("app.cors.allowed-origins", localTest ? "http://localhost:4200,http://127.0.0.1:4200" : frontend);
+        p.put("app.cors.allowed-origins", localTest ? "http://localhost:4200,http://127.0.0.1:4200"
+                : env.getProperty("app.prod.cors-origins", frontend).strip());
         // IA: DEV/simulación local usa el archivo privado. PROD usa la clave fija
         // de demostración de application.properties, idéntica a ia_connection.ini.
         p.put("app.ia.connection.mode", localTest ? "local" : "external");

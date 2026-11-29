@@ -54,7 +54,7 @@ class PaTraceTest {
 
     @Test
     void respuestaNulaEsCompatibleConConsultasHistoricas() {
-        assertThat(PaTrace.call("org.PA_Consulta", () -> null)).isNull();
+        assertThat(PaTrace.<Object>call("org.PA_Consulta", () -> null)).isNull();
     }
 
     @Test

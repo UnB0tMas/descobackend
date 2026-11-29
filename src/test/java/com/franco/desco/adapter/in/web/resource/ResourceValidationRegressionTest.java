@@ -47,12 +47,14 @@ class ResourceValidationRegressionTest {
         assertEquals(400,result.getStatusCode().value());
         assertNotNull(result.getBody());
     }
-    @Test void assetProviderMustNotBeAPerson() {
+    @Test void assetProviderMustBePersonOrCompanyButNotBoth() {
         try(var factory=Validation.buildDefaultValidatorFactory()) {
             var validator=factory.getValidator();
-            var person=new ResourceRequests.CreateAsset(2L,1,null,"Bien",null,null,null,null,null,"PEN",13L,null,null,null);
-            var company=new ResourceRequests.CreateAsset(2L,1,null,"Bien",null,null,null,null,null,"PEN",null,7L,null,null);
-            assertFalse(validator.validate(person).isEmpty());
+            var person=new ResourceRequests.CreateAsset(2L,1,null,"Bien",null,null,null,null,null,"PEN",13L,null,null,null,null);
+            var company=new ResourceRequests.CreateAsset(2L,1,null,"Bien",null,null,null,null,null,"PEN",null,7L,null,null,null);
+            var both=new ResourceRequests.CreateAsset(2L,1,null,"Bien",null,null,null,null,null,"PEN",13L,7L,null,null,null);
+            assertTrue(validator.validate(person).isEmpty());
+            assertFalse(validator.validate(both).isEmpty());
             assertTrue(validator.validate(company).isEmpty());
         }
     }

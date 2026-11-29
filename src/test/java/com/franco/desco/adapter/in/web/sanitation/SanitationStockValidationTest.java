@@ -9,7 +9,7 @@ class SanitationStockValidationTest {
         try(var factory=Validation.buildDefaultValidatorFactory()) {
             return factory.getValidator().validate(new SanitationRequests.Treatment(null,1L,
                 Instant.now().minusSeconds(1),"Aplicar tratamiento",null,new BigDecimal("0.25"),
-                "ml/planta",null,program,total)).isEmpty();
+                "ml/planta",null,program,total,null,null,null)).isEmpty();
         }
     }
     @Test void cantidadUtilizadaEsIndependienteDeLaDosis() {
