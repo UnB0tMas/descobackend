@@ -7,6 +7,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.MDC;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.availability.AvailabilityChangeEvent;
+import org.springframework.boot.availability.ReadinessState;
+import org.springframework.context.event.EventListener;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -28,6 +31,15 @@ public class CorrelationIdFilter
     private static final String ATTRIBUTE =
             CorrelationIdFilter.class.getName()
                     + ".CORRELATION_ID";
+
+    private volatile boolean startupComplete;
+
+    @EventListener
+    public void onReadinessChange(AvailabilityChangeEvent<ReadinessState> event) {
+        if (event.getState() == ReadinessState.ACCEPTING_TRAFFIC) {
+            startupComplete = true;
+        }
+    }
 
     @Override
     protected void doFilterInternal(
@@ -51,6 +63,12 @@ public class CorrelationIdFilter
                 correlationId.toString()
         );
 
+        String uri = request.getRequestURI();
+        String method = request.getMethod();
+        boolean healthProbe = ("GET".equals(method) || "HEAD".equals(method))
+                && (request.getContextPath() + "/actuator/health/readiness").equals(uri);
+        boolean startupProbe = healthProbe && !startupComplete;
+
         long started = System.nanoTime();
         int statusOnFailure = 500;
         try (MDC.MDCCloseable ignored = MDC.putCloseable(
@@ -61,7 +79,15 @@ public class CorrelationIdFilter
             } finally {
                 long durationMs = (System.nanoTime() - started) / 1_000_000;
                 String result = statusOnFailure >= 400 ? "ERROR" : "EXITOSO";
-                if (statusOnFailure >= 500) {
+                if (healthProbe && statusOnFailure == 200) {
+                    LOG.debug(">> [HEALTH CHECK] metodo={} endpoint={} status={} "
+                                    + "duracionMs={} correlacionId={}",
+                            method, uri, statusOnFailure, durationMs, correlationId);
+                } else if (startupProbe && statusOnFailure == 503) {
+                    LOG.debug(">> [HEALTH CHECK ARRANQUE] metodo={} endpoint={} status={} "
+                                    + "duracionMs={} correlacionId={}",
+                            method, uri, statusOnFailure, durationMs, correlationId);
+                } else if (statusOnFailure >= 500) {
                     LOG.error(">> [HTTP {}] metodo={} endpoint={} status={} "
                                     + "duracionMs={} correlacionId={}",
                             result, request.getMethod(), request.getRequestURI(),
