@@ -20,12 +20,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Instala exclusivamente las cuentas y vínculos necesarios en una BD nueva. */
+/** Instala las cuentas iniciales y permite un restablecimiento explícito, único y auditado. */
 @Component
 @Order(5)
 public class InitialAccountsBootstrap implements ApplicationRunner {
     private static final Logger LOG = LoggerFactory.getLogger(InitialAccountsBootstrap.class);
     private static final String KEY = "DESCO_PROD_BASE_CUENTAS_V1";
+    private static final String RESET_PREFIX = "DESCO_RESET_CUENTAS_";
     private static final String UOT_SARA = "UOT_LEGACY_4";
     private static final String ADMIN = "ADMINISTRADOR";
     private static final String SALES = "SUPERVISOR_VENTAS";
@@ -62,23 +63,29 @@ public class InitialAccountsBootstrap implements ApplicationRunner {
         if (count == null) throw new IllegalStateException("No se pudo verificar la transacción de inicialización.");
         if (count == 0) jdbc.execute("BEGIN TRANSACTION");
         Integer lock = jdbc.queryForObject("""
+                DECLARE @descoNoCount BIT = CASE WHEN (@@OPTIONS & 512) = 512 THEN 1 ELSE 0 END;
                 SET NOCOUNT ON;
                 DECLARE @r INT;
                 EXEC @r=sys.sp_getapplock @Resource=N'DESCO:CUENTAS:V1',
                     @LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=15000,@DbPrincipal='public';
+                IF @descoNoCount = 0 SET NOCOUNT OFF;
                 SELECT @r;
                 """, Integer.class);
         if (lock == null || lock < 0) throw new IllegalStateException("No se pudo reservar la carga inicial.");
         Integer initialized = jdbc.queryForObject("""
                 SELECT COUNT(1) FROM config.CargaInicial WITH (UPDLOCK,HOLDLOCK) WHERE codigo=?
                 """, Integer.class, KEY);
-        if (initialized != null && initialized == 1) return;
+        String resetKey = requestedResetKey();
+        if (initialized != null && initialized == 1) {
+            if (resetKey != null) resetInitialPasswords(resetKey);
+            return;
+        }
         Integer existing = jdbc.queryForObject("SELECT COUNT(1) FROM seg.Usuario", Integer.class);
         if (existing == null || existing != 0) {
             throw new IllegalStateException("La carga inicial exige una base sin cuentas. No se modificó ninguna credencial.");
         }
 
-        String password = InitialBootstrapPassword.resolve(environment);
+        String password = resetKey == null ? InitialBootstrapPassword.resolve(environment) : resetPassword();
         boolean prod = SmtpMode.isProductionProfile(environment);
         if (prod && !environment.getProperty("app.smtp.enabled", Boolean.class, false)) {
             LOG.warn("[BOOTSTRAP] Correo deshabilitado. Las cuentas conservan MFA; no podrán verificar OTP por correo hasta reactivarlo.");
@@ -91,9 +98,9 @@ public class InitialAccountsBootstrap implements ApplicationRunner {
         long company = one("SELECT empresa_legacy_id FROM org.UOT WHERE uot_id=?", uot);
         long admin = 0;
         for (Account account : ACCOUNTS) {
-            String hash = encoder.encode(password);
-            if (!encoder.matches(password, hash)) throw new IllegalStateException("No se pudo generar la credencial inicial.");
-            long user = createAccount(account, hash, email(account, prod), uot, company, prod);
+            String hash = credentialHash(password);
+            long user = createAccount(account, hash, email(account, prod), uot, company,
+                    resetKey == null ? prod : resetRequiresChange(account));
             if (ADMIN.equals(account.role())) admin = user;
             if (SALES.equals(account.role())) configureSales(user, uot, admin);
             if (TECH.equals(account.role())) {
@@ -110,8 +117,145 @@ public class InitialAccountsBootstrap implements ApplicationRunner {
         for (String batch : breeds.split("(?im)^\\s*GO[ \\t]*$")) {
             if (!batch.isBlank()) jdbc.execute(batch);
         }
-        jdbc.update("INSERT config.CargaInicial(codigo) VALUES (?)", KEY);
+        requireOne("INSERT config.CargaInicial(codigo) VALUES (?);", "No se pudo registrar la carga inicial.", KEY);
+        if (resetKey != null) {
+            // En una BD nueva la clave solicitada ya se utilizó al crear las cuentas.
+            requireOne("INSERT config.CargaInicial(codigo) VALUES (?);", "No se pudo registrar el restablecimiento.", resetKey);
+            LOG.info("[BOOTSTRAP] Clave de recuperación aplicada en instalación nueva: {}.", resetKey);
+        }
         LOG.info("[BOOTSTRAP] Inicialización de cuentas y accesos completada: {} cuentas.", ACCOUNTS.size());
+    }
+
+    /** El identificador se consume por BD, no por proceso ni por perfil. */
+    private String requestedResetKey() {
+        if (!environment.getProperty("app.bootstrap.reset-passwords", Boolean.class, false)) return null;
+        String id = environment.getProperty("app.bootstrap.reset-id", "").trim();
+        if (!id.matches("[A-Za-z0-9_-]{1,48}")) {
+            throw new IllegalStateException("Configure app.bootstrap.reset-id (1 a 48 caracteres alfanuméricos, guion o subrayado).");
+        }
+        return RESET_PREFIX + id.toUpperCase(Locale.ROOT);
+    }
+
+    private String resetPassword() {
+        String value = environment.getProperty("app.bootstrap.reset-password", "");
+        if (value.length() < 12 || value.length() > 128 || value.isBlank()
+                || !value.equals(value.strip()) || value.chars().anyMatch(Character::isISOControl)
+                || !value.chars().anyMatch(Character::isUpperCase)
+                || !value.chars().anyMatch(Character::isLowerCase)
+                || !value.chars().anyMatch(Character::isDigit)
+                || !value.chars().anyMatch(c -> !Character.isLetterOrDigit(c) && !Character.isWhitespace(c))) {
+            throw new IllegalStateException("Configure app.bootstrap.reset-password: 12 a 128 caracteres, mayúscula, minúscula, número y símbolo.");
+        }
+        return value;
+    }
+
+    private String credentialHash(String password) {
+        String hash = encoder.encode(password);
+        if (!encoder.matches(password, hash)) throw new IllegalStateException("No se pudo generar la credencial.");
+        return hash;
+    }
+
+    private boolean resetRequiresChange(Account account) {
+        return !ADMIN.equals(account.role())
+                || environment.getProperty("app.bootstrap.reset-admin-requires-change", Boolean.class, true);
+    }
+
+    private void resetInitialPasswords(String resetKey) {
+        Integer applied = jdbc.queryForObject("""
+                SELECT COUNT(1) FROM config.CargaInicial WITH (UPDLOCK,HOLDLOCK) WHERE codigo=?
+                """, Integer.class, resetKey);
+        if (applied != null && applied == 1) {
+            LOG.info("[BOOTSTRAP] Restablecimiento {} ya aplicado en esta BD; no se cambian credenciales.", resetKey);
+            return;
+        }
+        String password = resetPassword();
+        // Resolver primero todas las identidades originales; nunca tocar una cuenta homónima,
+        // retirada, deshabilitada o pendiente de validación.
+        List<Long> users = new java.util.ArrayList<>(ACCOUNTS.size());
+        for (Account account : ACCOUNTS) {
+            users.add(one("""
+                    SELECT U.usuario_id
+                    FROM seg.Usuario U WITH (UPDLOCK,HOLDLOCK)
+                    JOIN org.Persona P ON P.persona_id=U.persona_id
+                    WHERE U.nombre_usuario=? AND P.tipo_documento='OTRO' AND P.numero_documento=?
+                      AND U.estado=1 AND U.estado_cuenta IN ('ACTIVA','BLOQUEADA')
+                    """, account.login(), account.document()));
+        }
+        for (int i = 0; i < users.size(); i++) {
+            long user = users.get(i);
+            String hash = credentialHash(password);
+            boolean requiresChange = resetRequiresChange(ACCOUNTS.get(i));
+            // Conservar el historial como en el flujo ordinario de restablecimiento.
+            jdbc.update("""
+                    INSERT seg.HistorialPassword(usuario_id,password_hash,fecha_desde,fecha_hasta,motivo,estado)
+                    SELECT U.usuario_id,U.password_hash,COALESCE(U.fecha_cambio_password,U.fecha_creacion),
+                           SYSUTCDATETIME(),N'Versión anterior al restablecimiento de instalación.',0
+                    FROM seg.Usuario U WHERE U.usuario_id=?
+                      AND NOT EXISTS (SELECT 1 FROM seg.HistorialPassword H WITH (UPDLOCK,HOLDLOCK)
+                                      WHERE H.usuario_id=U.usuario_id AND H.estado=1 AND H.fecha_hasta IS NULL)
+                    """, user);
+            jdbc.update("""
+                    UPDATE seg.HistorialPassword SET fecha_hasta=SYSUTCDATETIME(),estado=0
+                    WHERE usuario_id=? AND estado=1 AND fecha_hasta IS NULL
+                    """, user);
+            requireOne("""
+                    INSERT seg.HistorialPassword(usuario_id,password_hash,fecha_desde,motivo,estado)
+                    VALUES (?,?,SYSUTCDATETIME(),N'Restablecimiento de instalación.',1);
+                    """, "No se pudo registrar el historial de contraseña.", user, hash);
+            requireOne("""
+                    UPDATE seg.Usuario SET password_hash=?,fecha_cambio_password=SYSUTCDATETIME(),
+                        requiere_cambio_password=?,intentos_fallidos=0,fecha_ultimo_intento_fallido=NULL,
+                        bloqueado_hasta=NULL,estado_cuenta='ACTIVA'
+                    WHERE usuario_id=? AND estado=1 AND estado_cuenta IN ('ACTIVA','BLOQUEADA');
+                    """, "No se pudo actualizar la cuenta inicial.", hash, requiresChange, user);
+            // No cambiar roles, MFA, correos ni permisos. Invalidar códigos anteriores.
+            jdbc.update("""
+                    UPDATE seg.CodigoUnSoloUso SET fecha_invalidacion=SYSUTCDATETIME(),estado=0
+                    WHERE usuario_id=? AND estado=1 AND fecha_uso IS NULL AND fecha_invalidacion IS NULL
+                    """, user);
+            Integer revoked = jdbc.queryForObject("""
+                    DECLARE @descoNoCount BIT = CASE WHEN (@@OPTIONS & 512) = 512 THEN 1 ELSE 0 END;
+                    SET NOCOUNT ON;
+                    DECLARE @cantidad INT, @ok BIT;
+                    EXEC seg.PA_Seguridad_Upd_RevocarSesionesUsuario
+                         @nUsuarioId=?, @cMotivo=N'Restablecimiento de instalación.',
+                         @nSesionExcluirId=NULL, @bIncrementarTokenVersion=1,
+                         @nCantidadSesionesRevocadas=@cantidad OUTPUT, @bResultado=@ok OUTPUT;
+                    IF @descoNoCount = 0 SET NOCOUNT OFF;
+                    SELECT CONVERT(INT,ISNULL(@ok,0));
+                    """, Integer.class, user);
+            if (!Integer.valueOf(1).equals(revoked)) throw new IllegalStateException("No se pudieron revocar las sesiones previas.");
+            Integer audited = jdbc.queryForObject("""
+                    DECLARE @descoNoCount BIT = CASE WHEN (@@OPTIONS & 512) = 512 THEN 1 ELSE 0 END;
+                    SET NOCOUNT ON;
+                    DECLARE @id BIGINT, @ok BIT, @motivo NVARCHAR(500)=?;
+                    EXEC auditoria.PA_Auditoria_Ins_Evento
+                         @nUsuarioId=NULL, @cAccion='RESTABLECER_PASSWORD', @cEsquemaEntidad=N'seg',
+                         @cNombreEntidad=N'Usuario', @cIdentificador=?, @cMotivo=@motivo,
+                         @cResultado='EXITOSO', @nAuditoriaEventoId=@id OUTPUT, @bResultado=@ok OUTPUT;
+                    IF @descoNoCount = 0 SET NOCOUNT OFF;
+                    SELECT CONVERT(INT,ISNULL(@ok,0));
+                    """, Integer.class, "Restablecimiento de instalación: " + resetKey, Long.toString(user));
+            if (!Integer.valueOf(1).equals(audited)) throw new IllegalStateException("No se pudo registrar la auditoría de recuperación.");
+        }
+        requireOne("INSERT config.CargaInicial(codigo) VALUES (?);", "No se pudo registrar el restablecimiento.", resetKey);
+        LOG.info("[BOOTSTRAP] Restablecimiento {} aplicado a {} cuentas.", resetKey, users.size());
+    }
+
+    // @@ROWCOUNT es independiente del conteo de actualización enviado por JDBC.
+    private void requireOne(String sql, String message, Object... params) {
+        Integer affected = jdbc.queryForObject("""
+                DECLARE @descoNoCount BIT = CASE WHEN (@@OPTIONS & 512) = 512 THEN 1 ELSE 0 END;
+                SET NOCOUNT ON;
+                """ + sql + """
+
+                DECLARE @descoAffected INT = @@ROWCOUNT;
+                IF @descoNoCount = 0 SET NOCOUNT OFF;
+                SELECT @descoAffected;
+                """, Integer.class, params);
+        if (!Integer.valueOf(1).equals(affected)) {
+            throw new IllegalStateException(message + " Filas afectadas: " + affected);
+        }
     }
 
     private String email(Account account, boolean prod) {
@@ -129,7 +273,7 @@ public class InitialAccountsBootstrap implements ApplicationRunner {
         return values.getFirst();
     }
 
-    private long createAccount(Account a, String hash, String email, long uot, long company, boolean prod) {
+    private long createAccount(Account a, String hash, String email, long uot, long company, boolean requiresChange) {
         long role = one("SELECT rol_id FROM seg.Rol WHERE codigo=? AND estado=1", a.role());
         long area = one("SELECT area_id FROM org.Area WHERE codigo=? AND uot_id=? AND estado=1", a.area(), uot);
         jdbc.update("""
@@ -162,7 +306,7 @@ public class InitialAccountsBootstrap implements ApplicationRunner {
                 INSERT seg.Usuario(persona_id,nombre_usuario,password_hash,estado,estado_cuenta,
                     requiere_cambio_password,segundo_factor_habilitado,omitir_segundo_factor_pruebas,fecha_cambio_password)
                 VALUES (?,?,?,1,'ACTIVA',?, ?,0,SYSUTCDATETIME())
-                """, person, a.login(), hash, prod, ADMIN.equals(a.role()));
+                """, person, a.login(), hash, requiresChange, ADMIN.equals(a.role()));
         long user = one("SELECT usuario_id FROM seg.Usuario WHERE nombre_usuario=? AND persona_id=?", a.login(), person);
         // Los triggers vigentes sincronizan UsuarioUOT y UsuarioUOTRol. El respaldo es idempotente.
         jdbc.update("""
