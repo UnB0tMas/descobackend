@@ -52,13 +52,14 @@ public final class ProductionSettings {
         // Correo/Cloudinary pueden fallar sin que Render reinicie el proceso.
         p.put("management.endpoint.health.group.readiness.include", "readinessState,db");
         p.put("management.endpoint.health.group.integrations.include", "descoIntegrations");
-        String frontend = env.getProperty("app.prod.frontend-url", "").trim();
-        String cors = env.getProperty("app.prod.cors-origins", "").trim();
-        if (!frontend.isEmpty()) p.put("app.frontend.base-url", frontend);
-        if (!cors.isEmpty()) p.put("app.cors.allowed-origins", cors);
-        // IA: nunca regenerar una clave efímera en Render.
+        // El dominio público de Angular es fijo en PROD. La simulación local conserva localhost.
+        String frontend = localTest ? "http://localhost:4200" : "https://www.rest-v1.win";
+        p.put("app.frontend.base-url", frontend);
+        p.put("app.cors.allowed-origins", localTest ? "http://localhost:4200,http://127.0.0.1:4200" : frontend);
+        // IA: DEV/simulación local usa el archivo privado. PROD usa la clave fija
+        // de demostración de application.properties, idéntica a ia_connection.ini.
         p.put("app.ia.connection.mode", localTest ? "local" : "external");
-        if (!localTest) p.put("app.ia.connection.secret-base64", env.getProperty("app.prod.ia-secret-base64", ""));
+        p.put("app.ia.connection.secret-base64", localTest ? "" : env.getProperty("app.prod.ia-secret-base64", "").strip());
         if (!localTest) {
             // Credenciales iniciales exclusivas de PROD: DEV no hereda estos valores.
             String password = env.getProperty("app.prod.bootstrap.password", "").trim();

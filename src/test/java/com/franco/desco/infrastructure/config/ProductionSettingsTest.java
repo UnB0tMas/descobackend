@@ -33,6 +33,26 @@ class ProductionSettingsTest {
         assertThat(SmtpMode.from(env).devAutoVerifyOtp()).isFalse();
     }
 
+    @Test void prodIaMatchesPythonAndPublicFrontend() {
+        var env = new MockEnvironment().withProperty("app.database.environment", "prod")
+                .withProperty("IA_SHARED_SECRET_B64", "ignored")
+                .withProperty("app.prod.ia-secret-base64", "test-only")
+                .withProperty("app.prod.frontend-url", "http://localhost:4200");
+        ProductionSettings.prepare(env);
+        assertThat(env.getProperty("app.ia.connection.mode")).isEqualTo("external");
+        assertThat(env.getProperty("app.ia.connection.secret-base64")).isEqualTo("test-only");
+        assertThat(env.getProperty("app.frontend.base-url")).isEqualTo("https://www.rest-v1.win");
+        assertThat(env.getProperty("app.cors.allowed-origins")).isEqualTo("https://www.rest-v1.win");
+    }
+
+    @Test void prodIaDoesNotUseEnvironmentAsFallback() {
+        var env = new MockEnvironment().withProperty("app.database.environment", "prod")
+                .withProperty("IA_SHARED_SECRET_B64", "ignored");
+        ProductionSettings.prepare(env);
+        assertThat(env.getProperty("app.ia.connection.secret-base64")).isEmpty();
+        assertThat(env.getProperty("app.ia.connection.mode")).isEqualTo("external");
+    }
+
     @Test void prodLocalUsesLocalIaAndKeepsRealOtp() {
         var env=new MockEnvironment().withProperty("app.database.environment","prod")
                 .withProperty("app.prod.local-test","true")
@@ -41,6 +61,7 @@ class ProductionSettingsTest {
         ProductionSettings.prepare(env);
         assertThat(env.getProperty("server.address")).isEqualTo("127.0.0.1");
         assertThat(env.getProperty("app.ia.connection.mode")).isEqualTo("local");
+        assertThat(env.getProperty("app.cors.allowed-origins")).isEqualTo("http://localhost:4200,http://127.0.0.1:4200");
         assertThat(env.getProperty("DESCO_BOOTSTRAP_EMAIL_ADMIN")).isEqualTo("admin@example.com");
         assertThat(env.getProperty("app.cloudinary.enabled",Boolean.class)).isTrue();
         assertThat(SmtpMode.from(env).devAutoVerifyOtp()).isFalse();
