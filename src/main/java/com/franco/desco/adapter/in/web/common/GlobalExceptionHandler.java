@@ -156,6 +156,15 @@ public class GlobalExceptionHandler {
             );
         }
 
+        if (exception.databaseErrorCode() == 208) {
+            return error(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "ERROR_CONFIGURACION_BD",
+                    "No se pudo completar la operación. Contacte a soporte.",
+                    request
+            );
+        }
+
         if (exception.retryable()) {
             return error(
                     HttpStatus.SERVICE_UNAVAILABLE,
