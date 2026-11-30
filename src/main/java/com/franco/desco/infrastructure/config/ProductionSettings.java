@@ -45,14 +45,15 @@ public final class ProductionSettings {
         // En PROD se valida únicamente cuando hay una clave de AbstractAPI configurada.
         boolean emailValidationEnabled = !env.getProperty("app.email-validation.api-key", "").isBlank();
         p.put("app.email-validation.enabled", Boolean.toString(emailValidationEnabled));
-        // El flag de Docker controla todos los transportes de Brevo. Nunca habilita OTP interno.
-        boolean brevoEnabled = env.getProperty("app.brevo.enabled", Boolean.class, true);
+        // El flag de Docker controla todos los transportes de Brevo. El modo de login sin correo es exclusivo de PROD.
+        boolean brevoEnabled = env.getProperty("app.brevo.enabled", Boolean.class, false);
         boolean cloudEnabled = env.getProperty("app.cloudinary.enabled", Boolean.class, true);
         p.put("app.brevo.enabled", brevoEnabled);
         p.put("app.cloudinary.enabled", cloudEnabled);
         p.put("app.smtp.enabled", brevoEnabled);
         if (!brevoEnabled) p.put("app.notifications.worker-enabled", false);
         p.put("app.smtp.dev-auto-verify-otp", "false");
+        p.put("app.prod.skip-email-otp", !brevoEnabled && env.getProperty("app.prod.skip-email-otp", Boolean.class, true));
         p.put("desco.demo.pos.enabled", "false");
         p.put("spring.mail.host", env.getProperty("app.brevo.smtp-host", "smtp-relay.brevo.com"));
         p.put("spring.mail.port", env.getProperty("app.brevo.smtp-port", "2525"));

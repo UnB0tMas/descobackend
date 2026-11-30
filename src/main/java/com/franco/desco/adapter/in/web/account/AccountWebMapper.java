@@ -20,7 +20,7 @@ public class AccountWebMapper {
     }
 
     public AccountCommands.RequestEmailChange command(AccountRequests.RequestEmailChange request) {
-        return new AccountCommands.RequestEmailChange(request.nuevoCorreo());
+        return new AccountCommands.RequestEmailChange(request.nuevoCorreo(), request.passwordActual());
     }
 
     public AccountCommands.ConfirmEmailChange command(AccountRequests.ConfirmEmailChange request) {

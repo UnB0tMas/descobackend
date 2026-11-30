@@ -138,7 +138,8 @@ public class ApplicationBeanConfig {
                 notificationPort,
                 accessTokenPort,
                 smtpMode.enabled(),
-                smtpMode.devAutoVerifyOtp()
+                smtpMode.devAutoVerifyOtp(),
+                smtpMode.prodSkipEmailOtp()
         );
     }
 
@@ -191,6 +192,7 @@ public class ApplicationBeanConfig {
                 securityMailPort,
                 securityNotificationPort,
                 smtpMode.enabled(),
+                smtpMode.prodSkipEmailOtp(),
                 emailValidation
         );
     }

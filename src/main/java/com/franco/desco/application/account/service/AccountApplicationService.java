@@ -22,6 +22,7 @@ public final class AccountApplicationService implements AccountUseCase {
     private final SecurityMailPort mail;
     private final SecurityNotificationPort notifications;
     private final boolean smtpEnabled;
+    private final boolean prodSkipEmailOtp;
     private final EmailValidationService emailValidation;
 
     public AccountApplicationService(
@@ -31,6 +32,7 @@ public final class AccountApplicationService implements AccountUseCase {
             SecurityMailPort mail,
             SecurityNotificationPort notifications,
             boolean smtpEnabled,
+            boolean prodSkipEmailOtp,
             EmailValidationService emailValidation
     ) {
         this.persistence = persistence;
@@ -39,6 +41,7 @@ public final class AccountApplicationService implements AccountUseCase {
         this.mail = mail;
         this.notifications = notifications;
         this.smtpEnabled = smtpEnabled;
+        this.prodSkipEmailOtp = prodSkipEmailOtp;
         this.emailValidation = emailValidation;
     }
 
@@ -124,9 +127,23 @@ public final class AccountApplicationService implements AccountUseCase {
 
     @Override
     public AppResult<Void> requestEmailChange(RequestEmailChange command, SessionIdentity identity, RequestMetadata metadata) {
-        if (!smtpEnabled) {
+        boolean skipOtp = !smtpEnabled && prodSkipEmailOtp;
+        if (!smtpEnabled && !skipOtp) {
             return AppResult.error(AppStatus.SERVICE_UNAVAILABLE,
                     "CORREO_DESHABILITADO", "No se puede cambiar el correo mientras SMTP esté deshabilitado.");
+        }
+        if (skipOtp) {
+            // La sesión y la contraseña actual sustituyen la interacción con el OTP.
+            // El PA mantiene las comprobaciones de autorización y unicidad.
+            if (command.passwordActual() == null || command.passwordActual().isBlank()) {
+                return AppResult.error(AppStatus.BAD_REQUEST, "PASSWORD_ACTUAL_REQUERIDO",
+                        "Ingrese su contraseña actual para actualizar el correo sin código.");
+            }
+            PersistenceResult<String> current = persistence.currentPasswordHash(identity, metadata);
+            if (!current.exitoso() || current.datos() == null
+                    || !passwordHash.matches(command.passwordActual(), current.datos())) {
+                return AppResult.error(AppStatus.BAD_REQUEST, "PASSWORD_ACTUAL_NO_VALIDO", "La contraseña actual no es válida.");
+            }
         }
         if (command.nuevoCorreo() == null || command.nuevoCorreo().isBlank()) {
             return AppResult.error(AppStatus.BAD_REQUEST, "CORREO_NO_VALIDO", "Ingrese el nuevo correo de seguridad.");
@@ -148,6 +165,21 @@ public final class AccountApplicationService implements AccountUseCase {
         }
 
         AccountModels.EmailChangeIssue issue = result.datos();
+        if (skipOtp) {
+            if (issue == null || !issue.debeEnviar() || issue.codigoUnSoloUsoId() == null) {
+                return AppResult.error(AppStatus.BAD_REQUEST, "CAMBIO_CORREO_NO_COMPLETADO",
+                        "No se pudo iniciar una confirmación nueva. Reintente el cambio.");
+            }
+            if (issue.notificacionSeguridadId() != null) {
+                notifications.markResult(issue.notificacionSeguridadId(), "CANCELADO", null);
+            }
+            PersistenceResult<Void> confirmed = persistence.confirmEmailChange(identity, metadata, generated.hmacHex());
+            if (!confirmed.exitoso()) {
+                return ApplicationResults.ok(confirmed, "CORREO_ACTUALIZADO", "CORREO_NO_ACTUALIZADO", AppStatus.BAD_REQUEST);
+            }
+            return AppResult.ok("CORREO_ACTUALIZADO_SIN_OTP",
+                    "Correo actualizado sin envío de código. No se comprobó la posesión del buzón.", null);
+        }
         if (issue != null && issue.debeEnviar() && issue.correoDestino() != null) {
             try {
                 mail.sendEmailChangeCode(issue.correoDestino(), generated.code());
@@ -171,6 +203,10 @@ public final class AccountApplicationService implements AccountUseCase {
 
     @Override
     public AppResult<Void> confirmEmailChange(ConfirmEmailChange command, SessionIdentity identity, RequestMetadata metadata) {
+        if (!smtpEnabled && prodSkipEmailOtp) {
+            return AppResult.error(AppStatus.BAD_REQUEST, "CORREO_DESHABILITADO",
+                    "Vuelva a solicitar el cambio con su contraseña actual; no se requiere código.");
+        }
         if (command.codigo() == null || command.codigo().isBlank()) {
             return AppResult.error(AppStatus.BAD_REQUEST, "CODIGO_NO_VALIDO", "Ingrese el código de confirmación.");
         }

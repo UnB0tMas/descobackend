@@ -8,7 +8,7 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-public record SmtpMode(boolean enabled, boolean devAutoVerifyOtp) {
+public record SmtpMode(boolean enabled, boolean devAutoVerifyOtp, boolean prodSkipEmailOtp) {
     private static final Logger LOG = LoggerFactory.getLogger(SmtpMode.class);
     private static final Pattern LOCAL_SQL_SERVER = Pattern.compile(
             "^jdbc:sqlserver://(?:localhost|127\\.0\\.0\\.1)(?::[0-9]+)?(?:;|$)",
@@ -28,7 +28,7 @@ public record SmtpMode(boolean enabled, boolean devAutoVerifyOtp) {
             LOG.info("[AUTH CONFIG] perfiles={}, smtp.enabled=true, otp.verificacionInternaDev=false; "
                     + "modo=OTP_POR_CORREO (requiere reinicio si cambio el properties)",
                     Arrays.toString(environment.getActiveProfiles()));
-            return new SmtpMode(true, false);
+            return new SmtpMode(true, false, false);
         }
 
         if (requested && !automaticLocalVerification) {
@@ -38,6 +38,13 @@ public record SmtpMode(boolean enabled, boolean devAutoVerifyOtp) {
         }
 
         boolean internal = automaticLocalVerification || requested;
+        boolean prodSkip = production
+                && "prod".equalsIgnoreCase(environment.getProperty("app.database.environment", "dev").trim())
+                && readBoolean(environment, "app.prod.skip-email-otp", false);
+        if (prodSkip) {
+            LOG.warn("[AUTH CONFIG] PROD sin correo: segundo factor por correo omitido tras contraseña válida. MFA por correo no protege el acceso.");
+            return new SmtpMode(false, false, true);
+        }
         LOG.info("[AUTH CONFIG] perfiles={}, smtp.enabled=false, otp.verificacionInternaDev={}; "
                 + "modo={} (requiere reinicio si cambio el properties)",
                 Arrays.toString(environment.getActiveProfiles()), internal,
@@ -47,7 +54,7 @@ public record SmtpMode(boolean enabled, boolean devAutoVerifyOtp) {
                     + "La verificacion interna solo funciona con DESCO_DB, DESCO_DBv2, DESCO_DB_dev o DESCO_DB_dev2 en SQL Server local "
                     + "y server.address=127.0.0.1; no se omitira MFA en servidores publicos.");
         }
-        return new SmtpMode(enabled, internal);
+        return new SmtpMode(enabled, internal, false);
     }
 
     public static boolean isProductionProfile(Environment environment) {

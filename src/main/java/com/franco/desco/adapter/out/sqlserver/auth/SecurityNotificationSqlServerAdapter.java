@@ -87,7 +87,7 @@ public class SecurityNotificationSqlServerAdapter
         String state =
                 "ENVIADO".equalsIgnoreCase(result)
                         ? "ENVIADO"
-                        : "FALLIDO";
+                        : "CANCELADO".equalsIgnoreCase(result) ? "CANCELADO" : "FALLIDO";
 
         Map<String, Object> payload =
                 new LinkedHashMap<>();

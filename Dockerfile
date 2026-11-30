@@ -12,7 +12,7 @@ COPY --from=build /app.jar /app/app.jar
 RUN chown -R desco:desco /app
 USER desco
 EXPOSE 8080
-# PROD siempre: SQL remoto, Brevo, Cloudinary y servicios externos.
-# app.brevo.enabled=false desactiva correo (no permite omitir MFA en PROD).
+# PROD: SQL remoto y servicios externos; correo deshabilitado.
+# Sin correo, el login con contraseña válida usa el modo interno de OTP de PROD.
 # app.cloudinary.enabled=false omite almacenamiento, sin caer a disco local.
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60.0", "-Djava.awt.headless=true", "-jar", "/app/app.jar", "--app.database.environment=prod", "--app.brevo.enabled=true", "--app.cloudinary.enabled=true", "--app.prod.local-test=false", "--spring.flyway.enabled=true", "--app.notifications.worker-enabled=true"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60.0", "-Djava.awt.headless=true", "-jar", "/app/app.jar", "--app.database.environment=prod", "--app.brevo.enabled=false", "--app.cloudinary.enabled=true", "--app.prod.local-test=false", "--spring.flyway.enabled=true", "--app.notifications.worker-enabled=false"]

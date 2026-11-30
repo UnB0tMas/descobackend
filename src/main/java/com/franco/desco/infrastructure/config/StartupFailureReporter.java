@@ -37,7 +37,7 @@ public final class StartupFailureReporter implements ApplicationListener<Applica
     }
 
     private static boolean enabled(Environment env) {
-        return SmtpMode.isProductionProfile(env) && env.getProperty("app.brevo.enabled", Boolean.class, true);
+        return SmtpMode.isProductionProfile(env) && env.getProperty("app.brevo.enabled", Boolean.class, false);
     }
 
     private static void notifyFailure(Environment env, Throwable failure) {

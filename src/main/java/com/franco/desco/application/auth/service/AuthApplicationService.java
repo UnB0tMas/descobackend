@@ -42,6 +42,7 @@ public final class AuthApplicationService implements AuthUseCase {
     private final AccessTokenPort accessTokenPort;
     private final boolean smtpEnabled;
     private final boolean devAutoVerifyOtp;
+    private final boolean prodSkipEmailOtp;
 
     public AuthApplicationService(
             AuthPersistencePort authPersistence,
@@ -53,7 +54,8 @@ public final class AuthApplicationService implements AuthUseCase {
             SecurityNotificationPort notificationPort,
             AccessTokenPort accessTokenPort,
             boolean smtpEnabled,
-            boolean devAutoVerifyOtp
+            boolean devAutoVerifyOtp,
+            boolean prodSkipEmailOtp
     ) {
         this.authPersistence = authPersistence;
         this.passwordHash = passwordHash;
@@ -65,6 +67,7 @@ public final class AuthApplicationService implements AuthUseCase {
         this.accessTokenPort = accessTokenPort;
         this.smtpEnabled = smtpEnabled;
         this.devAutoVerifyOtp = devAutoVerifyOtp;
+        this.prodSkipEmailOtp = prodSkipEmailOtp;
     }
 
     @Override
@@ -279,7 +282,11 @@ public final class AuthApplicationService implements AuthUseCase {
             RequestEmailVerificationCommand command,
             RequestMetadata metadata
     ) {
-        // Endpoint público: nunca auto-verificar un correo por nombre de usuario.
+        // Un endpoint público no puede acreditar identidad por nombre de usuario.
+        if (!smtpEnabled && prodSkipEmailOtp) {
+            return AppResult.error(AppStatus.SERVICE_UNAVAILABLE, "CORREO_DESHABILITADO",
+                    "Inicie sesión con su contraseña para continuar sin código de correo.");
+        }
         if (!smtpEnabled) {
             return AppResult.ok("VALIDACION_SOLICITADA", GENERIC_EMAIL_VERIFICATION_MESSAGE, null);
         }
@@ -331,6 +338,10 @@ public final class AuthApplicationService implements AuthUseCase {
             ConfirmEmailCommand command,
             RequestMetadata metadata
     ) {
+        if (!smtpEnabled && prodSkipEmailOtp) {
+            return AppResult.error(AppStatus.SERVICE_UNAVAILABLE, "CORREO_DESHABILITADO",
+                    "Inicie sesión con su contraseña para continuar sin código de correo.");
+        }
         Long resolvedUserId = command.usuarioId();
 
         if (resolvedUserId == null
@@ -390,7 +401,11 @@ public final class AuthApplicationService implements AuthUseCase {
             PasswordRecoveryCommand command,
             RequestMetadata metadata
     ) {
-        // Mantener respuesta genérica: no emitir OTP recuperables sin canal de entrega.
+        // No se puede recuperar una contraseña sin una prueba independiente de identidad.
+        if (!smtpEnabled && prodSkipEmailOtp) {
+            return AppResult.error(AppStatus.SERVICE_UNAVAILABLE, "RECUPERACION_CORREO_DESHABILITADA",
+                    "La recuperación por correo está deshabilitada. Contacte al administrador autorizado.");
+        }
         if (!smtpEnabled) {
             return AppResult.ok("RECUPERACION_SOLICITADA", GENERIC_RECOVERY_MESSAGE, null);
         }
@@ -510,6 +525,10 @@ public final class AuthApplicationService implements AuthUseCase {
             PasswordResetCommand command,
             RequestMetadata metadata
     ) {
+        if (!smtpEnabled && prodSkipEmailOtp) {
+            return AppResult.error(AppStatus.SERVICE_UNAVAILABLE, "RECUPERACION_CORREO_DESHABILITADA",
+                    "La recuperación por correo está deshabilitada. Contacte al administrador autorizado.");
+        }
         /*
          * Esta comprobación es una validación de contrato porque el password
          * en claro no debe enviarse a SQL Server.
@@ -779,7 +798,7 @@ public final class AuthApplicationService implements AuthUseCase {
             UUID correlationId,
             RequestMetadata metadata
     ) {
-        if (!smtpEnabled && !devAutoVerifyOtp) {
+        if (!smtpEnabled && !devAutoVerifyOtp && !prodSkipEmailOtp) {
             return AppResult.error(AppStatus.SERVICE_UNAVAILABLE,
                     "CORREO_DESHABILITADO", "La verificación de correo requiere un canal de entrega disponible.");
         }
@@ -815,7 +834,7 @@ public final class AuthApplicationService implements AuthUseCase {
         }
 
         if (!smtpEnabled) {
-            // SOLO DESARROLLO, después de una contraseña validada por login().
+            // Modo interno explícito, únicamente después de una contraseña validada por login().
             // Se valida el hash real contra el PA; jamás se envía OTP al navegador.
             if (!issue.debeEnviar() || issue.codigoUnSoloUsoId() == null) {
                 return AppResult.error(AppStatus.BAD_REQUEST,
@@ -826,12 +845,20 @@ public final class AuthApplicationService implements AuthUseCase {
             verification.put("codigoHmacHex", otp.hmacHex());
             verification.put("ip", metadata.ip());
             verification.put("correlacionId", correlationId);
+            if (prodSkipEmailOtp) {
+                markNotificationResultSafely(issue.notificacionSeguridadId(), "CANCELADO", null,
+                        "VALIDACION_CORREO_OMITIDA_PROD", correlationId);
+            }
             AuthPersistencePort.ProcedureResult verified = authPersistence.verifyEmail(verification);
             if (!verified.exitoso()) {
                 return AppResult.error(AppStatus.UNAUTHORIZED,
                         "VALIDACION_CORREO_NO_COMPLETADA", "La validación interna no pudo completarse.");
             }
-            log.warn("[AUTH] DEV correo validado por PA sin envío SMTP correlationId={}", correlationId);
+            if (prodSkipEmailOtp) {
+                log.warn("[AUTH] PROD validación interna de correo sin prueba de posesión correlationId={}", correlationId);
+            } else {
+                log.warn("[AUTH] DEV correo validado por PA sin envío SMTP correlationId={}", correlationId);
+            }
             // Volver a consultar la decisión del PA: el administrador puede requerir 2FA.
             LoginDecision next = authPersistence.registerCredentialResult(
                     loginDecisionPayload(userId, username, true,
@@ -889,7 +916,7 @@ public final class AuthApplicationService implements AuthUseCase {
             UUID correlationId,
             RequestMetadata metadata
     ) {
-        if (!smtpEnabled && !devAutoVerifyOtp) {
+        if (!smtpEnabled && !devAutoVerifyOtp && !prodSkipEmailOtp) {
             return AppResult.error(AppStatus.SERVICE_UNAVAILABLE,
                     "CORREO_DESHABILITADO", "El segundo factor requiere un canal de entrega disponible.");
         }
@@ -928,7 +955,15 @@ public final class AuthApplicationService implements AuthUseCase {
                 return AppResult.error(AppStatus.BAD_REQUEST,
                         "OTP_DESARROLLO_NO_EMITIDO", "No se pudo emitir un código nuevo. Reintente el inicio de sesión.");
             }
-            log.warn("[AUTH] DEV 2FA validado internamente por PA correlationId={}", correlationId);
+            if (prodSkipEmailOtp) {
+                // Solo desde login(), con contraseña válida y decisión exitosa del PA.
+                // Cancelar la notificación del OTP interno: no debe salir al reactivar el transporte.
+                markNotificationResultSafely(issue.notificacionSeguridadId(), "CANCELADO",
+                        null, "SEGUNDO_FACTOR_OMITIDO_PROD", correlationId);
+                log.warn("[AUTH] PROD OTP por correo omitido; validación interna del PA, sin MFA real correlationId={}", correlationId);
+            } else {
+                log.warn("[AUTH] DEV 2FA validado internamente por PA correlationId={}", correlationId);
+            }
             // Misma operación del PA que al ingresar el OTP manualmente, sin mostrarlo.
             return verifyTwoFactor(
                     new VerifyTwoFactorCommand(userId, otp.code(), correlationId), metadata);

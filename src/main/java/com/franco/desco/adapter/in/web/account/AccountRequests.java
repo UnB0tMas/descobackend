@@ -27,7 +27,8 @@ public final class AccountRequests {
 
     @Schema(name = "RequestOwnEmailChangeRequest")
     public record RequestEmailChange(
-            @NotBlank @Email @Size(max = 320) String nuevoCorreo
+            @NotBlank @Email @Size(max = 320) String nuevoCorreo,
+            @Size(max = 128) @Schema(format = "password", accessMode = Schema.AccessMode.WRITE_ONLY) String passwordActual
     ) {}
 
     @Schema(name = "ConfirmOwnEmailChangeRequest")

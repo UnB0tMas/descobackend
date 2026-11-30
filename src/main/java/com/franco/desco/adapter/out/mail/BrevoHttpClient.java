@@ -20,7 +20,7 @@ public class BrevoHttpClient {
         this.env=env; this.props=props; this.json=json;
     }
     public boolean disabledInProduction() {
-        return SmtpMode.isProductionProfile(env) && !env.getProperty("app.brevo.enabled", Boolean.class, true);
+        return SmtpMode.isProductionProfile(env) && !env.getProperty("app.brevo.enabled", Boolean.class, false);
     }
     public boolean active() {
         return SmtpMode.isProductionProfile(env) && !disabledInProduction() && "api".equalsIgnoreCase(env.getProperty("app.brevo.transport","smtp"));

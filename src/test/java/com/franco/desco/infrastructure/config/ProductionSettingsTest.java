@@ -36,7 +36,7 @@ class ProductionSettingsTest {
         assertThat(env.getProperty("app.ia.connection.secret-base64")).isEqualTo("test-only");
     }
 
-    @Test void prodCanDisableBothProvidersWithoutBypassingMfa() {
+    @Test void prodCanDisableBothProvidersAndUseExplicitLoginPolicy() {
         var env=new MockEnvironment().withProperty("app.database.environment","prod")
                 .withProperty("app.brevo.enabled","false").withProperty("app.cloudinary.enabled","false");
         ProductionSettings.prepare(env);
@@ -44,9 +44,11 @@ class ProductionSettingsTest {
         assertThat(env.getProperty("app.notifications.worker-enabled",Boolean.class)).isFalse();
         assertThat(env.getProperty("app.cloudinary.enabled",Boolean.class)).isFalse();
         assertThat(SmtpMode.from(env).devAutoVerifyOtp()).isFalse();
+        assertThat(SmtpMode.from(env).prodSkipEmailOtp()).isTrue();
     }
     @Test void prodSelectsExternalServicesAndRealOtp() {
         var env=new MockEnvironment().withProperty("app.database.environment","prod").withProperty("PORT","10000")
+                .withProperty("app.brevo.enabled", "true")
                 .withProperty("app.factiliza.token", "test-only");
         ProductionSettings.prepare(env);
         assertThat(env.getProperty("server.port")).isEqualTo("10000");
@@ -57,6 +59,19 @@ class ProductionSettingsTest {
         assertThat(env.getProperty("spring.mail.port")).isEqualTo("2525");
         assertThat(env.getProperty("app.storage.max-file-bytes",Long.class)).isEqualTo(10485760L);
         assertThat(SmtpMode.from(env).devAutoVerifyOtp()).isFalse();
+        assertThat(SmtpMode.from(env).prodSkipEmailOtp()).isFalse();
+    }
+
+    @Test void prodDefaultOmitsMailAndCanRequireRealOtpAgain() {
+        var env = new MockEnvironment().withProperty("app.database.environment", "prod");
+        ProductionSettings.prepare(env);
+        assertThat(env.getProperty("app.smtp.enabled", Boolean.class)).isFalse();
+        assertThat(env.getProperty("app.notifications.worker-enabled", Boolean.class)).isFalse();
+        assertThat(SmtpMode.from(env).prodSkipEmailOtp()).isTrue();
+        var strict = new MockEnvironment().withProperty("app.database.environment", "prod")
+                .withProperty("app.prod.skip-email-otp", "false");
+        ProductionSettings.prepare(strict);
+        assertThat(SmtpMode.from(strict).prodSkipEmailOtp()).isFalse();
     }
 
     @Test void prodEmailValidationRequiresNonBlankApiKey() {

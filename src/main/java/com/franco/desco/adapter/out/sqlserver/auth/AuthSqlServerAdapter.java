@@ -431,7 +431,7 @@ public final class AuthSqlServerAdapter
         String state =
                 "ENVIADO".equalsIgnoreCase(result)
                         ? "ENVIADO"
-                        : "FALLIDO";
+                        : "CANCELADO".equalsIgnoreCase(result) ? "CANCELADO" : "FALLIDO";
 
         json(
                 "seg.PA_Seguridad_Upd_NotificacionResultado",

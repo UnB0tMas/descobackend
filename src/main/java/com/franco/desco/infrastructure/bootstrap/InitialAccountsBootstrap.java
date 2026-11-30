@@ -88,7 +88,7 @@ public class InitialAccountsBootstrap implements ApplicationRunner {
         String password = resetKey == null ? InitialBootstrapPassword.resolve(environment) : resetPassword();
         boolean prod = SmtpMode.isProductionProfile(environment);
         if (prod && !environment.getProperty("app.smtp.enabled", Boolean.class, false)) {
-            LOG.warn("[BOOTSTRAP] Correo deshabilitado. Las cuentas conservan MFA; no podrán verificar OTP por correo hasta reactivarlo.");
+            LOG.warn("[BOOTSTRAP] Correo deshabilitado. No se enviarán códigos; el modo de inicio de sesión depende de la política PROD sin correo.");
         }
         Set<String> emails = new HashSet<>();
         for (Account account : ACCOUNTS) {
