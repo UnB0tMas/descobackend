@@ -36,7 +36,8 @@ import java.util.stream.Collectors;
 @SecurityRequirement(name=OpenApiConstants.BEARER_AUTH)
 @Validated
 public class E3ClinicalController {
-    public record ComentarioRequest(@NotBlank @Size(max=1500) String comentario) {}
+    public record ComentarioRequest(@NotBlank @Size(max=1500) String comentario,
+        @Size(max=5) List<@NotNull @Positive Long> archivoIds) {}
     public record EliminarRequest(@NotBlank @Size(min=5,max=1000) String motivo,@NotNull Long version) {}
     public record EnfermedadRequest(@NotNull @Positive Integer diagnosticoId,Instant inicio,@Size(max=1000) String observacion) {}
     public record EnfermedadEditarRequest(@Positive Integer diagnosticoId,@Size(max=1000) String observacion) {}

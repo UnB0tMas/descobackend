@@ -358,8 +358,11 @@ public class LocalDocumentService {
                    OR EXISTS(SELECT 1 FROM sanidad.EpisodioPlantaE3 E
                       JOIN sanidad.TratamientoAplicacionE4 T ON T.episodio_id=E.episodio_id
                       JOIN sanidad.TratamientoArchivoE4 TA ON TA.aplicacion_id=T.aplicacion_id
-                      WHERE E.planta_id=P.planta_id AND TA.archivo_id=?))
-                """, Integer.class, info.uotId(), info.fileId(), info.fileId());
+                      WHERE E.planta_id=P.planta_id AND TA.archivo_id=?)
+                   OR EXISTS(SELECT 1 FROM prod.PlantaComentarioE3 C
+                      JOIN prod.PlantaComentarioArchivoE3 CA ON CA.comentario_id=C.comentario_id
+                      WHERE C.planta_id=P.planta_id AND CA.archivo_id=?))
+                """, Integer.class, info.uotId(), info.fileId(), info.fileId(), info.fileId());
             if (permitido != null && permitido > 0) return true;
         }
 
@@ -403,6 +406,9 @@ public class LocalDocumentService {
             if (usado!=null && usado>0) return badVoid("El comprobante pertenece a un pago confirmado.");
             PersistenceResult<Void> persistence = idempotency.executeVoid(identity.usuarioId(), idempotencyKey, "ARCHIVO_LOCAL_RETIRAR", "archivo", "Archivo", () -> {
                 jdbc.queryForObject("SELECT archivo_id FROM archivo.Archivo WITH (UPDLOCK,HOLDLOCK) WHERE archivo_id=?", Long.class, fileId);
+                Integer commentUse = jdbc.queryForObject("SELECT COUNT(1) FROM prod.PlantaComentarioArchivoE3 WHERE archivo_id=?", Integer.class, fileId);
+                if (commentUse != null && commentUse > 0)
+                    return PersistenceResult.error("ARCHIVO_EN_USO", "El archivo pertenece a un comentario registrado.", 409);
                 Integer supplyUse = jdbc.queryForObject("SELECT COUNT(1) FROM logistica.SuministroMovimiento WHERE archivo_sustento_id=?", Integer.class, fileId);
                 Integer programUse = jdbc.queryForObject("SELECT COUNT(1) FROM logistica.ProgramacionProducto WHERE archivo_autorizacion_id=?", Integer.class, fileId);
                 if ((supplyUse != null && supplyUse > 0) || (programUse != null && programUse > 0))

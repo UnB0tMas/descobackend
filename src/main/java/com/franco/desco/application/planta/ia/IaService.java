@@ -43,7 +43,8 @@ public final class IaService {
                 return AppResult.error(AppStatus.BAD_REQUEST, "IA_SIN_RESULTADO", "Realice un análisis válido antes de guardar.");
             return ApplicationResults.ok(repository.execute(scope, Map.of("accion", "REGISTRAR",
                     "analisisId", claims.path("analisis").asString(), "modo", mode,
-                    "informe", report, "resultado", review.resultado().trim()), id, metadata), "IA_OK", "IA_ERROR", AppStatus.BAD_REQUEST);
+                    "informe", report, "resultado", review.resultado().trim(),
+                    "archivoIds", review.archivoIds() == null ? java.util.List.of() : review.archivoIds()), id, metadata), "IA_OK", "IA_ERROR", AppStatus.BAD_REQUEST);
         } catch (IllegalArgumentException ex) {
             LOG.warn(">> IA ERROR FUNCIONAL accion=REGISTRAR detalle={}", ex.getClass().getSimpleName());
             return AppResult.error(AppStatus.BAD_REQUEST, "IA_INVALIDO", "El resultado no es válido o ha vencido.");
