@@ -37,7 +37,10 @@ class IntegrationHealthTest {
         when(info.applied()).thenReturn(new MigrationInfo[0]);
     }
     private IntegrationHealth health(MockEnvironment env) {
-        return new IntegrationHealth(env, storage, mail, brevo, jdbc, Optional.of(flyway));
+        var providers = mock(OptionalProviderDiagnostics.class);
+        when(providers.factilizaStatus()).thenReturn("DISABLED");
+        when(providers.emailStatus()).thenReturn("DISABLED");
+        return new IntegrationHealth(env, storage, mail, brevo, jdbc, Optional.of(flyway), providers);
     }
     private static String html(Part part) throws Exception {
         if (part.isMimeType("text/html")) return (String) part.getContent();

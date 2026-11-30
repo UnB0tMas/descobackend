@@ -21,7 +21,8 @@ class ProductionSettingsTest {
         assertThat(SmtpMode.from(env).devAutoVerifyOtp()).isFalse();
     }
     @Test void prodSelectsExternalServicesAndRealOtp() {
-        var env=new MockEnvironment().withProperty("app.database.environment","prod").withProperty("PORT","10000");
+        var env=new MockEnvironment().withProperty("app.database.environment","prod").withProperty("PORT","10000")
+                .withProperty("app.factiliza.token", "test-only");
         ProductionSettings.prepare(env);
         assertThat(env.getProperty("server.port")).isEqualTo("10000");
         assertThat(env.getProperty("app.smtp.enabled")).isEqualTo("true");

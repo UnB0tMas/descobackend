@@ -34,7 +34,7 @@ public final class ProductionSettings {
         p.put("server.port", env.getProperty("PORT", "8080"));
         p.put("server.forward-headers-strategy", "framework");
         p.put("app.security.issuer", localTest ? "http://localhost:8080" : "https://api.rest-v1.win");
-        p.put("app.factiliza.enabled", "true");
+        p.put("app.factiliza.enabled", Boolean.toString(!env.getProperty("app.factiliza.token", "").isBlank()));
         p.put("app.factiliza.debug-logging", "false");
         // En PROD se valida únicamente cuando hay una clave de AbstractAPI configurada.
         boolean emailValidationEnabled = !env.getProperty("app.email-validation.api-key", "").isBlank();

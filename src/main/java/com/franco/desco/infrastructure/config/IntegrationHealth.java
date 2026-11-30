@@ -23,6 +23,7 @@ import java.time.Instant;
 public final class IntegrationHealth implements HealthIndicator {
     private static final Logger LOG = LoggerFactory.getLogger(IntegrationHealth.class);
     private final Environment env;
+    private final OptionalProviderDiagnostics providers;
     private final LocalBinaryStorage storage;
     private final JavaMailSender mail;
     private final BrevoHttpClient brevo;
@@ -37,8 +38,8 @@ public final class IntegrationHealth implements HealthIndicator {
     private String lastDelivery = "NOT_TESTED";
 
     public IntegrationHealth(Environment env, LocalBinaryStorage storage, JavaMailSender mail, BrevoHttpClient brevo,
-                             JdbcTemplate jdbc, Optional<Flyway> flyway) {
-        this.env = env; this.storage = storage; this.mail = mail; this.brevo = brevo; this.jdbc = jdbc; this.flyway = flyway;
+                             JdbcTemplate jdbc, Optional<Flyway> flyway, OptionalProviderDiagnostics providers) {
+        this.env = env; this.storage = storage; this.mail = mail; this.brevo = brevo; this.jdbc = jdbc; this.flyway = flyway; this.providers = providers;
     }
 
     /** Spring publica este evento después de todos los ApplicationRunner (incluido bootstrap). */
@@ -129,13 +130,17 @@ public final class IntegrationHealth implements HealthIndicator {
         }
         boolean selectedOk = !mailEnabled || ((selectedApi ? "UP".equals(api) : "UP".equals(smtp))
                 && !env.getProperty("app.brevo.sender-email", "").isBlank());
-        String signature = db + "/" + migrationStatus + "/" + storageStatus + "/" + smtp + "/" + api + "/" + channel + "/" + selectedOk;
+        String factiliza = providers.factilizaStatus();
+        String emailValidation = providers.emailStatus();
+        boolean optionalOk = !"DOWN".equals(factiliza) && !"DOWN".equals(emailValidation)
+                && !"RECOVERING".equals(emailValidation);
+        String signature = factiliza + "/" + emailValidation + "/" + db + "/" + migrationStatus + "/" + storageStatus + "/" + smtp + "/" + api + "/" + channel + "/" + selectedOk;
         var errors = DiagnosticErrorBuffer.drain();
         boolean retry = "FAILED".equals(lastDelivery);
         boolean report = mailEnabled && (startup || !signature.equals(lastSignature) || !errors.empty() || retry);
         if (!mailEnabled) lastDelivery = "DISABLED";
         if (report) {
-            boolean healthy = databaseOk && migrationsOk && !"DOWN".equals(storageStatus) && selectedOk && errors.empty();
+            boolean healthy = databaseOk && migrationsOk && !"DOWN".equals(storageStatus) && selectedOk && optionalOk && errors.empty();
             String subject = startup
                     ? (healthy ? "[DESCO PROD] Sistema levantado correctamente" : "[DESCO PROD] Arranque con incidencias")
                     : (healthy ? "[DESCO PROD] Integraciones recuperadas" : "[DESCO PROD] Alerta de integraciones / ejecución");
@@ -145,7 +150,10 @@ public final class IntegrationHealth implements HealthIndicator {
                     new DiagnosticMailView.Row("Migraciones Flyway", migrationStatus, migrationDetail),
                     new DiagnosticMailView.Row("Cloudinary", storageStatus, storageDetail),
                     new DiagnosticMailView.Row("Brevo SMTP", smtp, "Conexión y autenticación SMTP"),
-                    new DiagnosticMailView.Row("Brevo API", api, "Canal HTTPS alternativo"));
+                    new DiagnosticMailView.Row("Brevo API", api, "Canal HTTPS alternativo"),
+                    new DiagnosticMailView.Row("Factiliza", factiliza, providerDetail(factiliza, "Consulta DNI verificada", "Registro manual disponible")),
+                    new DiagnosticMailView.Row("AbstractAPI", emailValidation, providerDetail(emailValidation,
+                            "Pruebas de correo válido e inválido superadas", "Validación externa omitida")));
             String title = subject.substring("[DESCO PROD] ".length());
             String environment = "PROD" + (env.getProperty("app.prod.local-test", Boolean.class, false) ? " · simulación local" : "");
             String incidents = errors.empty() ? "" : errors.summary();
@@ -174,9 +182,15 @@ public final class IntegrationHealth implements HealthIndicator {
                 .withDetail("database", db).withDetail("migrations", migrationStatus)
                 .withDetail("storage", storageStatus).withDetail("brevoSmtp", smtp)
                 .withDetail("brevoApi", api).withDetail("selectedMail", channel)
+                .withDetail("factiliza", factiliza).withDetail("emailValidation", emailValidation)
                 .withDetail("notification", lastDelivery).build();
         LOG.info("[HEALTH] entorno={} storage={} brevo.smtp={} brevo.api={} canalSeleccionado={} estado={} notificacion={}",
                 prod ? "PROD" : "DEV", storageStatus, smtp, api, channel, cached.getStatus(), lastDelivery);
+    }
+
+    private static String providerDetail(String status, String verified, String fallback) {
+        return "UP".equals(status) ? verified : fallback + ("DOWN".equals(status) ? "; hasta el próximo arranque"
+                : "RECOVERING".equals(status) ? "; prueba automática de recuperación pendiente" : "");
     }
 
     private static String storageFailure(Exception ex) {

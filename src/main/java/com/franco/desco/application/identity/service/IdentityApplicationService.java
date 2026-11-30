@@ -18,6 +18,7 @@ import com.franco.desco.domain.identity.IdentityModels.ResolutionResult;
 import com.franco.desco.domain.identity.PeruvianDocumentRules;
 
 import java.time.Instant;
+import java.util.function.BooleanSupplier;
 
 public final class IdentityApplicationService
         implements IdentityUseCase {
@@ -30,13 +31,20 @@ public final class IdentityApplicationService
 
     private final IdentityPersistencePort persistence;
     private final IdentityProviderPort provider;
+    private final BooleanSupplier providerAvailable;
 
     public IdentityApplicationService(
             IdentityPersistencePort persistence,
             IdentityProviderPort provider
     ) {
+        this(persistence, provider, () -> true);
+    }
+
+    public IdentityApplicationService(IdentityPersistencePort persistence, IdentityProviderPort provider,
+                                      BooleanSupplier providerAvailable) {
         this.persistence = persistence;
         this.provider = provider;
+        this.providerAvailable = providerAvailable;
     }
 
     @Override
@@ -95,6 +103,12 @@ public final class IdentityApplicationService
                             null
                     )
             );
+        }
+
+        if (!providerAvailable.getAsBoolean()) {
+            // No reservar ni gastar consultas externas; se conserva la resolución local y la carga manual.
+            return AppResult.ok("IDENTIDAD_CARGA_MANUAL", MANUAL_MESSAGE,
+                    manual(local, "PROVEEDOR_DESHABILITADO", null));
         }
 
         if (!local.requiereConsultaExterna()) {
