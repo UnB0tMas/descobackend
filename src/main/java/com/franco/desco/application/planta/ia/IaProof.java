@@ -40,7 +40,7 @@ public final class IaProof {
         claims.put("exp", expiry);
         var encoder = Base64.getUrlEncoder().withoutPadding();
         String payload = encoder.encodeToString(json.writeValueAsString(claims).getBytes(StandardCharsets.UTF_8));
-        return new IaTypes.Ticket(payload + "." + encoder.encodeToString(mac("access", payload)), expiry);
+        return new IaTypes.Ticket(payload + "." + encoder.encodeToString(mac("access", payload)), expiry, connectionKey.mode());
     }
 
     public JsonNode verify(String proof, IaTypes.Scope s, SessionIdentity id) {

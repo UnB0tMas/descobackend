@@ -21,7 +21,13 @@ public final class ProductionSettings {
         if ("prod".equals(ambiente) && perfilDev) {
             throw new IllegalStateException("El perfil dev contradice app.database.environment=prod; quite el override de spring.profiles.active.");
         }
-        if (!SmtpMode.isProductionProfile(env)) return;
+        if (!SmtpMode.isProductionProfile(env)) {
+            boolean remote = env.getProperty("app.ia.dev.use-huggingface", Boolean.class, true);
+            Map<String,Object> ia = new LinkedHashMap<>();
+            configureIa(env, ia, remote);
+            env.getPropertySources().addFirst(new MapPropertySource("desco-development-ia", ia));
+            return;
+        }
         if (!"prod".equals(ambiente)) {
             throw new IllegalStateException("El perfil productivo requiere app.database.environment=prod; quite el override de spring.profiles.active.");
         }
@@ -72,10 +78,8 @@ public final class ProductionSettings {
         p.put("app.frontend.base-url", frontend);
         p.put("app.cors.allowed-origins", localTest ? "http://localhost:4200,http://127.0.0.1:4200"
                 : env.getProperty("app.prod.cors-origins", frontend).strip());
-        // IA: DEV/simulación local usa el archivo privado. PROD usa la clave fija
-        // de demostración de application.properties, idéntica a ia_connection.ini.
-        p.put("app.ia.connection.mode", localTest ? "local" : "external");
-        p.put("app.ia.connection.secret-base64", localTest ? "" : env.getProperty("app.prod.ia-secret-base64", "").strip());
+        // PROD siempre usa el servicio remoto, incluso en simulación local.
+        configureIa(env, p, true);
         if (!localTest) {
             // Credenciales iniciales exclusivas de PROD: DEV no hereda estos valores.
             String password = env.getProperty("app.prod.bootstrap.password", "").trim();
@@ -93,6 +97,12 @@ public final class ProductionSettings {
             }
         }
         env.getPropertySources().addFirst(new MapPropertySource("desco-production-settings", p));
+    }
+
+    private static void configureIa(ConfigurableEnvironment env, Map<String,Object> properties, boolean remote) {
+        properties.put("app.ia.connection.mode", remote ? "external" : "local");
+        properties.put("app.ia.connection.secret-base64", remote
+                ? env.getProperty("app.prod.ia-secret-base64", "").strip() : "");
     }
 
     static boolean localTestDatabase(org.springframework.core.env.Environment env) {

@@ -23,6 +23,10 @@ public final class IaConnectionKey {
         this.externalSecret = externalSecret;
     }
 
+    public String mode() {
+        return mode;
+    }
+
     public synchronized byte[] load() {
         try {
             if ("external".equals(mode)) return decode(externalSecret);

@@ -11,6 +11,31 @@ class ProductionSettingsTest {
         assertThat(env.getProperty("app.smtp.enabled")).isEqualTo("false");
         assertThat(env.getProperty("app.factiliza.enabled")).isNull();
     }
+    @Test void devUsesHuggingFaceByDefaultAndCanSelectLocal() {
+        var remote = new MockEnvironment().withProperty("app.database.environment", "dev")
+                .withProperty("app.prod.ia-secret-base64", "test-only")
+                .withProperty("spring.datasource.url", "jdbc:sqlserver://localhost:1433;databaseName=DESCO_DBv2");
+        ProductionSettings.prepare(remote);
+        assertThat(remote.getProperty("app.ia.connection.mode")).isEqualTo("external");
+        assertThat(remote.getProperty("app.ia.connection.secret-base64")).isEqualTo("test-only");
+        assertThat(remote.getProperty("spring.datasource.url")).contains("localhost");
+        var local = new MockEnvironment().withProperty("app.database.environment", "dev")
+                .withProperty("app.ia.dev.use-huggingface", "false")
+                .withProperty("app.prod.ia-secret-base64", "test-only");
+        ProductionSettings.prepare(local);
+        assertThat(local.getProperty("app.ia.connection.mode")).isEqualTo("local");
+        assertThat(local.getProperty("app.ia.connection.secret-base64")).isEmpty();
+    }
+
+    @Test void prodIgnoresDevIaFlag() {
+        var env = new MockEnvironment().withProperty("app.database.environment", "prod")
+                .withProperty("app.ia.dev.use-huggingface", "false")
+                .withProperty("app.prod.ia-secret-base64", "test-only");
+        ProductionSettings.prepare(env);
+        assertThat(env.getProperty("app.ia.connection.mode")).isEqualTo("external");
+        assertThat(env.getProperty("app.ia.connection.secret-base64")).isEqualTo("test-only");
+    }
+
     @Test void prodCanDisableBothProvidersWithoutBypassingMfa() {
         var env=new MockEnvironment().withProperty("app.database.environment","prod")
                 .withProperty("app.brevo.enabled","false").withProperty("app.cloudinary.enabled","false");
@@ -81,14 +106,14 @@ class ProductionSettingsTest {
         assertThat(env.getProperty("app.ia.connection.mode")).isEqualTo("external");
     }
 
-    @Test void prodLocalUsesLocalIaAndKeepsRealOtp() {
+    @Test void prodLocalUsesRemoteIaAndKeepsRealOtp() {
         var env=new MockEnvironment().withProperty("app.database.environment","prod")
                 .withProperty("app.prod.local-test","true")
                 .withProperty("app.database.prod.url","jdbc:sqlserver://localhost:1433;databaseName=DESCO_DBv2")
                 .withProperty("app.prod.local-test.email-admin","admin@example.com");
         ProductionSettings.prepare(env);
         assertThat(env.getProperty("server.address")).isEqualTo("127.0.0.1");
-        assertThat(env.getProperty("app.ia.connection.mode")).isEqualTo("local");
+        assertThat(env.getProperty("app.ia.connection.mode")).isEqualTo("external");
         assertThat(env.getProperty("app.cors.allowed-origins")).isEqualTo("http://localhost:4200,http://127.0.0.1:4200");
         assertThat(env.getProperty("DESCO_BOOTSTRAP_EMAIL_ADMIN")).isEqualTo("admin@example.com");
         assertThat(env.getProperty("app.cloudinary.enabled",Boolean.class)).isTrue();
